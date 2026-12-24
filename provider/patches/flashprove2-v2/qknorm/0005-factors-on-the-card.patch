@@ -1,0 +1,231 @@
+The GPU prover adds a layer's neurons in one pass for each run of groups that count alike, so it takes any factors by group (tile_scale), in any order.
+Before, it knew one factor and a louder group behind which only padding came, and gave others a wrong stream. tests/counts.py compares its bytes with the CPU prover's.
+
+diff --git a/functions/ints/FUNCTION.md b/functions/ints/FUNCTION.md
+index b85adadf..ca98f25c 100644
+--- a/functions/ints/FUNCTION.md
++++ b/functions/ints/FUNCTION.md
+@@ -158,6 +158,7 @@ The curve of a group is any even function plus a line, which serves SiLU, GELU a
+ - In wider.json a key's weight is within 2% of exp up to 6 octaves under the top, within 9% up to 12, and from 0.57 to 1.85 times it up to 17. From 17.5 octaves it falls from a half to a twelfth of exp, and from 17.7 it is 0, which on 8,192 keys can drop 4% of the top key's weight. Up to 0.13 of a made-up row moves (statement/FIXES.md, section 1).
+ - At public sizes the settings are the provider's, and publish fitted numbers, each head's reach among them. The planner limits each number and refuses rules that may wrap, but nothing proves that every file it takes forces one function. It calls neither plan/unique.py nor plan/forced.py; kit.py make runs both on one slot (outcomes.py), on unlisted settings that Lean hasn't kept. The formats of bounded shapes are fixed in this code.
+ - A request on one card has at most 8,191 positions. Under settings without *joined* no row is shut, and F has no factor on late queries.
++- Where groups have weights of their own (tile_scale), the GPU prover adds h Wd in passes: each takes neighbours that weigh alike, and one group behind them if it weighs a multiple. So its time tells about how often the weights change along a layer.
+ - No key holds settings to the bars of statement/FIXES.md, section 1, and *extra*, *carry* and the settings of "bytes" and "lean" have no words in a spec. Crafted weights can build a ReLU or a step also within these bars, and loud groups of other weights than the listed ones may miss them.
+ - Its GPU pass takes a curve for exp that reads at most 11 bits of the window, with eight coarse steps and a fine factor under 896.
+ - Its first token's k and v are weights of their own, which act as a secret prefix.
+diff --git a/functions/ints/neurons.cu b/functions/ints/neurons.cu
+index 61146f49..191147d6 100644
+--- a/functions/ints/neurons.cu
++++ b/functions/ints/neurons.cu
+@@ -230,7 +230,8 @@ Neurons describe(Card &c, const Json &j, const Json &half, const std::string &na
+ struct Visit {
+   int expert, first, count;
+   const i8 *gate, *up;  // on this card
+-  Chains down;
++  Digits down;          // on the expert's
++  i8 *chains;
+ };
+ 
+ // All cards' tokens stand in one queue, by expert and card. Pieces of it go to the rows of the cards.
+@@ -335,6 +336,7 @@ struct Stretch {
+   Digits features, gate, up, down, out;
+   std::vector<i64> counts;  // how often each group's output is added
+   int tokens, length, lines, width;
++  int live;            // Neurons from here on have only zeros in down.
+   int block, pitch;    // the lines between two experts of gate and up, and the entries in a line of down
+   int used, channels;  // of the inputs and of the outputs, without the last spare ones
+   Choice choice{};
+@@ -342,23 +344,42 @@ struct Stretch {
+   Stretch(Card &c, const Json &j, const Json &half, const Neurons &neurons, const std::string &name)
+       : neurons(neurons), features(c, j, name + "features"), gate(c, j, name + "gate"), up(c, j, name + "up"), down(c, j, name + "down"),
+         out(c, j, "out"), counts(half["counts"].nums()), tokens(tokensOf(c)), length(features.n / tokens), lines(neurons.pitch),
+-        width(out.n / tokens), block(lines), pitch(lines), used(roundUp(length - spareOf(c, j["bufs"]["gate"], 1), 16)),
++        width(out.n / tokens), live(lines - silentIn(c, j["bufs"][name + "down"])), block(lines), pitch(lines),
++        used(roundUp(length - spareOf(c, j["bufs"]["gate"], 1), 16)),
+         channels(std::min<int>(width, roundUp(width - spareOf(c, j["bufs"]["down"], 0), Chains::CHANNELS))) {
+     if (counts.empty()) counts.assign(lines / GROUP, half["weight"].num()), counts.back() *= half["loud"].num(1);
+   }
+ 
++  // How many of the last neurons have only padding in down, whether it is skipped or not.
++  static int silentIn(const Card &c, const Json &down) {
++    const std::string name = down.str();
++    const Json &padding = c.config()["padding"][name.substr(0, name.rfind('.'))];
++    return padding.has("own") ? padding["room"][1].num() - padding["own"][1].num() : 0;
++  }
++
+   Stretch part(int first, int count) const {
+     Stretch s = *this;
+-    s.neurons = neurons.part(first / GROUP, count / GROUP), s.lines = count;
++    s.neurons = neurons.part(first / GROUP, count / GROUP), s.lines = count, s.live = std::clamp(live - first, 0, count);
+     s.counts.erase(s.counts.begin(), s.counts.begin() + first / GROUP);
+     return s;
+   }
+ 
+-  // The loud group is worked apart, or else the last, so the work is the same whatever the counts are.
+-  Update counted(Update add) const {
+-    while (add.loudGroup + 1 < lines / GROUP && counts[add.loudGroup] == counts[0]) add.loudGroup++;
+-    add.weight = counts[0], add.loud = add.loudGroup ? counts[add.loudGroup] / counts[0] : 0;
+-    return add;
++  // The update by these neurons' h down, each group as often as it counts. A pass takes neighbours that count alike, and apart from them the
++  // next group if it counts a multiple. So one pass does where all are alike but a louder last one, and its work is the same whatever the
++  // counts are. Between passes out may wrap, since they add modulo a power of 256 and the end fits.
++  void add(Card &c, Update update, Digits h, int rows, int pitch, Digits down, i8 *chains) const {
++    const int groups = lines / GROUP, awake = ceilDiv(live, GROUP);
++    for (int first = 0, next; first < groups; first = next) {
++      int apart = first;
++      while (apart + 1 < groups && counts[apart] == counts[first]) apart++;
++      const i64 count = counts[first], times = count ? counts[apart] / count : 0;
++      const bool joins = apart >= awake || times * count == counts[apart];
++      next = apart + joins < awake ? apart + joins : groups;
++      update.weight = count, update.loudGroup = joins ? apart - first : 0, update.loud = update.loudGroup ? times : 0;
++      const Chains own{chains, channels, (next - first) * GROUP};
++      own.fill(c, down, this->pitch), update(c, h, rows, pitch, own);
++      h.p += own.inputs, down.p += own.inputs, update.before = {}, update.earlier = update.out;
++    }
+   }
+ 
+   // With a table, h is left to fromSums.
+@@ -391,10 +412,8 @@ struct Stretch {
+       sendRows<<<lines, 128, 0, c.stream>>>(p, length, free, length, {});
+       return std::exchange(free, free + (i64)lines * length);
+     };
+-    Digits back = down;
+-    back.p = c.peer(down.p, owner) + first / pitch * pitch * width + first % pitch;
+-    v.gate = matrix(gate), v.up = matrix(up), v.down = {free, channels, lines};
+-    v.down.fill(c, back, pitch);
++    v.down = down, v.down.p = c.peer(down.p, owner) + first / pitch * pitch * width + first % pitch;
++    v.gate = matrix(gate), v.up = matrix(up), v.chains = free;
+   }
+ 
+   void visit(Card &c, const Routing &routing, const Visit &v, i8 *guests, bool adding, Digits before) const {
+@@ -406,7 +425,7 @@ struct Stretch {
+     if (narrow()) linear(c, both, Activate<false, true>{neurons, homes, h, lines, v.gate < v.up});
+     else if (adding) linear(c, both, Activate<true>{neurons, homes, h, lines, v.gate < v.up});
+     else linear(c, both, Activate<false>{neurons, homes, h, lines, v.gate < v.up});
+-    counted({out, before, {}, width, 1, homes, {1, routing.shares + v.first}})(c, h, v.count, lines, v.down);
++    add(c, {out, before, {}, width, 1, homes, {1, routing.shares + v.first}}, h, v.count, lines, v.down, v.chains);
+   }
+ };
+ 
+@@ -436,7 +455,13 @@ std::vector<Stretch> routedStretches(Card &c, const Json &j, const Neurons &neur
+   if (skipsPadding(c) && !apart) {
+     for (const Json &run : j["args"]["runs"]) add(run["first"].num(), run["count"].num());
+   } else {
+-    for (int first = 0; first < all.lines; first += block) add(first, block);
++    for (int first = 0; first < all.lines; first += block) {
++      add(first, block);
++      if (apart) continue;
++      runs.back().live = 0;
++      for (const Json &run : j["args"]["runs"])
++        if (int own = first - run["first"].num(); own >= 0) runs.back().live = std::clamp<int>(run["count"].num() - own, 0, block);
++    }
+   }
+   return runs;
+ }
+@@ -485,14 +510,13 @@ CALL(ints_neurons) {
+     if (plain.lines && !overlap) plain.plain(c);
+     if (plain.lines && !overlap && plain.neurons.width) fromSums(c, plain.neurons);
+ 
+-    const Chains whole{spare, all.width, plain.lines}, down{spare, all.channels, plain.lines};
++    const Chains whole{spare, all.width, plain.lines};
+     const u32 last = plain.lines / GROUP - 1;
+     if (plainSum) clear(c, secondSums);
+     else whole.fill(c, second, all.lines), Update{.out = secondSums, .width = all.width, .loudGroup = last, .loud = last > 0}(c, all.neurons.h, tokens, all.lines, whole);
+     norm.second();
+     if (!plain.lines) return;
+-    down.fill(c, all.down, all.lines);
+-    plain.counted({out, begun ? Digits{} : before, soFar, all.width, (u32)keep, {}, norm.first})(c, all.neurons.h, tokens, all.lines, down);
++    plain.add(c, {out, begun ? Digits{} : before, soFar, all.width, (u32)keep, {}, norm.first}, all.neurons.h, tokens, all.lines, all.down, spare);
+   };
+ }
+ 
+diff --git a/tests/README.md b/tests/README.md
+index f6cc4b7b..7a87f3c1 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -102,6 +102,7 @@ These first name what the machine lacks, then build verifier/, client/, proved/
+ | run/tests/offered.py | Lean's programs | A home takes only listed files for Lean and, if lower is built, the verifier. |
+ | agree.py | node; hours | verifier/ on both programs, Lean's verifier, check.py and the page give the same verdicts; fv only in cases added by hand. |
+ | families.py | transformers | More families in one bounded shape. |
++| counts.py | a GPU | The two provers' bytes where a layer's groups of neurons count unlike each other, in any order, with padding worked and skipped. |
+ | run/tests/road.sh, faults.py, writer.py | a site (run/README.md); writer.py GPUs | The road through the door; all routes and a link; vLLM's sleep. |
+ 
+ ## In tests/long
+diff --git a/tests/counts.py b/tests/counts.py
+new file mode 100644
+index 00000000..ad602c2f
+--- /dev/null
++++ b/tests/counts.py
+@@ -0,0 +1,72 @@
++# Copyright 2026 The FlashProve-Serve authors
++# SPDX-License-Identifier: Apache-2.0
++"""Neurons whose groups count unlike each other, in mixed order (tile_scale, expert_tile_scale): a class's models and a frame's, on one card.
++
++    python3 tests/counts.py [PROVER]
++
++The verifier must take the CPU prover's proofs. PROVER, the GPU's, must write the same bytes, with padding worked and skipped.
++"""
++
++import json
++import os
++import subprocess
++import sys
++from functools import partial
++from itertools import count
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parent.parent
++sys.path[:0] = str(ROOT), str(ROOT / "tests")
++import own
++import numpy as np
++
++import ints
++
++CLASS, FRAME = ROOT / "out/counts", ROOT / "out/wide-small1"
++COUNTS, MODELS = [5, 3, 0, 7, 2, 4, 1, 1, 6, 3, 9, 9, 2, 8, 3, 0], ("plainer", "broader")
++refine, nth = ints.refine, count()
++
++
++def uneven(least, settings):
++    """Each half begins at another place of the list."""
++    for layer in (settings := refine(settings))["layers"]:
++        for half in layer["halves"]:
++            half["counts"] = np.resize(np.roll(COUNTS, -next(nth)).clip(least), len(half["groups"])).tolist()
++    return settings
++
++
++def same(folder, theirs, made, *steps):
++    for more in [], ["--padding", "skip"]:
++        for step in steps:
++            subprocess.run([*step, *more], check=True, stdout=subprocess.DEVNULL)
++        assert made.read_bytes() == theirs.read_bytes(), f"{folder} {more}: the GPU prover writes another proof"
++    print(f"{folder}: the GPU prover writes the same {made.stat().st_size} bytes", flush=True)
++
++
++def by_cpu():
++    ints.refine = partial(uneven, 0)
++    os.environ |= {"PROVE_REPLACES": "1", "FEW": "1"}
++    import broad
++    import menu
++    import wide
++
++    broad.MODELS["broader"][0]["experts"] = 8  # The GPU prover takes no 7.
++    menu.main("rooms", *MODELS, json.dumps(dict(cards=1, layers=2, packed=True, once=False, folder=str(CLASS))))
++    ints.refine = partial(uneven, 1)  # A frame has no groups that don't count.
++    sys.argv[1:] = "prove", "--cards", "1"
++    wide.main()
++
++
++def by_gpu(prover):
++    for x in map(CLASS.joinpath, MODELS):
++        same(x, x / "out/batch.proof", x / "cards/batch.proof", [sys.executable, ROOT / "tests/prove.py", x, x / "cards", prover])
++    for x in FRAME / "0", FRAME / "1":
++        made, options = x / "cards.proof", ["--keep", x / "cards", "--weights", x, "--test-keys"]
++        commit = [sys.executable, ROOT / "tests/commit.py", FRAME / "setup.jsonl", made, "--prover", prover, *options]
++        same(x, x / "proof", made, commit, [prover, FRAME / "prove.jsonl", made, *options, "--requests", FRAME / "requests", "--check"])
++
++
++if __name__ == "__main__":
++    provers = sys.argv[1:]
++    by_cpu()
++    [*map(by_gpu, provers)]

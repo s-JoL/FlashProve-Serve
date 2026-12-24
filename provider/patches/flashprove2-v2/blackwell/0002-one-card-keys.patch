@@ -1,0 +1,430 @@
+Keys with full security for one card, in frames of int_general at a context of 1,024 or 8,191 (keys of 1,024, 4,096 and 8,191 tokens): limits, counts, codes, setup, tests.
+One card holds what eight hold together, so weights fill larger tiles and codes are laid for its memory. Two sum-checks that made honest one-card proofs fail are mended. Plans for eight cards stay.
+
+diff --git a/functions/ends/once.py b/functions/ends/once.py
+index 9da9a0c..9a2e27a 100644
+--- a/functions/ends/once.py
++++ b/functions/ends/once.py
+@@ -20,7 +20,7 @@ from functions.ends.safeguard import LIMBS, LOWEST
+ from functions.ends.stated import facts
+ from plan.audit import audit
+ from plan.commitments import LongRows
+-from plan.function import Function, Weights, axes
++from plan.function import INDEX, Function, Weights, axes
+ from plan.link import Lines, Rows
+ from plan.once import Once
+ from plan.program import Array, log2
+@@ -74,6 +74,7 @@ def plan(setup, moves=False, tapes=None, **settings):
+         second_running=length,
+         second_rate_bits=log2(commit["n"]) - log2(length + tails),
+         block=header["block"],
++        **{key: header["running"][key] for key in INDEX if key in header["running"]},
+         **settings,
+     )
+     rows = Rows(setup, "safeguard", F.program)
+diff --git a/functions/menu/counts.py b/functions/menu/counts.py
+index bae7f35..b4342dd 100644
+--- a/functions/menu/counts.py
++++ b/functions/menu/counts.py
+@@ -20,7 +20,7 @@ def pages(c):
+     families = tuple(x for x in c.get("families", c["usual"]) if x not in c.get("without", ()))
+     *pieces, _ = c.get("far_pieces", [1])
+     found = {("hashed tokens", 0): [(1, ("mask/d0", 1))], ("hashed spans", 0): [(2,)]}
+-    for (key, at), terms in costs(families, c["layers"], c["positions"] * c.get("chunks", 1), cut=frozenset(c.get("cut", ()))).items():
++    for (key, at), terms in costs(families, c["layers"], c["positions"] * c.get("chunks", 1), cut=frozenset(c.get("cut", ())), cards=c["cards"]).items():
+         if key in PLACES:
+             found[PLACES[key], at] = terms
+         elif key in "GT":
+@@ -32,8 +32,10 @@ def pages(c):
+ 
+ def tiles(c):
+     """By tree and bits of a tile."""
+-    n, own = c["ends"]["lines"] >> 15, costs(tuple(c.get("families", c["usual"])), c["layers"], 0, step=c["grain"], cut=frozenset(c.get("cut", ()))).items()
++    n, own = c["ends"]["lines"] // c["cards"] >> 12, costs(tuple(c.get("families", c["usual"])), c["layers"], 0, step=c["grain"], cut=frozenset(c.get("cut", ())), cards=c["cards"]).items()
+     ends = {("embedding", 12): [(2 * n, ("mask/d0", 1))], ("head", 12): [(n, ("mask/d0", 1), ("mask/head_byte", 1))]}
++    if n >= 64:  # Else the list of unused words fits one small tile.
++        ends["head", 8] = [(n >> 5,)]
+     return ends | {(f"tree{at:02}", BITS[key]): terms for (key, at), terms in own if key in BITS}
+ 
+ 
+diff --git a/functions/menu/host.py b/functions/menu/host.py
+index 709e0ba..0e17cfe 100644
+--- a/functions/menu/host.py
++++ b/functions/menu/host.py
+@@ -40,8 +40,11 @@ MASKS = dict(  # by size: its mask, and the entries for each of its ones
+     wide=dict(heads=("wide_head0", 4), ranked=("wide_expert", 8), neurons=("wide_group", GROUP), chosen=("L/wide/chosen", 1)),
+ )
+ 
++# A card's part of a row stays as long as on eight. Its prover holds 176 bytes for each position that a setup commits at once.
++ONE_CARD = dict(weight_running=2**25, weight_rate_bits=1, weight_cosets=4, index_running=2**25, index_rate_bits=3)
+ 
+-def shaped(context, tokens, start, written):
++
++def shaped(context, tokens, start, written, cards=8):
+     """All but the budgets."""
+     c = classes.framed(context)
+     sizes = {family: [{key: pick(x[i] for x in y) for key, y in own.items()} for i, pick in enumerate((min, max))] for family, own in written.items()}
+@@ -50,6 +53,7 @@ def shaped(context, tokens, start, written):
+     at_once = min(classes.LENGTHS[1024][1] * 2**18 // tokens, MOST_SLOTS)
+     laid = [x for x in FAMILIES if x in sizes or not classes.serves(c, x)]
+     c |= dict(
++        cards=cards,
+         layers=max(x[1]["depth"] for x in sizes.values()),
+         families=laid,
+         ends=dict(vocabulary=tokens, lines=tokens, start=start),
+@@ -61,6 +65,8 @@ def shaped(context, tokens, start, written):
+         written=written,
+     )
+     c.get("lengths", {"1024": c}).get("1024", {}).update(at_once=at_once, fewer=at_once // 4 - 1)
++    if cards == 1:
++        c["engine"] = c["engine"] | ONE_CARD
+     c["host"] = [c["layers"], *(int(x in sizes) for x in FAMILIES), picks, c["grain"], tokens // 2**12, context]  # as Lean's line-up has them
+     return c
+ 
+@@ -109,7 +115,7 @@ def required(c, told):
+             *first, _ = c["lengths"][n]["far_pieces"]
+             pages[n]["far_pages"] = [eights(16 * told["causal_heads"] * k, FAR_SPANS[0]) for k in first] + [eights(x["merge"], FAR_SPANS[1])]
+     *pairs, last = trees(c)
+-    ends = [[12, c["ends"]["lines"] >> 14], FEW]
++    ends = [[12, 2 * c["ends"]["lines"] // c["cards"] >> 12], FEW]
+     tiles = dict(embedding=ends, head=ends, small=[]) | dict.fromkeys(pairs, in_rows(told["weights"]["pair"])) | {last: in_rows(told["weights"]["last"])}
+     words = round_up(c["words"] * max(c["layers"], USUAL_DEPTH) // USUAL_DEPTH, 2**20)
+     return with_pages(c | dict(require=told, tiles=tiles, words=words), pages)
+diff --git a/functions/menu/takes.py b/functions/menu/takes.py
+index dfe8035..40adc1f 100644
+--- a/functions/menu/takes.py
++++ b/functions/menu/takes.py
+@@ -112,8 +112,9 @@ def written(c):
+     n = c["ends"]["vocabulary"]
+     yield n in [2**k for k in range(15, 19)], f"vocab = {n} isn't offered in a frame; offered: a power of two from 32768 to 262144, with used_tokens"
+     yield c["ends"]["start"] in range(n), f"start_token = {c['ends']['start']} isn't offered in a frame; offered: a token of the vocabulary"
+-    yield c["cards"] == 8, f"cards = {c['cards']} isn't offered; offered: 8"
++    yield c["cards"] in (1, 8), f"cards = {c['cards']} isn't offered; offered: 1 or 8"
+     if "written" in c:
++        yield c["cards"] == 8 or c["families"] == ["wide"] and c["host"][-1] in CONTEXTS[:2], "cards = 1 is offered with numerics = int_general at a context of 1024 or 8191"
+         yield (n := c["host"][-1]) in CONTEXTS, f"context = {n} isn't offered in a frame; offered: {', '.join(map(str, CONTEXTS))}"
+         yield from required(c, c.get("require") or {})
+     yield from stacked(c)
+@@ -143,10 +144,10 @@ def budgeted(c):
+         yield all(x % 8 == 0 < x for key in ("pages", "last_pages", "far_pages") for y in room.get(key, ()) for x in y), "activations has multiples of 8"
+         yield all(x[0] <= FAR_PAGES for x in room.get("far_pages", ())), f"causal_heads.max is at most {classes.FAR_HEADS}, and activations.merge {FAR_PAGES}"
+     for name, own in c["tiles"].items():
+-        n, (most, what) = sum(x for _, x in own), (ROWS, "two layers") if name.startswith("tree") else (END_ROWS, f"the {name} (vocab x d_model)")
+-        yield n <= most, f"weights: {what} take {n} x 2^28 cells, and cards have room for {most}"
++        n, (most, what) = sum(x for _, x in own), (ROWS, "two layers") if name.startswith("tree") else (END_ROWS * 8 // c["cards"], f"the {name} (vocab x d_model)")
++        yield n <= most, f"weights: {what} take {n} x {c['cards']} x 2^25 cells, and cards have room for {most}"
+     rows = sum(k for name, own in c["tiles"].items() if name.startswith("tree") for _, k in own)
+-    yield rows <= ALL_ROWS, f"weights: all layers take {rows} x 2^28 cells; offered: up to {ALL_ROWS}, as in the largest keys that have run"
++    yield rows <= ALL_ROWS, f"weights: all layers take {rows} x {c['cards']} x 2^25 cells; offered: up to {ALL_ROWS}, as in the largest keys that have run"
+     yield c["words"] <= WORDS, f"the private numbers of so many layers pass {WORDS}"
+     scores = min(4 * (room["pages"][0][0] // (room["positions"] // 64 + 1)) for room in rooms(c).values())
+     for family, most in HEADS.items():
+@@ -162,7 +163,7 @@ def seated(c, model):
+     yield model.get("packed", True), "batching is shared in a frame, and past 8191 whole"
+     for n, k in keys:
+         least, most = SEATS[n][0], slots(n, own[n])
+-        places = lambda x: 8 * x * min(n, 8192) // n
++        places = lambda x: c["cards"] * x * min(n, 8192) // n
+         step = 1 + (n == 1024)  # Pages of spans hold whole groups of 64.
+         yield k in range(least, most + 1, step), f"Key.slots = {places(k)} isn't offered at length {n}; offered: {said(places(least), places(most - most % step), places(step))}"
+ 
+diff --git a/plan/draws.py b/plan/draws.py
+index 2b13eb1..25dac6f 100644
+--- a/plan/draws.py
++++ b/plan/draws.py
+@@ -398,6 +398,7 @@ class Waiting:
+             summands.append([Summand([*map(own, factors)], [at_y]) for factors in weights[toss]])
+             if toss in hidden:
+                 hidden[toss] = Summand([], [at_y, own(hidden[toss])], summands[-1][0].at)
++                hidden[toss].still = True  # All tosses' bytes are read at one point.
+                 summands[-1].append(hidden[toss])
+         p.note("over_bytes", first, summands=dict(zip(digits, summands)))
+         self.e.sumcheck(sum(summands, []))
+diff --git a/plan/equation.py b/plan/equation.py
+index 4608f4f..9dc43bd 100644
+--- a/plan/equation.py
++++ b/plan/equation.py
+@@ -224,6 +224,7 @@ class Summand:
+     """
+ 
+     lanes = None  # Its first axis, if that ends with slopes.lane_weights in place of eq.
++    still = False  # whether its axes keep their rounds, which others share. It may then lack the last one, whose degree counts one more.
+ 
+     def __init__(self, public, secret, at=None):
+         self.operands = [(a, False, 1) for a in public] + [(a, True, e) for a, e in Counter(secret).items()]
+@@ -425,7 +426,7 @@ class Equation:
+                 s.sizes["only"], s.at["only"], s.end = 2, 0, 1
+         rounds = self.agree(max(least, *(s.end + s.per_card * log2(self.cards) for s in summands)))
+         for s in summands:
+-            if len(s.secret) > 1 and not (s.per_card and self.cards > 1):
++            if len(s.secret) > 1 and not (s.per_card and self.cards > 1 or s.still):
+                 s.end_at(rounds)  # inner masks sit on the last round's variable, so their summand must have it
+         if p.waiting:
+             p.waiting.mask(summands)
+diff --git a/plan/function.py b/plan/function.py
+index fd49d6f..459e201 100644
+--- a/plan/function.py
++++ b/plan/function.py
+@@ -53,10 +53,13 @@ RUNNING = (
+     "second_rate_bits",
+ )  # the settings that links take from a setup
+ 
++INDEX = "index_running", "index_rate_bits"  # the safeguard's one-time proof takes these too, if they aren't the usual ones
++
+ 
+ def running(settings):
+     """For a setup's header."""
+-    return {key: getattr(settings, key) for key in RUNNING}
++    own = [key for key in INDEX if getattr(settings, key) != getattr(type(settings), key)]
++    return {key: getattr(settings, key) for key in [*RUNNING, *own]}
+ 
+ 
+ def axes(**named):
+diff --git a/plan/pages.py b/plan/pages.py
+index cec64d0..113c5b1 100644
+--- a/plan/pages.py
++++ b/plan/pages.py
+@@ -192,7 +192,7 @@ class Pages:
+     def __init__(self, program, **settings):
+         super().__init__(program, **settings)
+         s = self.settings
+-        assert self.cards > 1 and min(s.widest_rider, s.widest_sums) >= ROWS
++        assert min(s.widest_rider, s.widest_sums) >= ROWS
+         self.labelled, self.switches, program.short = {}, {}, {}
+         self.addressed = []  # see close_addressed
+ 
+@@ -410,6 +410,7 @@ class Pages:
+             t.product = Summand(
+                 [], [with_rounds(p, a.but(axes=plain), rounds) for a in (theta, t.own)], {"row": 0, "page": rounds}
+             )
++            t.product.still = True  # On one card a product would move to the last round.
+         return [t.product for t in self.regions(tick)]
+ 
+     def add_own(self, tick, linear, on_z):
+diff --git a/plan/taped.py b/plan/taped.py
+index a34446c..2592eb6 100644
+--- a/plan/taped.py
++++ b/plan/taped.py
+@@ -26,7 +26,7 @@ from plan.moves.kernel import FIRST_TAPE
+ from plan.program import ceil_div, log2
+ 
+ VERIFIER = Path(__file__).resolve().parent.parent / "verifier/target/release/verifier"
+-ROOMY, UNITS = "16 1 1 1 200", 256  # to count the records; about so many units of gates on a card
++ROOMY, UNITS = "16 1 1 1 400", 256  # to count the records; about so many units of gates on a card
+ early = {}  # by program, its folder and result
+ 
+ 
+diff --git a/run/setup.py b/run/setup.py
+index c6d1615..33b3555 100644
+--- a/run/setup.py
++++ b/run/setup.py
+@@ -89,6 +89,7 @@ FIT = {
+     "exact": "--padding skip --room 79.6 --binary-runs 3",
+     "hybrid": "--padding skip --room 78.2 --binary-runs 3",
+ }
++ALONE = "--room 97 --binary-runs 3", 160, 9  # the same for one card of 96 GiB, as build/dry finds them, the last for each index
+ GIB = {
+     "keep": dict(ten=430, twelve=450, super=450, other=450, exact=1230, hybrid=1230),
+     "index": dict.fromkeys(("ten", "twelve", "super", "other", *FLOATS), 210),
+@@ -1303,6 +1304,9 @@ if __name__ == "__main__":
+     if of_class and not toy:
+         kind, wide = looked(of_class, o.checkpoint, config, o.converted)
+     fit = "--room 80.8 --binary-runs 3" if of_class else "--padding skip" if (tight := crowded()) else FIT[kind]
++    if of_class and not toy and header(setup)["cards"] == 1:
++        fit, GIB["keep"][kind], each = ALONE
++        GIB["index"][kind] = each * len({*indexes(o.plan).values()})
+     if o.beside:
+         earlier = begun(o.beside, new=False) / "private"
+         o.mark = o.mark or marks(earlier, None)
+diff --git a/spec/LANGUAGES.md b/spec/LANGUAGES.md
+index 4516ec0..feecfe5 100644
+--- a/spec/LANGUAGES.md
++++ b/spec/LANGUAGES.md
+@@ -83,4 +83,4 @@ Digests only say which texts a key names. That its programs prove them rests on
+ 
+ **It lies outside:** tokenizer (but for public patterns), the exchange of No and 3775, chat form, end tokens, the seed's origin, and the bars and tests on groups behind a client's exit code. Listed specs allow a score that every reply meets.
+ 
+-**Limits of classes** read no parameter, but were set for the listed keys: head_weight and causal_weight match lengths from 1K to 128K, costs count pages on eight cards, which is the only number taken, and texts must write experts in multiples of 32 or 8. Another length wants a text with its line. That each member's function can be committed is shown only for unlinked keys and sets, behind klq or klr; behind keep alone it may admit fewer, but no more, on the terms of guide/what-is-proved.md. Lean's fits is shown right where it says yes (IsMember.of_fitsTight, in bf16 under a premise). Work and hints are hashed, but not tied to programs, proofs only by klr roster with the parameters, and links aren't in a key's file.
++**Limits of classes** read no parameter, but were set for the listed keys: head_weight and causal_weight match lengths from 1K to 128K, costs count pages on eight cards (statement/required.py also has those of one card, which Lean's programs don't take), and texts must write experts in multiples of 32 or 8. Another length wants a text with its line. That each member's function can be committed is shown only for unlinked keys and sets, behind klq or klr; behind keep alone it may admit fewer, but no more, on the terms of guide/what-is-proved.md. Lean's fits is shown right where it says yes (IsMember.of_fitsTight, in bf16 under a premise). Work and hints are hashed, but not tied to programs, proofs only by klr roster with the parameters, and links aren't in a key's file.
+diff --git a/spec/PARAMETERS.md b/spec/PARAMETERS.md
+index b85c774..928b904 100644
+--- a/spec/PARAMETERS.md
++++ b/spec/PARAMETERS.md
+@@ -20,4 +20,4 @@ field, code and hash have one value each (MACHINE.md). security is the target fo
+ 
+ **Hints** move no meaning, but sizes, times and digests (circuit in Commitment also the commitment). byte_price is the planner's final price of a proof's byte, circuit the five sizes of the verifier circuit (PROTOCOL.md, section 12), under Lean's compiler, which the planner else searches in a fixed order (too small ones end the plan; keep ties neither written nor searched ones to programs, and only making the key again ties searched ones), and matrices lists [slots, g, width, 2] of plan/fixed.txt (MATRIX.md), which a lone key takes first, and among which named keys pick. At 1,024 tokens the usual price is 35,500 under range_check = keygen, 73,000 in bf16 (80,000 with Mamba2 or latent, 65,000 among length keys; 6% and 4% more in shared slots) and from 70,000 in frames. The usual values and the planner's other settings follow from function, length, batching and public sizes, and are part of the generator (plan/usual.py, and each function's rules.py or small.py; for frames functions/menu/classes.py and host.py).
+ 
+-**What is offered.** proofs from 64 to 17,000; linked, from 64 to proofs and to what a copy serves beside its twin (index tells behind the plan; 14,300 or more in int, about 10,300 in the listed bf16, 7,900 in hidden-bf16), is the site's own number, and shows. security = 128, work from 20 to 28 if the audit passes, and cards = 8. Lengths and slots go by TAKEN.md. Up to a context of 1,024 there is one key without a name; past it a name is due in frames and beside rounded_scores. A name has up to 24 letters, digits, _ and -, starts with no -, and is no number, own, other, far, record, samples, words, tape(s or a number), format, index, proof, ranges, guard, model, prove, constraints, par or spec; nor does it start with found, hold judge- or end in -total. Several keys have distinct names and rising lengths, all on one side of a chunk. byte_price is from 10^4 to 10^7, and circuit has a unit from 9 to 17 and four counts up to 512. A request alone takes a whole batch, up to 8K at least one slot a card (examples/fastest-single.par and bf16-single.par, unlisted). In a class other proofs, work, slots or hints than the examples' (17,000 proofs, 16,000 for bf16.model; work = 23, 24 under rounded_scores; in frames the most slots) can name the model; check notes other work, and of the rest prints one note for all values. With toy = true little but the form is checked, work is up to 12, and cards is 2, in int also 4 or 8 (1 for few sizes).
++**What is offered.** proofs from 64 to 17,000; linked, from 64 to proofs and to what a copy serves beside its twin (index tells behind the plan; 14,300 or more in int, about 10,300 in the listed bf16, 7,900 in hidden-bf16), is the site's own number, and shows. security = 128, work from 20 to 28 if the audit passes, and cards = 8, or 1 in a frame of int_general. Lengths and slots go by TAKEN.md. Up to a context of 1,024 there is one key without a name; past it a name is due in frames and beside rounded_scores. A name has up to 24 letters, digits, _ and -, starts with no -, and is no number, own, other, far, record, samples, words, tape(s or a number), format, index, proof, ranges, guard, model, prove, constraints, par or spec; nor does it start with found, hold judge- or end in -total. Several keys have distinct names and rising lengths, all on one side of a chunk. byte_price is from 10^4 to 10^7, and circuit has a unit from 9 to 17 and four counts up to 512. A request alone takes a whole batch, up to 8K at least one slot a card (examples/fastest-single.par and bf16-single.par, unlisted). In a class other proofs, work, slots or hints than the examples' (17,000 proofs, 16,000 for bf16.model; work = 23, 24 under rounded_scores; in frames the most slots) can name the model; check notes other work, and of the rest prints one note for all values. With toy = true little but the form is checked, work is up to 12, and cards is 2, in int also 4 or 8 (1 for few sizes).
+diff --git a/spec/TAKEN.md b/spec/TAKEN.md
+index d4be6cd..4162305 100644
+--- a/spec/TAKEN.md
++++ b/spec/TAKEN.md
+@@ -17,6 +17,7 @@ A public size off a rule, a bound past it and a step that is no multiple of its
+ | frames | vocab; depth; d_model | a power of two, 2^15 to 2^18; to 64; step 512, to 5,632 (int_hybrid 5,120) |
+ | | context; keys | 1024: 1,024; 8191: 1,024, 4,096, 8,191; with require lines, a key of n rows (8,192 for 8,191) wants the activations with head_weight = min(n, 8,192) / 64 + 1 and, past 8K, causal_weight = n / 8,192; head_weight is 17, 65 or 129 |
+ | | slots a card | keys are refused but for shared ones, 2 to 36 and even at 1,024, 2 to 6 at 4,096, 2 at 8,191; past that slots x length = 2^17 on all cards |
++| | cards | 8; for int_general alone also 1, which Lean doesn't know, so its keys are unkept |
+ | | budgets, written, or those of the largest members (each cost at its own largest sizes, choices as their whole range and in all pairs) and at least of the sample below | keys are refused past these: with each number rounded up to eights, B = max + checkpoints + (row_scalars + 1,280) div 32 (without require lines up to 40 less); B x slots a card to 23,472 at 1,024 (B to 1,467), 6,600 at 4,096, B to 1,740 at 8,192, 16K and 32K, 1,744 at 64K, 1,752 at 128K, for each length of the context or that a line serves, the longest among them; merge to 1,920; X / 16 + Y / 64 + Z / 256, each rounded up and at least 1, to 128, and 3,096 over all pairs, with the last |
+ | | names; start | keys have names just past a context of 1024, also a single one; start_token is a token |
+ | | require lines | due beside a choice of stacks, or of families of one scheme, unless all have one written depth; activations and weights both or neither, past 8K with causal_heads (max % 4); in a union behind it, but causal_layer in its family; tail up to max; each number at least the cost of a sample of each scheme, whatever the text's sizes: the file's greatest depth, in each layer all kinds of blocks, norms, precisions and codes on at once (in int_transformer MLP beside MoE costs as MoE) that some family of the scheme offers there (past 8K one causal layer a group), one step of each size (384 where the experts have it), up with three bytes, Mamba2 with 16 heads in 8 groups, in int_general top_k = 8; the line of the context's length is due, and past 8K merge |
+diff --git a/statement/derive.py b/statement/derive.py
+index f6e3ad8..076141c 100644
+--- a/statement/derive.py
++++ b/statement/derive.py
+@@ -161,7 +161,7 @@ def walked(s):
+     return written, places, min(x["depth"][0][0] for x in written.values())
+ 
+ 
+-def frame(s):
++def frame(s, cards=8):
+     """The class. It follows from the model's block, but for the start token."""
+     from functions.menu import host, takes
+     from functions.menu.crowd import least_line
+@@ -170,7 +170,7 @@ def frame(s):
+         raise Error("no class in integers proves this model")
+     schemes.check(s), limits.on_text(s._replace(blocks=()))
+     written, places, least = walked(s)
+-    c = host.cut(host.shaped(*(get(s.families[0].fields, key) for key in ("context", "vocab")), spec.start(s), written), places, least)
++    c = host.cut(host.shaped(*(get(s.families[0].fields, key) for key in ("context", "vocab")), spec.start(s), written, cards), places, least)
+     limits.meet(takes.written(c | {"require": (told := required(s))} | narrowing(s)), grouped(s, c) if "join" in c else ())
+     c = (host.required(c, told) if told else host.sized(c, places)) | narrowing(s)
+     if why := host.cramped(c) or host.unheld(c, places):
+@@ -184,7 +184,7 @@ def frame(s):
+ # Records
+ 
+ 
+-def model(s, toy=False, host=None):
++def model(s, toy=False, host=None, cards=8):
+     """The model's part of the record, and the rows of a chunk, past which a request takes several cards."""
+     context, start = get(own := s.families[0].fields, "context"), spec.start(s)
+     if folds(s):
+@@ -195,7 +195,7 @@ def model(s, toy=False, host=None):
+         from functions.menu import classes
+         from functions.menu.host import cut
+ 
+-        c = cut(classes.listed(host), *walked(s)[1:]) | narrowing(s) if host else frame(s)
++        c = cut(classes.listed(host), *walked(s)[1:]) | narrowing(s) if host else frame(s, cards)
+         return {"function": "menu", "frame": c | {"ends": c["ends"] | {"start": None if start == "any" else start}}}, "join" in c and classes.longest(c)
+     function, shape, fixes = floats.of(s.families[0], toy)
+     turns, ends = shape.pop("turns"), {"lines": get(own, "vocab"), "start": None if start == "any" else start}
+@@ -220,7 +220,7 @@ def derive(s, par, host=None):
+         from statement.joined import judged
+ 
+         [derive(*x) for x in judged(s, par)]
+-    found, chunk = model(s, toy, host)
++    found, chunk = model(s, toy, host, cards)
+     picks = {name or "proof": chosen(x) for name, x in keys.items()} | {"ranges": chosen(get(par, "commitment"))}
+     found |= {"safeguard": guards.settings(s), "work": get(par, "work"), "chosen": picks}
+     found |= {} if "judge" in found["safeguard"] else {"listed": spec.listed(s.blocks)}
+diff --git a/statement/limits.py b/statement/limits.py
+index 4da9f73..aa7c1a0 100644
+--- a/statement/limits.py
++++ b/statement/limits.py
+@@ -247,7 +247,7 @@ def agreed(s, function, par):
+     toy = get(c, "toy") == "true"
+     yield get(c, "security") == 128, offered("security", get(c, "security"), 128)
+     yield get(par, "work") in (range(1, 13) if toy else range(20, 29)), offered("work", get(par, "work"), "20 to 28, in a toy up to 12")
+-    yield cards in ([8] if not toy else (1, 2, 4, 8) if function in ("ints", "menu") else [2]), offered("cards", cards, "8, in a toy also 1, 2 or 4, but in bf16 2 alone")
++    yield cards in ((1, 8) if function == "menu" else [8]) if not toy else cards in ((1, 2, 4, 8) if function in ("ints", "menu") else [2]), offered("cards", cards, "8, in a frame also 1, in a toy also 1, 2 or 4, but in bf16 2 alone")
+     yield toy or 64 <= get(c, "proofs") <= 17_000, offered("proofs", get(c, "proofs"), "64 to 17000")
+     yield (x := get(par, "linked")) == "none" or 64 * (not toy) <= x <= get(c, "proofs"), offered("linked", x, "64 to proofs")
+     yield from hinted(par, toy)
+diff --git a/statement/required.py b/statement/required.py
+index 462cc71..a47a3f3 100644
+--- a/statement/required.py
++++ b/statement/required.py
+@@ -38,6 +38,12 @@ COSTS = {
+ }
+ 
+ 
++ONE_CARD = COSTS | {  # It holds eight times as much of each matrix, so all but routers fill the largest tiles.
++    "wide/block": "A1 4 w; A1 4 h; scores2 a h; A2 1 p g; A3 6 h; A3 4 w; C1 1 h; R1 4 h; R1 4; X2 1 p w g:32; X2 2 p w g:16; X3 9 w:8 h; X3 1 w h:8",
++    "wide/o": "R1 2; X2 1 w h:8",
++    "wide/down": "R1 2; X1 1 p w g:32",
++    "wide/experts": "A2 1 L/wide/chosen r; A3 4 w; R1 42; S1 1 e; Z1 1 w; X2 1 e:8 w r:4; X2 2 e:16 w r",
++}
+ WIDER = "Z2 1 m0:4; X2 5 expert:16 m0; X3 3 L/bytes expert:16 m0"  # the last three of super's experts at the step 384
+ 
+ 
+@@ -59,13 +65,13 @@ def placed(kind, lag, i, far):
+ 
+ 
+ @cache
+-def costs(families, layers, n, chunk=CHUNK, step=256, cut=()):
++def costs(families, layers, n, chunk=CHUNK, step=256, cut=(), cards=8):
+     """The terms by measure and place, for requests of n tokens."""
+     far, found = n > chunk, defaultdict(list, {("A", 1): [(4, ("mask/d0", 1))]})
+     numbers = dict(a=min(n, chunk) // 64 + 1, far=4 * n // chunk - 4, whole=2 * n // chunk + 3)
+     for i in range(layers):
+         found["C", i + 1].append((1, ("mask/d0", 1)))
+-        for switch, rows in (x for x in COSTS.items() if x[0].split("/")[0] in families and (far or x[0] != "ints/far") and f"layer{i}/{x[0]}" not in cut):
++        for switch, rows in (x for x in (ONE_CARD if cards == 1 else COSTS).items() if x[0].split("/")[0] in families and (far or x[0] != "ints/far") and f"layer{i}/{x[0]}" not in cut):
+             rows = rows.split(";")
+             rows[-3:] = WIDER.split(";") if (switch, step) == ("super/experts", 384) else rows[-3:]
+             for at, factor, *masks in map(str.split, rows):
+@@ -81,7 +87,7 @@ def bounds(c):
+     due, layers, rooms = c.get("require", {}), c["layers"], c.get("lengths", {0: c}).values()
+     families = tuple(x for x in c.get("families", c["usual"]) if not all(x in room.get("without", ()) for room in rooms))
+     chunk = max(room["positions"] for room in rooms) if "join" in c else CHUNK
+-    of = lambda n, keys: (x for key in keys for x in costs(families, layers, n, chunk, c.get("grain"), frozenset(c.get("cut", ()))).items() if x[0][0] == key)
++    of = lambda n, keys: (x for key in keys for x in costs(families, layers, n, chunk, c.get("grain"), frozenset(c.get("cut", ())), c["cards"]).items() if x[0][0] == key)
+     for x in due.get("activations", ()):
+         for (key, at), terms in of(x["length"], "ACRG"):
+             name = dict(A="max", C="checkpoints", R="row_scalars", G="merge")[key]
+diff --git a/tests/pages.py b/tests/pages.py
+index abe2fe7..a176215 100644
+--- a/tests/pages.py
++++ b/tests/pages.py
+@@ -78,7 +78,7 @@ if __name__ == "__main__":
+     off, dry = more.pop("off", []), more.pop("dry", False)
+     config = dict(
+         off=off,
+-        cards=2,
++        cards=more.pop("cards", 2),
+         layers=more.pop("layers", 2),
+         kernel=True,
+         sizes=toy.SMALL | {key: live for key, (_, live) in asked.items()},
+diff --git a/tests/required.py b/tests/required.py
+index f75a0e0..655a4a7 100644
+--- a/tests/required.py
++++ b/tests/required.py
+@@ -15,10 +15,12 @@ from pathlib import Path
+ sys.path[:0] = str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)
+ from functions.ints.known import Misfit
+ from functions.menu import classes, counts
++from functions.menu.host import ONE_CARD
+ from functions.menu.rules import Menu, engine
+ from statement import required
+ 
+ TOY = {"activations": [dict(length=64, max=32, tail=[20, 10, 0], checkpoints=4, row_scalars=18)], "weights": dict(pair=[10, 8, 20], last=[0, 0, 0])}
++ALONE = {"layers": 3, "families": ["wide"], "cards": 1, "engine": ONE_CARD}
+ CASES = [
+     ("round", 1024, {"layers": 7}),
+     ("round", 1024, {"layers": 2, "families": ["ints"], "ends": dict(vocabulary=2**15, lines=2**15, start=5)}),
+@@ -26,6 +28,10 @@ CASES = [
+     ("rooms", 4096, {"layers": 5, "families": ["super", "wide"]}),
+     ("far", 16384, {"layers": 12}),
+     ("far", 131072, {"layers": 8}),
++    ("round", 1024, ALONE),
++    ("round", 1024, ALONE | {"ends": dict(vocabulary=2**18, lines=2**18, start=5)}),
++    ("rooms", 4096, ALONE),
++    ("rooms", 8192, ALONE | {"ends": dict(vocabulary=2**18, lines=2**18, start=5)}),
+ ]
+ 
+ 
+diff --git a/tests/takes.py b/tests/takes.py
+index 2d5ebe6..485feb6 100644
+--- a/tests/takes.py
++++ b/tests/takes.py
+@@ -180,6 +180,10 @@ def frames():
+         ("framed", "residual_scale = 3", "residual_scale = 256", "residual_scale = 600", "public numbers"),
+         ("framed", "pv_scale = private", "pv_scale = 17179869184", "pv_scale = 1000", "public numbers"),
+         ("framed", "coefs = private", "coefs = private", "coefs = 0", "coefs"),
++        ("general", r"(?s)proofs = 17000(.*)slots = 16", r"proofs = 17000, cards = 1\1slots = 2", r"proofs = 17000, cards = 1\1slots = 4", "Key.slots"),
++        ("general", r"(?s)proofs = 17000(.*)slots = 16", r"proofs = 17000, cards = 1\1slots = 2", r"proofs = 17000, cards = 2\1slots = 4", "cards"),
++        ("general", r"(?s)proofs = 17000(.*)Key.*slots = 16.]", *(rf'proofs = 17000, cards = 1\1Key(name = "a", length = 1024, slots = {n}), Key(name = "b", length = 4096, slots = {k}), Key(name = "c", length = 8191, slots = 2)]' for n, k in ((36, 6), (8, 8))), "Key.slots"),
++        ("hybrid", r"proofs = \d+(.*)", r"\g<0>", r"proofs = 17000, cards = 1)", "int_general"),
+         ("general", "heads <= 20", "heads <= 40", "heads <= 128", "activations"),
+         ("general", r"(?s)private (expert_tiles) <= 5(.*)0 <= 3(.*)mlp]]", *(rf"{x}\2<= 3\3mlp | TiledMLP(mlp, expert_tile_scale = 3)]]" for x in (r"private \1 <= 5", r"\1 = 2")), "by expert"),
+         ("general", "window.1500", "window(1024", "window(1000", "window"),

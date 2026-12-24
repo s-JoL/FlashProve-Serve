@@ -1,0 +1,1 @@
+{"model":"ds-r1-8b","messages":[{"role":"user","content":"Return just the sum of 35 and 26."}],"temperature":0.7,"max_tokens":650,"stream":true,"fp":{"hand_id":"764eddfa2d584947139feabf1ba0774f006b2cdf5272478031c17da9f610eb6d5ca20e54b8","client_nonce":"f233750e9c0737c68861fba32c91f952244706b098353797fd33e47d41fe2b13"}}

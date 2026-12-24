@@ -1,0 +1,7 @@
+protocol OneCard {
+  commitment = Commitment(field = prime128_binary128, code = reed_solomon, hash = blake2b, security = 128, proofs = 1000, cards = 1)
+  work = 23
+  batching = nested
+  keys = [Key(name = "to1K", length = 1024, slots = 16), Key(name = "to4K", length = 4096, slots = 4), Key(name = "to8K", length = 8191, slots = 2)]
+  shown = [batch_count, places, lengths, chats, renewals]
+}

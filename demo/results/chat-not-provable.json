@@ -1,0 +1,69 @@
+{
+  "what": "4 turns about a long document, served and signed, whose proof the provider could not make. No text is given here.",
+  "profile_sha256": "ef2c65cb8ac9e5d32defad671f9d16097a5d1234e04d62674fc3f11395179efd",
+  "profile pinned": "2026-12-24T10:02:05Z",
+  "asked": "2026-12-24T10:10:40Z",
+  "challenged": "2026-12-24T10:11:14Z",
+  "client's verdict": "FAULT_OR_UNSETTLED",
+  "client's reason": "bundle_missing, the audit is failed",
+  "provider's reason": "The original vocabulary numbering disagreed with the model key. The provider declined to prove this batch.",
+  "attempts": 3,
+  "turns": [
+    {
+      "turn": 0,
+      "stage 1": "VERIFIED",
+      "finish_reason": "length",
+      "usage": {
+        "cached": 4352,
+        "hidden_reasoning": 572,
+        "hidden_system": 83,
+        "prompt_public": 4312,
+        "total": 4995,
+        "visible": 28
+      },
+      "receipt_sha256": "a9597daf0b67f2098b438bff3ebf1a71b1a60019b99d28ee10d1d099661270eb"
+    },
+    {
+      "turn": 1,
+      "stage 1": "VERIFIED",
+      "finish_reason": "length",
+      "usage": {
+        "cached": 4352,
+        "hidden_reasoning": 568,
+        "hidden_system": 83,
+        "prompt_public": 4357,
+        "total": 5040,
+        "visible": 32
+      },
+      "receipt_sha256": "a20cf0b9eb6d1ee40e5ccd72ea028e7d981f3f77599c7b954b66c3f8db572000"
+    },
+    {
+      "turn": 2,
+      "stage 1": "VERIFIED",
+      "finish_reason": "stop",
+      "usage": {
+        "cached": 4416,
+        "hidden_reasoning": 249,
+        "hidden_system": 83,
+        "prompt_public": 4408,
+        "total": 4780,
+        "visible": 40
+      },
+      "receipt_sha256": "9612220b369d9db67bf41c723585917483e25bfc408c27316d43b0ab1dca4217"
+    },
+    {
+      "turn": 3,
+      "stage 1": "VERIFIED",
+      "finish_reason": "stop",
+      "usage": {
+        "cached": 4480,
+        "hidden_reasoning": 476,
+        "hidden_system": 83,
+        "prompt_public": 4461,
+        "total": 5061,
+        "visible": 41
+      },
+      "receipt_sha256": "a2ae431838a6492a27bf033b7f034178a89c944f19e90518755bca98b6ae5f7b"
+    }
+  ]
+}

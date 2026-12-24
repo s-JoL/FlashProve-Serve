@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+license = {file = "LICENSE"}
+name = "flashprove-serve"
+version = "2.0.0.dev3"
+description = "Developer preview of a vLLM receipt gateway, customer audit adapter, and offline client"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26", "aiohttp>=3.11", "httpx>=0.27", "cryptography>=42",
+  "jinja2>=3.1", "tokenizers==0.23.3", "openai>=1.60",
+]
+
+[project.optional-dependencies]
+operator = ["nvidia-ml-py>=13"]
+test = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+flashprove-serve = "flashprove_serve.cli:main"
+fl2serve = "fl2serve_client.cli:main"
+fl2serve-gateway = "fl2serve.run:main"
+
+[tool.setuptools]
+packages = ["flashprove_serve", "fl2serve_client", "fl2serve", "fl2_noise"]
+package-dir = {fl2serve_client="client/fl2serve_client", fl2serve="gateway/fl2serve", fl2_noise="gateway/vllm_noise/fl2_noise"}
+
+[tool.setuptools.package-data]
+fl2serve_client = ["noise_table.u16"]
+fl2_noise = ["noise_table.u16"]
+flashprove_serve = ["console.html", "console.js"]

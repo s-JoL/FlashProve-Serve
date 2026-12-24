@@ -1,0 +1,202 @@
+{
+  "pin": "05eabf8a3ac5cc435cb0abf957680792bfecdb376d78d900b3c48d1b05184643",
+  "request_id": "7dea585882a11388ae1e75b3848def90",
+  "issued_utc": "2026-12-24T12:10:38.627+00:00",
+  "counts": {
+    "cached": 0,
+    "hidden_reasoning": 80,
+    "hidden_system": 28,
+    "prompt_public": 20,
+    "total": 141,
+    "visible": 13
+  },
+  "initial_receipt_s": 31.685,
+  "audit_outcome": "VERIFIED",
+  "challenge_to_observed_result_s": 1668.761,
+  "fl2": {
+    "start_utc_floor": "2026-12-24T12:12:02.000+00:00",
+    "wall_s": 101.891,
+    "inside": [
+      3
+    ],
+    "also_overlaps": [
+      4
+    ],
+    "proof_bytes": 11763490,
+    "gpu_wh": 8.7653,
+    "lock_wait_s": 80.26
+  },
+  "probes_signed": 22,
+  "probes_failed": [],
+  "probes": [
+    {
+      "index": 1,
+      "sent": "2026-12-24T12:10:47.656+00:00",
+      "signed_checked": "2026-12-24T12:11:33.198+00:00",
+      "text": true,
+      "tokens": 173
+    },
+    {
+      "index": 2,
+      "sent": "2026-12-24T12:11:45.257+00:00",
+      "signed_checked": "2026-12-24T12:11:55.468+00:00",
+      "text": true,
+      "tokens": 75
+    },
+    {
+      "index": 3,
+      "sent": "2026-12-24T12:12:40.610+00:00",
+      "signed_checked": "2026-12-24T12:13:08.353+00:00",
+      "text": true,
+      "tokens": 125
+    },
+    {
+      "index": 4,
+      "sent": "2026-12-24T12:13:38.506+00:00",
+      "signed_checked": "2026-12-24T12:13:59.058+00:00",
+      "text": true,
+      "tokens": 104
+    },
+    {
+      "index": 5,
+      "sent": "2026-12-24T12:14:35.180+00:00",
+      "signed_checked": "2026-12-24T12:14:49.010+00:00",
+      "text": true,
+      "tokens": 87
+    },
+    {
+      "index": 6,
+      "sent": "2026-12-24T12:15:31.135+00:00",
+      "signed_checked": "2026-12-24T12:15:44.184+00:00",
+      "text": true,
+      "tokens": 85
+    },
+    {
+      "index": 7,
+      "sent": "2026-12-24T12:16:26.314+00:00",
+      "signed_checked": "2026-12-24T12:16:50.964+00:00",
+      "text": true,
+      "tokens": 120
+    },
+    {
+      "index": 8,
+      "sent": "2026-12-24T12:17:24.079+00:00",
+      "signed_checked": "2026-12-24T12:17:51.106+00:00",
+      "text": true,
+      "tokens": 128
+    },
+    {
+      "index": 9,
+      "sent": "2026-12-24T12:18:21.216+00:00",
+      "signed_checked": "2026-12-24T12:18:37.821+00:00",
+      "text": true,
+      "tokens": 96
+    },
+    {
+      "index": 10,
+      "sent": "2026-12-24T12:19:17.010+00:00",
+      "signed_checked": "2026-12-24T12:19:43.732+00:00",
+      "text": true,
+      "tokens": 121
+    },
+    {
+      "index": 11,
+      "sent": "2026-12-24T12:20:13.855+00:00",
+      "signed_checked": "2026-12-24T12:20:33.630+00:00",
+      "text": true,
+      "tokens": 105
+    },
+    {
+      "index": 12,
+      "sent": "2026-12-24T12:21:09.763+00:00",
+      "signed_checked": "2026-12-24T12:21:30.170+00:00",
+      "text": true,
+      "tokens": 103
+    },
+    {
+      "index": 13,
+      "sent": "2026-12-24T12:22:06.327+00:00",
+      "signed_checked": "2026-12-24T12:22:24.552+00:00",
+      "text": true,
+      "tokens": 100
+    },
+    {
+      "index": 14,
+      "sent": "2026-12-24T12:23:03.704+00:00",
+      "signed_checked": "2026-12-24T12:23:23.307+00:00",
+      "text": true,
+      "tokens": 99
+    },
+    {
+      "index": 15,
+      "sent": "2026-12-24T12:23:59.452+00:00",
+      "signed_checked": "2026-12-24T12:24:33.735+00:00",
+      "text": true,
+      "tokens": 144
+    },
+    {
+      "index": 16,
+      "sent": "2026-12-24T12:24:54.825+00:00",
+      "signed_checked": "2026-12-24T12:25:24.253+00:00",
+      "text": true,
+      "tokens": 128
+    },
+    {
+      "index": 17,
+      "sent": "2026-12-24T12:25:51.380+00:00",
+      "signed_checked": "2026-12-24T12:26:27.323+00:00",
+      "text": true,
+      "tokens": 154
+    },
+    {
+      "index": 18,
+      "sent": "2026-12-24T12:26:48.422+00:00",
+      "signed_checked": "2026-12-24T12:27:05.090+00:00",
+      "text": true,
+      "tokens": 91
+    },
+    {
+      "index": 19,
+      "sent": "2026-12-24T12:27:44.258+00:00",
+      "signed_checked": "2026-12-24T12:28:04.537+00:00",
+      "text": true,
+      "tokens": 106
+    },
+    {
+      "index": 20,
+      "sent": "2026-12-24T12:28:40.693+00:00",
+      "signed_checked": "2026-12-24T12:28:53.553+00:00",
+      "text": true,
+      "tokens": 83
+    },
+    {
+      "index": 21,
+      "sent": "2026-12-24T12:29:35.739+00:00",
+      "signed_checked": "2026-12-24T12:30:18.846+00:00",
+      "text": true,
+      "tokens": 171
+    },
+    {
+      "index": 22,
+      "sent": "2026-12-24T12:30:30.910+00:00",
+      "signed_checked": "2026-12-24T12:31:22.597+00:00",
+      "text": true,
+      "tokens": 193
+    }
+  ],
+  "score": [
+    0,
+    0,
+    1
+  ],
+  "hidden_zk": {
+    "start_utc_floor": "2026-12-24T12:34:03.000+00:00",
+    "wall_s": 248.979,
+    "inside": [],
+    "also_overlaps": [],
+    "gpu_wh": 6.2733,
+    "proof_bytes": 964
+  },
+  "measured_gpu_wh": 15.0386,
+  "other_elapsed_s": 1317.891
+}

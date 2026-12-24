@@ -1,0 +1,18 @@
+build/dry, the prover's allocator without a card, under CUDA before 13: CUTLASS asks for cudaGetDriverEntryPoint there.
+Needs a Makefile that takes such a CUDA (0001). Under CUDA 13 it changes nothing.
+
+diff --git a/run/long/no_card.cpp b/run/long/no_card.cpp
+--- a/run/long/no_card.cpp
++++ b/run/long/no_card.cpp
+@@ -50,6 +50,11 @@
+ cudaError_t cudaGetDriverEntryPointByVersion(const char *name, void **f, unsigned, unsigned long long, cudaDriverEntryPointQueryResult *result) {
+   return *f = strstr(name, "TensorMap") ? (void *)describe : (void *)nothing, *result = cudaDriverEntryPointSuccess, cudaSuccess;
+ }
++#if CUDA_VERSION < 130000  // CUTLASS asks the older one there.
++cudaError_t cudaGetDriverEntryPoint(const char *name, void **f, unsigned long long flags, cudaDriverEntryPointQueryResult *result) {
++  return cudaGetDriverEntryPointByVersion(name, f, 0, flags, result);
++}
++#endif
+ 
+ cudaError_t cudaMalloc(void **p, size_t n) { return onCard[device] += sizes[*p = reserve(n)] = n, cudaSuccess; }
+ cudaError_t cudaMallocManaged(void **p, size_t n, unsigned) { return *p = reserve(n), cudaSuccess; }

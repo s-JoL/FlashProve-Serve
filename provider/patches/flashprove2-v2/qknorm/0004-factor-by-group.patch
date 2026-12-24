@@ -1,0 +1,168 @@
+The converter gives each group of plain neurons in int_general its own factor of h, and picks the gate scale by the curve at sample gates.
+With one factor for a whole layer, layers whose gates sleep (Qwen3-4B's 1 to 3) got coarse curves. The format had room for this, so no key changes.
+
+diff --git a/functions/ints/FUNCTION.md b/functions/ints/FUNCTION.md
+index 7a73175a..b85adadf 100644
+--- a/functions/ints/FUNCTION.md
++++ b/functions/ints/FUNCTION.md
+@@ -150,7 +150,7 @@ The curve of a group is any even function plus a line, which serves SiLU, GELU a
+ 
+ **Every text has a proof** under weights that pass the commit proof (wide.py, state_bounds). Further words bound the factors, q and k, the scores, o, the shares, the addresses and h, and words of slack tie them to the rest. V1 and V2 are bounded by the longest lines of o, down and the pool, each times the longest input and the largest factor or share. The filler (worst.py) measures these lines and each head's reach, and takes bits off the shares until V2 fits. A head whose scores could pass their bound is *held*: its q gets a norm with so large an epsilon that only long queries shrink. The filler refuses a model that still doesn't fit.
+ 
+-**Trained models.** The converter splits the loudest neurons over spare ones, and evens out the pairs of q and k that don't turn. The bound on V2 leaves the experts' shares, h and Wd few bits in all, so it gives them equal errors. Sample texts suggest the units and steer the weights' rounding. In others-5376 score.py read 13 models nearer to float32 than their bf16, on their own samples and with a converter that was changed twice meanwhile ([history](../../HISTORY.md#planning-keys-and-other-steps)); guide/your-model.md has the reads in a class.
++**Trained models.** The converter splits the loudest neurons over spare ones, and evens out the pairs of q and k that don't turn. In a layer of plain neurons each group has its own weight before h Wd, and of four gate scales the one whose curve is nearest at the gates of the sample texts: in Qwen 3's first layers nearly all of them lie from -7 to -11. The bound on V2 leaves the experts' shares, h and Wd few bits in all, so it gives them equal errors. Sample texts suggest the units and steer the weights' rounding, whose errors go into the channels that the model lacks. That takes a text where turn() mixes such channels in: its order, 2^k or 20 x 2^k up to d_model - 32, must exceed the model's own width. Qwen3-4B, 2,560 wide, had a KL three times as large at d_model 3,072 to 4,096 as at 4,608. In others-5376 score.py read 13 models nearer to float32 than their bf16, on their own samples and with a converter that was changed twice meanwhile ([history](../../HISTORY.md#planning-keys-and-other-steps)); guide/your-model.md has the reads in a class.
+ 
+ ## Limits
+ - cells.json, wider.json and curves.json come from searches that aren't here. cells.json was searched on four texts and picked on chats that an AI wrote. wider.json was fitted on the attention of two texts of 8,192 tokens in layers 0 to 31, as one of about 55 searches and fits.
+diff --git a/functions/ints/convert.py b/functions/ints/convert.py
+index b95cdbe3..c76a67cc 100644
+--- a/functions/ints/convert.py
++++ b/functions/ints/convert.py
+@@ -494,6 +494,7 @@ class Half:
+     keep = None  # the layer's, if this half settles it
+     reach = 1 << 27  # of a scaled gate
+     below = 0  # A cut stays so many bits under the first step.
++    apart = 0  # Or each group has a factor of its own for h ahead of Wd, and the stream's unit up to so many parts.
+ 
+     def __init__(self, experts, gain, inputs, feedback, recipe, i, fill=1):
+         self.experts, self.gain, self.inputs, self.recipe, self.shift = (
+@@ -514,25 +515,47 @@ class Half:
+         self.usual = inputs.steps**2 * ((gate * rest) ** 2).mean() ** 0.5 / 2  # h times the unit of h Wd
+         self.lengths = inputs.steps * (((gate * rest) ** 2).sum((0, 2)) / (rest * rest).sum((0, 2))) ** 0.5
+ 
+-        # The gate's scale brings the steps near their best real size, and the cut keeps the form a to two digits.
+-        scales = np.array([c for c in range(1, self.reach // recipe.sum + 1) if GATE_SCALES % c == 0])
+-        self.scale = scales[
+-            abs(np.log(np.outer(2 ** recipe.stages[0][1] * self.gate, 1 / (scales * recipe.first_step)))).argmin(1)
+-        ]
+-        self.cut = np.ceil(np.log2(1.01 * self.scale * recipe.sum / holds(2))).astype(int)
++        # The gate's scale brings the steps near their best real size.
++        self.settle(self.scales()[0])
+ 
+-        # For h and the slopes to fit their digits, h Wd must have a unit of at least 'least'.
++    def scales(self):
++        """Those that a gate can have, a column for each group, from the best."""
++        scales = np.array([c for c in range(1, self.reach // self.recipe.sum + 1) if GATE_SCALES % c == 0])
++        steps = np.outer(1 / scales, 2 ** self.recipe.stages[0][1] * self.gate)
++        return scales[abs(np.log(steps / self.recipe.first_step)).argsort(0, kind="stable")]
++
++    def cut_of(self, scale):
++        """It keeps the form a to two digits."""
++        return np.ceil(np.log2(1.01 * scale * self.recipe.sum / holds(2))).astype(int)
++
++    def settle(self, scale):
++        """For h and the slopes to fit their digits, h Wd must have a unit of at least 'least'."""
++        self.scale, self.cut = scale, self.cut_of(scale)
+         self.need = (
+             self.rest
+             * self.gate
+             * np.maximum(
+-                1.01 * recipe.sum**2 / holds(3), 2.0 ** (self.cut + self.shift - 1) / self.scale / recipe.steepest
++                1.01 * self.recipe.sum**2 / holds(3),
++                2.0 ** (self.cut + self.shift - 1) / scale / self.recipe.steepest,
+             )
+         )
+         louder = self.need[-1] / (others := self.need[: max(len(self.need) - 1, 1)].max())
+         self.loud = math.ceil(louder) if louder > 1.7 else 1
+         self.least = 1.04 * max(others, self.need[-1] / self.loud)
+ 
++    def seat(self, gates):
++        """Settles for the scales whose curves come nearest at these real gates, a row for each group. In a layer that sleeps they are far from 0."""
++        r, steps = self.recipe, Steps(self.recipe.stages)
++
++        def off(g, scale):
++            unit, cut = self.gate[g] / scale, int(self.cut_of(scale))
++            form = curves.silu_forms(steps, unit, cut, r.steepest, self.lengths[g], scale * r.sum, r.bend)
++            a, b, v = steps.forms(form, np.rint(gates[g] / unit).astype(int))
++            wanted = gates[g] * (1 + r.bend(gates[g])) / 2
++            return (((a * b + v) * unit * 2.0 ** (cut - 1) / r.steepest - wanted) ** 2).mean()
++
++        self.settle(np.array([min(near, key=functools.partial(off, g)) for g, near in enumerate(self.scales()[:4].T)]))
++
+     def units(self, feedback, fill):
+         """The least that each neuron's gate sum, up sum and down weights can have."""
+         self.down, step = map(torch.stack, zip(*(self.columns(e[2], self.bits, feedback, fill) for e in self.experts)))
+@@ -570,10 +593,15 @@ class Half:
+         )
+         return {"gate": scale} | forms, self.rest[g] * math.ceil(half) / half
+ 
++    def wanted(self):
++        """The least units of h Wd, by group or for all."""
++        return 1.04 * self.need if self.apart else np.array([self.least])
++
+     def finish(self, unit):
+         """Its settings and weights, for a stream in this unit."""
+         weight, last = math.ceil(self.least / unit), len(self.gate) - 1
+-        groups, rest = zip(*(self.group(g, unit * weight * (self.loud if g == last else 1)) for g in range(last + 1)))
++        counts = np.ceil(self.wanted() / unit).astype(int).tolist() if self.apart else [weight] * last + [weight * self.loud]
++        groups, rest = zip(*(self.group(g, unit * n) for g, n in enumerate(counts)))
+         weights = self.weights([torch.tensor(x, device=DEVICE).repeat_interleave(GROUP) for x in (self.gate, rest)])
+         settings = {
+             "stages": list(map(list, self.recipe.stages)),
+@@ -581,7 +609,7 @@ class Half:
+             "shift": self.shift,
+             "weight": weight,
+             "loud": self.loud,
+-        }
++        } | ({"counts": counts} if self.apart else {})
+         return settings | ({"sum": self.recipe.sum} if self.recipe.inner_sum or self.recipe.narrow else {}), weights
+ 
+     def weights(self, units):
+@@ -894,7 +922,7 @@ class Converter:
+         # The stream's unit is cut into 'keep' parts, so that each half's weight fits it closely and the layer's end keeps to six digits.
+         middle = (16 * r.outer_rms + 3) * 2**CARRY_BITS + weights["o"].shape[1] * 2 ** (14 + r.bits(i)["o"])
+         update = 1.05 * GROUP * holds(3) * sum(2 ** (half.bits - 1) * half.need.sum() for half in halves)
+-        most = min(0.7 * holds(6), 0.9 * 2**53 / self.width**0.5)
++        most = min(0.7 * holds(6), 0.9 * 2**53 / self.width**0.5) * (4 if halves[-1].apart else 1)  # The wide frame's last norm has two bits more.
+         if r.sized and middle + update / unit > most * (1.3 if r.pair_shift else 4):  # The layer before learns of it when the settings are gathered.
+             layer["coarser"] = self.coarser[i] = update / unit / (most - middle)
+             unit, (again, more) = self.output_unit(i), self.attention(i)
+@@ -906,10 +934,11 @@ class Converter:
+         self.check_eps(layer["inner"], unit, i)
+ 
+         def waste(keep):
+-            return np.mean([math.ceil(parts := half.least * keep / unit) / parts for half in halves]) * keep**0.05
++            parts = np.concatenate([half.wanted() for half in halves]) * keep / unit
++            return np.mean(np.ceil(parts) / parts) * keep**0.05
+ 
+         layer["keep"] = keep = halves[-1].keep or min(
+-            range(1, min(max(int(most / peak), 1), r.most_keep) + 1), key=waste
++            range(1, min(max(int(most / peak), 1), halves[-1].apart or r.most_keep) + 1), key=waste
+         )
+         for name, (half, w) in zip(("", "routed_"), (half.finish(unit / keep) for half in halves)):
+             layer["halves"].append(half)
+diff --git a/functions/ints/families.py b/functions/ints/families.py
+index 9ae8a6d7..b1890645 100644
+--- a/functions/ints/families.py
++++ b/functions/ints/families.py
+@@ -581,6 +581,11 @@ class Converter(convert.Converter):
+         """The one-time proof's bound on a layer's end leaves the experts' shares, h and Wd few bits in all. They get equal errors."""
+         model, half = self.release, super().half(i, experts, *args)
+         if len(experts) == 1 or not model.rule:
++            if not model.modules(i)[2] and not model.norms[i].o:
++                x, order = model.inputs(i, "inner"), half.order[0]
++                gates = x[:: len(x) // 256 + 1] @ experts[0][0].double()[order].T
++                half.apart = 16
++                half.seat(gates.T.reshape(len(order) // GROUP, -1).cpu().numpy())
+             return half
+         chosen, block, rms = (
+             model.own.num_experts_per_tok,
+diff --git a/functions/ints/widen.py b/functions/ints/widen.py
+index 5b7fdaa5..194b4509 100644
+--- a/functions/ints/widen.py
++++ b/functions/ints/widen.py
+@@ -161,10 +161,11 @@ class Widened:
+             [],
+         )
+         for half in halves:
+-            count = len(half["groups"])
++            count, weight = len(half["groups"]), half["weight"]
+             runs.append({"first": GROUP * len(groups), "count": GROUP * count})
+-            own = [{"groups": group, "counts": half["weight"]} for group in half["groups"]]
+-            spare, own[-1] = own[0], own[-1] | {"counts": half["weight"] * half.get("loud", 1)}
++            counts = half.get("counts", [weight] * (count - 1) + [weight * half.get("loud", 1)])
++            own = [{"groups": group, "counts": n} for group, n in zip(half["groups"], counts, strict=True)]
++            spare = own[0]
+             silent = {"groups": frame.blank(layer)["halves"][0]["groups"][0], "counts": own[-1]["counts"]}
+             groups += filled(own, round_up(count, block // GROUP), silent)
+         groups = filled(groups, self.shape["neurons"] // GROUP, spare)

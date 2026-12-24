@@ -1,0 +1,35 @@
+run/long/setup.py asks for the cards and the disk that a key for one card needs, not for eight cards'. What such a key takes of the disk was found by build/dry.
+Setups with keys for eight cards ask for what they did.
+
+diff --git a/run/long/setup.py b/run/long/setup.py
+index 4870c654..7bb91c09 100644
+--- a/run/long/setup.py
++++ b/run/long/setup.py
+@@ -57,6 +57,7 @@ GIB = {
+     "far walked": 680,
+     "spare": 160,
+ }  # of disk, as in run/ROOMS.md; "spare" is for plans and kits
++ALONE = dict(keep=38, index=9, walked=25, spare=4)  # the same for a class on one card of 96 GiB, as build/dry finds them
+ of_class, listed = False, cache(published.listed)
+ 
+ 
+@@ -128,9 +129,9 @@ def ahead(inner):
+         and subprocess.getoutput("nvidia-smi --query-gpu=ecc.mode.current --format=csv,noheader")
+         .split()
+         .count("Enabled")
+-        < 8
++        < (cards := steps.header(o.plan / "0/setup.jsonl")["cards"] if o.plan else 8)
+     ):
+-        sys.exit("This takes eight GPUs with ECC on.")
++        sys.exit(f"This takes {cards} GPUs with ECC on.")
+     if (free := shutil.disk_usage(private).free >> 30) < wanted:
+         sys.exit(f"The steps ahead need about {wanted:,} GiB in {o.site}, and {free:,} are free.")
+     if o.guard and not o.plan:
+@@ -567,6 +568,7 @@ def setup():
+         if kind == "other" and any(chunked(row["record"]) for row in rows.values()):
+             sys.exit("Keys past 8K don't serve this model.")
+         GIB.update(plain=steps.GIB["converted"][kind], served=steps.GIB["served"].get(kind, 10), keep=450, walked=240)
++        steps.header(o.plan / "0/setup.jsonl")["cards"] == 1 and GIB.update(ALONE)
+         toy or listed(o.plan) or o.ahead or vouched(o.plan)
+         toy or steps.sampled(o.plan)
+     elif o.samples or o.member:

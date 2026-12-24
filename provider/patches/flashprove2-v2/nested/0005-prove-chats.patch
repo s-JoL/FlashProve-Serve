@@ -1,0 +1,123 @@
+run/prove.py nests the turns of one verifier's chats when the key does. Fillers keep a chat whole.
+run/service.py doesn't nest: its fixed layout would show a chat's tree.
+
+diff --git a/run/fill.py b/run/fill.py
+index 15575b4..df0873c 100644
+--- a/run/fill.py
++++ b/run/fill.py
+@@ -8,7 +8,7 @@ from collections import defaultdict
+ from itertools import accumulate, count as counted, groupby
+ from random import SystemRandom
+ 
+-from functions.ends.layout import first_keys, place, spans_of
++from functions.ends.layout import first_keys, lines, nest, place, spans_of, turns
+ 
+ TEXTS, SEED = [("Hello", "Hello!"), ("Thank you", "You are welcome.")], "0" * 64
+ 
+@@ -25,13 +25,14 @@ def filler(chat, which=0):
+ 
+ 
+ def filled(batch, shape, filler):
+-    """Every span then belongs to a request or a filler. One span is too short for a filler, so a neighbour takes it."""
++    """Every span then belongs to a request or a filler. One span is too short for a filler, so a neighbour takes it. An item with turns stays whole."""
+     draw, spans, least = SystemRandom(), shape.spans, first_keys(shape.spans, shape.longest)
+-    at, slots, out = {r["number"]: r for r in batch if shape.real(r)}, [], []
++    at, slots, out = {r["number"]: r for r in batch if any(map(shape.real, turns(r)))}, [], []
++    need = lambda item: sum(spans_of(r, shape.extra) for r in turns(item))
+     assert spans_of(filler, shape.extra) <= 2
+     for slot in range(shape.slots):
+         starts = {span: at[slot * spans + span] for span in range(spans) if slot * spans + span in at}
+-        for begin, end in zip([0] + [s + spans_of(r, shape.extra) for s, r in starts.items()], [*starts, spans]):
++        for begin, end in zip([0] + [s + need(r) for s, r in starts.items()], [*starts, spans]):
+             if end - begin == 1 < spans and least[begin]:
+                 starts[begin] = starts.pop(end)
+             while end - begin >= min(2, spans):
+@@ -43,12 +44,17 @@ def filled(batch, shape, filler):
+         )
+         parts = next(filter(fits, (draw.sample(parts, len(parts)) for _ in range(100))), parts)
+         for (r, n), end in zip(parts, accumulate(n for _, n in parts)):
+-            out.append(
+-                r | {"number": slot * spans + end - n, "extra": shape.extra + 32 * max(n - spans_of(r, shape.extra), 0)}
+-            )
++            out += lines([r | {"number": slot * spans + end - n, "extra": shape.extra}])
++            out[-1]["extra"] += 32 * max(n - need(r), 0)
+     return out
+ 
+ 
++def nested(requests, shape, filler):
++    """One batch in which the turns of each "chat" share their history (spec/ENDS.md, section 7), or nothing if they have no room."""
++    placed = place(nest(requests, shape.longest, shape.extra), shape.slots, shape.spans, shape.extra, shape.longest)
++    return placed and filled(placed, shape, filler)
++
++
+ def layout(shape, filler, lengths=(), least=0):
+     """The places of every batch, as (spans, number). They suit requests of such lengths. Without these half are taken as the longest, and half as evenly spread from LEAST on.
+     An eighth of the slots or more has room for the longest."""
+diff --git a/run/prove.py b/run/prove.py
+index c8e7cd9..974a0bd 100644
+--- a/run/prove.py
++++ b/run/prove.py
+@@ -5,7 +5,7 @@
+     python3 run/prove.py SITE REQUESTS OUT [--given] [--mark DIR] [--committed DIR] [--halt]
+ 
+ REQUESTS has a request in tokens on each line, with its reply (spec/ENDS.md, section 1). It comes from run/reply.py. With --given other replies are proved too. Give only those that you wrote: whoever picks a reply reads logits off its score.
+-All must fit one batch of one length key, and fillers take the other places. If the usual layout of shared slots is too tight, all places are long, which shows that many requests are.
++All must fit one batch of one length key, and fillers take the other places. If the key nests (batching = nested), requests with the same "chat", or without one, are one chat's turns in their order, and share the text in which each agrees with the one before, or that much of it as the key "common" of that one says, in tokens. If the usual layout of shared slots is too tight, all places are long, which shows that many requests are.
+ OUT is a new folder. OUT/verifier is check.py's FOLDER for these requests, with their bits, and is for that party alone. It has no receipt for a reply without a score that the spec lists, which that party sees, and the exit code is then 2.
+ Proofs are counted, checked and held back as in run/service.py, whose options these are. There is no board and no pace, seeds are taken as given, and nothing in OUT or --committed DIR is erased. Sites with a judge need the service.
+ """
+@@ -27,7 +27,7 @@ from faults import Halt
+ from own import begun, loads, outlast, sheltered, private as closed
+ from run.ask import add, lines
+ from run.board import hashed
+-from run.fill import layout
++from run.fill import layout, nested
+ from run.hall import Hall, Seats
+ from run.setup import MARK, links_of
+ from run.shift import Site, origin
+@@ -78,7 +78,11 @@ if __name__ == "__main__":
+     len(booked) == 1 or parser.error("Give one request or more, all for one length key.")
+     [room] = booked
+     waiting = [{key: r[key] for key in r.keys() & {*KEYS, "stops"}} | {"turn": 0, "room": room.name} for r in asked]
+-    batches, left = hall.dealt(room, waiting, 1)
++    if room.shape.nests:
++        chats = [{key: r[key] for key in r.keys() & {*KEYS, "stops"}} | {"chat": r.get("chat", 0), "common": r.get("common")} for r in asked]
++        batches, left = [nested(chats, room.shape, room.filler) or parser.error("The requests have no place in one batch.")], []
++    else:
++        batches, left = hall.dealt(room, waiting, 1)
+     if left and room.shape.spans > 1:
+         room.places = layout(room.shape, room.filler, [room.most])
+         batches, left = hall.dealt(room, waiting, 1)
+diff --git a/run/tests/fill.py b/run/tests/fill.py
+index ca693fb..9ada69f 100644
+--- a/run/tests/fill.py
++++ b/run/tests/fill.py
+@@ -7,9 +7,12 @@ PYTHONPATH=. python3 run/tests/fill.py
+ 
+ from random import choice, randint
+ 
++from numpy.random import default_rng
++
+ from batches import Batches
+ from functions.ends.layout import first_keys, spans_of
+-from run.fill import SEED, deal, filled, layout
++from run.fill import SEED, deal, filled, layout, nested
++from tests.nest import chat, seen
+ 
+ FILLER = {"prompt": [1] * 17, "reply": [2] * 3, "seed": SEED, "temperature": 0}
+ 
+@@ -63,6 +66,14 @@ for spans, longest in [(48, 32), (32, 32), (12, 8), (8, 8), (1, 1)] * 200:
+     batches, left = deal([r | {"turn": 0} for r in requests], places, len(requests) + 1, shape, FILLER)
+     assert not left and (spans == 1 or len({*layouts(batches, requests, shape)}) == 1)
+ 
++draw = default_rng(0)
++for _ in range(200):  # Chats keep their turns in order, and only the last one takes a gap.
++    shape = shape_of(1, randint(1, 4), 32, 32)
++    turns = [r | {"seed": f"{i}/{j}", "temperature": 0} for i in range(4) for j, r in enumerate(chat(draw, i, 5, 32 * shape.longest - shape.extra))]
++    if batch := nested(turns, shape, FILLER):
++        assert sorted(r["seed"] for r in batch if r["seed"] != SEED) == sorted(r["seed"] for r in turns)
++        assert sum(spans_of(r, r["extra"]) for r in batch) == shape.slots * shape.spans == seen(batch, shape.slots, shape.spans)
++
+ shape = shape_of(1, 4, 8, 8)
+ longest = [
+     {"prompt": [1], "reply": [1] * 227, "seed": str(i), "temperature": 0, "turn": i, "account": i // 99}

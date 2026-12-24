@@ -1,0 +1,56 @@
+The converter for frames takes the types qwen2 and qwen3. The same changes as patches/flashprove2/0001-open-reasoning-models.patch: pass over one of the two.
+start.py member and tests/families.py know both types.
+
+diff --git a/functions/ints/known.py b/functions/ints/known.py
+index 397c27ec..562da2c5 100644
+--- a/functions/ints/known.py
++++ b/functions/ints/known.py
+@@ -12,7 +12,7 @@ from own import loads
+ 
+ LIBRARY = "4.57"  # of transformers, whose classes these lists were read from
+ TYPES = """arcee cohere cohere2 exaone4 gemma gemma3_text granite granitemoe granitemoehybrid helium llama llama4_text ministral mistral mixtral
+-nemotron olmo olmo2 olmo3 olmoe phi phi3 phimoe smollm3 stablelm starcoder2""".split()
++nemotron olmo olmo2 olmo3 olmoe phi phi3 phimoe qwen2 qwen3 smollm3 stablelm starcoder2""".split()
+ ALIAS = {"ministral3": "mistral"}  # the same steps, within the positions that are proved
+ WRAPPERS = dict(gemma4="gemma4", llama4="llama4", mistral3=("mistral", "ministral"))  # On texts they are their language model.
+ READ = """vocab_size hidden_size intermediate_size intermediate_size_mlp shared_intermediate_size num_hidden_layers num_attention_heads num_key_value_heads head_dim
+@@ -22,7 +22,7 @@ embedding_multiplier logits_scaling residual_multiplier attention_multiplier log
+ norm_topk_prob moe_layers interleave_moe_layer_step rope_scaling layer_types hidden_act hidden_activation model_type architectures""".split()
+ IDLE = re.compile(
+     r""".*(dropout|dropout_prob|pdrop|_token_id|_token|loss_coef)|mamba_.*|torch_dtype|use_cache|initializer_range|pretraining_tp|output_.*|auto_map|model_max_length
+-                      |input_jitter_noise|attn_temperature_tuning|attn_scale|is_llama_config|transformers\.js_config|.*softmax_in_fp32|cache_implementation|for_llm_compressor|nemo_version|drawn|_attn_implementation_autoset""",
++                      |input_jitter_noise|attn_temperature_tuning|attn_scale|is_llama_config|transformers\.js_config|.*softmax_in_fp32|cache_implementation|for_llm_compressor|nemo_version|drawn|_attn_implementation_autoset|unsloth_fixed""",
+     re.X,
+ )
+ LONG = (
+@@ -56,6 +56,7 @@ SAID = dict(
+     scale_attn_weights=True,
+     parallel_attn=False,
+     use_sliding_window=False,
++    use_mrope=False,
+     num_experts_per_tok=1,
+     partial_rotary_factor=1,
+     rotary_pct=1,
+@@ -176,6 +177,8 @@ def config_of(checkpoint, positions):
+             fine = x in only[key] or key not in usual and x in (None, said.get(key))
+         elif key in LONG:
+             fine = x is None or x >= positions + (key == "floor_scale")
++        elif key == "max_window_layers":  # Classes that know it have put it into layer_types. In others it means nothing without a window.
++            fine = key in usual or not getattr(config, "use_sliding_window", False)
+         elif key in usual:
+             fine = key in READ or key in base or IDLE.fullmatch(key) or key == "router_jitter_noise"
+         elif key == "head_dim":
+diff --git a/tests/families.py b/tests/families.py
+index bf63774e..0622c845 100644
+--- a/tests/families.py
++++ b/tests/families.py
+@@ -113,6 +113,9 @@ FAMILIES = {
+     "olmo2": {},
+     "olmo3": dict(sliding_window=9, num_hidden_layers=4),
+     "exaone4": dict(sliding_window=9, num_hidden_layers=4),
++    "qwen2": {},
++    "qwen2 sliding": dict(use_sliding_window=True, sliding_window=9, max_window_layers=1),
++    "qwen3": dict(head_dim=64),
+ }
+ REFUSED = "gemma3_text", "olmo2", "olmo3", "exaone4"  # They have norms on their outputs (functions/ints/FUNCTION.md).
+ 

@@ -1,0 +1,11 @@
+{
+ "key": "kit",
+ "key_digest": "25bc044ad2057d226a329c37ee32e74d9609aa5d6850b1e3ef3db2d5e68aadb0",
+ "commitments": {
+  "weights": "7dc37492b9481cd4c887c7b8cc13c22b52ba5544b06213bacd1418bc252bfa02",
+  "safeguard": "d71bcd9098c13fd58af3831f014285b4e65b48b1153d3837226a75e2971f4355"
+ },
+ "toy": false,
+ "vocabulary": 131072,
+ "start_token": 131071
+}

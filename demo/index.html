@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One extra token · FlashProve Serve</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="compare.css">
+<script type="module" src="compare.mjs"></script>
+</head>
+<body>
+<header><a class="brand" href="./"><img src="mark.svg" alt="">FlashProve <b>Serve</b></a>
+<nav><a href="split.html">Two-host trial</a><a class="edit" href="lab.html">Edit an answer</a><a href="chat.html">Multi-turn</a></nav></header>
+<main>
+<div class="kicker"><span></span>Offline replay &nbsp; / &nbsp; DeepSeek-R1-Distill-Llama-8B</div>
+<h1>Which receipt holds up?</h1>
+<p class="lead">One API response. The operator signed the original receipt, then signed a test copy claiming one more private reasoning token.</p>
+<div class="pair">
+<article id="a">
+<div class="label">A &nbsp; / &nbsp; Original receipt</div>
+<div class="num"><strong>447</strong><span>hidden reasoning<br>tokens</span></div>
+<div class="check"><span>Provider signature</span><b id="a-sig">Unchecked</b></div>
+<div class="check"><span>Bill vs. receipt</span><b id="a-bill">Unchecked</b></div>
+<div class="proof"><span>Proof check</span><b id="a-result">Unchecked</b></div>
+</article>
+<article id="b">
+<div class="label">B &nbsp; / &nbsp; Signed test receipt</div>
+<div class="num"><strong>448</strong><span>hidden reasoning<br>tokens</span></div>
+<div class="check"><span>Provider signature</span><b id="b-sig">Unchecked</b></div>
+<div class="check"><span>Bill vs. receipt</span><b id="b-bill">Unchecked</b></div>
+<div class="proof"><span>Proof check</span><b id="b-result">Unchecked</b></div>
+</article>
+</div>
+<div class="action"><button id="go" disabled>Loading evidence…</button><p id="why" role="status">Loading two signed receipts and the original proofs.</p></div>
+<details><summary>Inspect the request, answer and verification steps</summary><section>
+<h2>Customer record</h2><p id="question"></p><p id="answer"></p><p id="pin"></p>
+<div id="steps"></div>
+</section></details>
+<p class="fine">Recorded vLLM call · 7,791 tokens · 8K profile · approximate whole-reply score [2516, 0, 1]. The proof checks consistency with the pinned reference computation. It cannot establish the answer’s factual accuracy or the price charged. Experimental unkept key, ECC off. <a href="README.md">Evidence notes</a></p>
+<footer>FlashProve Serve &nbsp; / &nbsp; Independent developer preview &nbsp; / &nbsp; <a href="notices/NOTICE.txt">Built with Llama</a></footer>
+</main></body></html>

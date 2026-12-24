@@ -1,0 +1,17 @@
+{
+  "profile": "05eabf8a3ac5cc435cb0abf957680792bfecdb376d78d900b3c48d1b05184643",
+  "mode": "pairs",
+  "temperature": 0,
+  "max_tokens": 96,
+  "parallel": 1,
+  "questions": [
+    "What is 4 + 8? Give only the number.",
+    "How many wheels does a bicycle have? One word.",
+    "What is 6 + 1? Number only.",
+    "What comes after Friday? One word.",
+    "Write the plural of cat. One word.",
+    "How many hours in a day? Number only.",
+    "What language is 'bonjour'? One word.",
+    "What is 10 minus 3? Number only."
+  ]
+}

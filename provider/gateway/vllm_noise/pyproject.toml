@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fl2-noise"
+version = "1.0.0"
+description = "FlashProve 2's sampling noise as a logits processor for stock vLLM"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = ["numpy"]
+
+# No entry point: vLLM would load it beside --logits-processors, and the scores would be taken twice.
+[tool.setuptools]
+packages = ["fl2_noise"]
+
+[tool.setuptools.package-data]
+fl2_noise = ["noise_table.u16"]

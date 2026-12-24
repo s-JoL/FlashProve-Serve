@@ -1,0 +1,9 @@
+[package]
+name = "fl2hz-nested-core"
+version = "2.0.0"
+edition = "2021"
+description = "FL2-HiddenZK for the turns of a chat that share spans: the statement and the client's public half of it"
+publish = false
+
+[dependencies]
+fl2hz-core = { path = "../../core" }

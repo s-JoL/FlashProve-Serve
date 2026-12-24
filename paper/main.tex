@@ -1,0 +1,269 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.16in,top=1.08in,bottom=1.04in,headheight=15pt,headsep=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,newtxtext,newtxmath}
+\usepackage{fontspec}
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,Scale=0.94]
+\usepackage{microtype,booktabs,tabularx,array,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{link}{HTML}{164EB0}
+\definecolor{quiet}{HTML}{515358}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=black,pdftitle={FlashProve Serve: auditing a language model API after delivery},pdfauthor={FlashProve Serve contributors}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{quiet}FlashProve Serve \quad Auditing a language model API after delivery}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.25pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\sect}[2]{\phantomsection\label{#1}\pdfbookmark[1]{#2}{bookmark#1}{\sffamily\bfseries\Large #2\par}\smallskip}
+\newcommand{\sub}[1]{\par\medskip{\sffamily\bfseries\large #1\par}\smallskip}
+\newcommand{\tocrow}[2]{\hyperref[#1]{#2\dotfill\pageref{#1}}\par}
+\newcommand{\file}[2]{\href{https://github.com/s-JoL/FlashProve-Serve/blob/main/#1}{#2}}
+\newcommand{\hr}{\par\noindent{\color{quiet}\rule{\linewidth}{.45pt}}\par}
+\newcommand{\note}[1]{{\small\color{quiet}#1\par}}
+\newcommand{\mono}[1]{{\small\texttt{#1}}}
+\renewcommand{\arraystretch}{1.11}
+\raggedbottom\frenchspacing
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\bfseries\fontsize{23}{26}\selectfont FlashProve Serve: auditing a language\\model API after delivery\par}
+{\sffamily FlashProve Serve contributors \quad\textcolor{quiet}{December 2026}\par}
+\hr
+{\sffamily\bfseries\large Contents\par}
+{\sffamily\small\setlength{\parskip}{3.4pt}
+\tocrow{record}{1. What can a customer verify?}
+\tocrow{split}{2. Checking a reply with private tokens}
+\tocrow{turns}{3. Shared prefixes in a conversation}
+\tocrow{sample}{4. Selecting requests after delivery}
+\tocrow{hosts}{5. Serving during proof generation}
+\tocrow{limits}{6. Limitations and open questions}
+\tocrow{replay}{Appendix. Reproducing the experiments and references}
+}
+\hr
+{\itshape This report describes an independent serving layer for \href{https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69}{FlashProve 2}. The \file{README.md}{release} includes a vLLM gateway, a customer adapter and recorded proofs that run in a browser.\par}
+
+A provider sends a short answer and bills 447 tokens of private reasoning. The customer can count the words on the screen. How can the customer check a count for text that never crossed the network?
+
+In a controlled test we signed a second receipt for that answer. We kept the output and proof fixed, raised the count to 448 and adjusted the usage record to agree. Both signatures verify. Both counts add up. Only the first claim survives the audit. The second claims a length incompatible with the score in the original proof.
+
+There are two parts to this result. The customer records the question and response as they pass through an ordinary application. Later, after choosing which answers to check, the customer verifies a proof of a model score and a second proof that accounts for the tokens withheld from the stream. The second proof binds these tokens to the same computation. The operator retains their contents.
+
+We report what happened when we put this arrangement around an 8B reasoning model. In one experiment a customer selected five of a hundred signed answers. In another we kept inference running on a separate machine. A four-turn experiment reused rows across questions. The selected answers in the first experiment all verified. Two had exact scores, three approximate. In a second hundred-call window with a shorter generation budget, 27 answers contained no visible text. A bill can be consistent with a model computation even when the service has failed its user.
+
+The distinction matters when interpreting the results below. The downloadable proofs let readers repeat the checks on saved answers. Latency, energy and placement come from measurements on the serving machines. We identify the evidence for each claim in the appendix.
+\newpage
+\sect{record}{1. What can a customer verify?}
+
+Consider the token sequence behind the two receipts on the first page. The model was DeepSeek-R1-Distill-Llama-8B, served in BF16 by vLLM. A prompt of 7,290 tokens led to a reply of 501 tokens. Only 54 reply tokens were public, including control tokens. The counts below use the agreed tokenizer and chat template.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}\toprule
+ & Original & Signed control & Evidence for the count\\\midrule
+Public prompt & 7,207 & 7,207 & Request and template\\
+Private system text & 83 & 83 & Opening checked in the guest\\
+Private reasoning & 447 & 448 & Opening checked in the guest\\
+Public reply & 54 & 54 & Recorded response frames\\\midrule
+Total & 7,791 & 7,792 & Sum of the four spans\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 1. Controlled comparison. The operator deliberately signed the second claim. A cached-token count is a signed subset of the prompt and does not enter the sum.}
+
+\sub{Before a request}
+The customer fixes a profile digest through a trusted channel. The profile identifies the model and safeguard commitments, the verification material, the receipt verification key, the template, the tokenizer, the allowed sampling parameters and the commitments to the available system texts. Mapping a public model name to those commitments requires an independent source of trust.
+
+The provider first commits to a random contribution. The customer supplies a fresh nonce with the question. The client checks the opening and derives the sampling seed from both contributions. A provider can still abandon an exchange. The ledger must keep incomplete calls visible.
+
+\sub{What arrives over the wire}
+Re-tokenizing the final string is insufficient. Two different sequences of token IDs can decode to the same text. The gateway sends byte lengths and identifies control tokens with no displayed text. The adapter slices the recorded bytes, looks up the corresponding IDs and checks the ordering of the frames. A standard Chat Completions application can use the local adapter without learning this format.
+
+An Ed25519 signature binds the provider to its receipt. The client compares that receipt with the saved request, the visible tokens, the seed, the private commitments and the usage fields. The customer can now show what the provider claimed. At this point no model proof is required.
+
+\sub{What the score says}
+FlashProve 2 gives a score for the entire generated sequence under the committed reference and sampling rule. A zero gap is exact under that rule. A positive gap permits deviations. An accepted score may give no useful bound. The client must preserve that distinction even when every count agrees. A hidden system prompt is part of the input. Private reasoning is part of the scored output.
+
+\newpage
+\sect{split}{2. Checking a reply with private tokens}
+
+The ordinary FlashProve client has a sequence of token IDs. It checks a path to a batch root and evaluates an equation from that sequence and the verifier's public outputs. Withholding a span prevents both checks. Our change is to separate the terms the customer can compute from the terms that depend on a hidden ID.
+
+\sub{Which terms depend on the hidden token?}
+Write the prompt length as $P$, the reply length as $R$ and the token at position $t$ as $x_t$, with positions starting at zero. The start token is public. For a single request, let $r_t$ be the row weight after its slot offset, $w_u$ the vocabulary weight of token $u$, and $k_i$ the verifier's coefficients. Write $N(j,u)$ for the sampling noise at row $j$ and token $u$. The arithmetic is over the reference field.
+
+For a judged row $j=t-1$ whose next token is $v=x_t$, the noise and tie-breaking term is
+\[
+ \sum_u w_u\big(N(j,u)-N(j,v)+[u<v]\big)
+ = \underbrace{\sum_u w_u N(j,u)}_{\text{known to the customer}}
+   +\sum_{u<v}w_u-N(j,v)\sum_u w_u .
+\]
+The first sum needs the seed and the position alone. The customer can perform the full vocabulary scan even when the next token is private. Including the two occurrences of $v$ in adjacent rows gives the contribution
+\[
+ h_t(v)=(k_2r_t+k_3r_{t-1})v
+    +[t\ge P]\,k_6r_{t-1}
+      \left(\sum_{u<v} w_u-N(t-1,v)\sum_u w_u\right).
+\]
+An absent final row has weight zero. The last term drops out for a system token. Let $C$ collect the public terms, including the score, boundary terms, public tokens and the public scans. For hidden positions $I$, the guest checks
+\[
+             C+\sum_{t\in I} h_t(x_t)+m=V ,
+\]
+where $m$ is the private mask from the seal and $V$ is the exported value for this request. This is a regrouping of the client equation. The \file{provider/lean/FlashProveServe/LinearSplitEquivalence.lean}{Lean development} checks the algebra.
+
+\sub{How the checks meet}
+An equality alone would leave the choice of tape open. The SP1 guest, a program whose execution the prover attests to, checks span lengths, allowed IDs and salted openings, reconstructs the seal for the complete tape and checks its path at the specified batch index. The public request block includes a digest of the receipt. The guest commits to the ordered list of request digests, so multiple requests can share a PLONK proof.
+
+The customer runs the batch verifier, reconstructs the public block from the local record, checks its digest at the expected index and verifies the guest proof. Accepting a provider-supplied public block without that reconstruction would leave the customer's question out of the check.
+\newpage
+\sect{turns}{3. Shared prefixes in a conversation}
+
+A user asks four questions about a document. Each call resends most of the prompt. Counting each occurrence is correct for a ledger of requests, but a prover that laid out every copy in a separate row would repeat work. FlashProve can instead share whole spans of 32 tokens. This changes the client equation at the boundary between old and new rows.
+
+\sub{One boundary term}
+Let $H$ be the number of shared positions and $o$ the first row owned by this turn. For a token at logical position $t$ use
+\[
+  \rho(t)=
+  \begin{cases}
+  t & t<H,\\
+  o+t-H & t\ge H.
+  \end{cases}
+\]
+The verifier requires $H\le o$, $H<P$ and aligned offsets. Shared rows do not contribute their next-token term. Thus the coefficient of the hidden ID at position $t$ becomes
+\[
+          k_2 r_{\rho(t)} + [t>H]\, k_3 r_{\rho(t-1)} .
+\]
+In particular, the first new token at $t=H$ has no predecessor contribution. The noise term uses the mapped row weight and the turn's own logical position and seed. Since $H<P$, every judged row belongs to the new part. The \file{provider/lean/FlashProveServe/NestedSplitEquivalence.lean}{nested identity} covers hidden spans that cross the boundary.
+
+\sub{A document conversation}
+The customer fixed the corrected profile before asking any of the four questions. The template discarded previous private reasoning. Each new request contained the public conversation, the document and the private system span. We checked all four receipts against a single batch proof and a single hidden-span proof.
+
+\begin{center}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}\toprule
+Turn & Public input & System & Reasoning & Public reply & Shared & Score $G$\\\midrule
+1 & 4,190 & 83 & 357 & 60 & 0 & 2,180\\
+2 & 4,266 & 83 & 426 & 59 & 4,256 & 2,452\\
+3 & 4,343 & 83 & 489 & 68 & 4,320 & 2,740\\
+4 & 4,424 & 83 & 301 & 48 & 4,416 & 1,908\\\bottomrule
+\end{tabular*}\end{center}
+\note{Table 2. All four scores are approximate. The 19,363 tokens summed over calls count repeated history. The largest single call was 4,983 tokens.}
+
+The proof shared 12,992 positions. The provider reported 12,928 cached tokens. These measure different things. Reuse in a proof says nothing about a cache discount. Replacing a character of the first question in the fourth recorded request caused that check to fail.
+
+A prior conversation could not be proved because the checkpoint and key disagreed about IDs 2822 and 3775. We retained that outcome. The corrected mapping was used for a new conversation. Reinterpreting an existing transcript under a new tokenizer would change the claim being audited.
+\newpage
+\sect{sample}{4. Selecting requests after delivery}
+
+Proof generation takes longer than serving a short answer. If the provider knew in advance which requests required a proof, a successful sample would describe a class of traffic that the provider could identify and treat differently. The customer selects only after the provider signs.
+
+\sub{What enters a draw}
+The adapter first checks a receipt against its own record. It collects a window of $n$ distinct signed responses in completion order, then draws $k$ different request IDs uniformly. One SQLite transaction stores the ordered roster digest, the chosen IDs and each row's selection status. The network challenge follows that transaction. A restart resumes the existing job. An explicit request for an audit has separate state.
+
+Each signed response has inclusion probability $k/n$. Suppose $b$ records in this fixed window would fail a complete check. Conditional on an unbiased draw and on obtaining the evidence, the probability of selecting at least one of them is
+\[
+      1-\frac{\binom{n-b}{k}}{\binom{n}{k}} .
+\]
+With a single such record in a hundred, five draws find it with probability $0.05$. This is weak protection for one high-value transaction. Its customer can select it directly. A random sample serves a different purpose.
+
+Unsigned calls, interrupted streams and incomplete windows need separate denominators. A provider can refuse a proof. We preserve that outcome as unresolved and do not replace its selection. Otherwise a provider could affect the observed sample after seeing it.
+
+\sub{Two windows of a hundred calls}
+Hardware and generation limits differed between runs. The difference in elapsed time cannot be attributed to sample size alone.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+ & One host & Separate hosts\\\midrule
+Generation limit per call & 650 & 256\\
+Concurrent requests per wave & 8 & 4\\
+Signed responses / sent & 100 / 100 & 100 / 100\\
+Responses with nonblank text & 100 & 73\\
+Selected / verified & 5 / 5 & 1 / 1\\
+Exact / approximate & 2 / 3 & 0 / 1\\
+Selected tokens / all tokens & 1,664 / 39,686 & 248 / 24,037\\
+Selection to final verdict (seconds) & 829.943 & 476.491\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 3. The single-host deployment stopped vLLM for proving. Three failed attempts preceded the successful batch. The separate-host experiment contributes aggregate measurements only.}
+
+Of the 34 calls that reached the 256-token limit, 27 had no visible text. A receipt can account for every generated token while the user receives no answer.
+
+\newpage
+\sect{hosts}{5. Serving during proof generation}
+
+We placed the model on an RTX 4070 Ti SUPER with 16 GiB of device memory and about 4 GiB of CPU offload. A separate RTX PRO 6000 Blackwell with 96 GiB ran the model prover and the GPU stages of the hidden proof. The PLONK wrapper ran on the CPU. A third machine retained the customer's records. All prompts were synthetic.
+
+\sub{What did the customer wait for?}
+The SDK user asked how many seconds are in three minutes. A browser user asked what follows 41. Both users explicitly selected their responses after delivery. These calls are separate from the random draws in Table 3.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+ & SDK & Browser\\\midrule
+Answer, abridged & 180 seconds & 42\\
+Tokens, total (private reasoning) & 141 (80) & 320 (271)\\
+Request to signed receipt, s & 31.685 & $\approx94$\\
+Model proof process, s & 101.891 & 106.172\\
+Hidden proof phases, s & 248.979 & 254.516\\
+Challenge to observed verdict, s & 1,668.761 & $\approx1,702$\\
+GPU energy in proof intervals, Wh & 15.039 & 15.202\\
+Model proof, bytes & 11,763,490 & 11,751,714\\
+PLONK proof, bytes & 964 & 964\\
+Whole-reply score $(G,K,E)$ & $(0,0,1)$ & $(1612,0,1)$\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 4. Model times include self-checks. GPU counters exclude host energy, inference, network costs and time outside the measured intervals. The second audit waited behind the first.}
+
+The first proof phases sum to 350.870 seconds. Subtracting them from customer wait time leaves 1,317.891 seconds for contention, setup, transfer and other work. We cannot attribute the residual entirely to a queue. Improving a kernel alone would leave most of this observed delay untouched.
+
+\sub{Did inference actually overlap the proof?}
+Of 22 additional SDK calls made while the first audit was outstanding, all returned signed, nonempty replies. With conservative clock margins, one began and ended inside the model proof process. A second partly overlapped it. Counting all 22 as concurrent with GPU proving would overstate the observation.
+
+In a separate eight-pair experiment, we alternated direct and signed requests at temperature zero on the same replica. Three signed calls completed during the first hidden-proof interval. Median wall times were 32.919 and 31.677 seconds for direct and signed calls respectively. Both paths had the sampler installed. Six pairs reached the generation limit. This small comparison cannot establish a speedup, an overhead bound or sustained service capacity.
+
+\newpage
+\sect{limits}{6. Limitations and open questions}
+
+\sub{What has a proof established?}
+A successful audit ties the customer's recorded request, visible response and hidden lengths to a statement about a pinned reference computation. It does not identify the code path, precision or hardware that produced the stream. The reference itself is a rounded computation. A trusted party must establish the correspondence between a checkpoint and its commitment. An operator who supplies both an untrusted verifier and a digest of that verifier has supplied no independent assurance.
+
+There is one score for the reply. A long private span and a short public answer participate in the same bound. Even a small average deviation leaves open where the deviations occurred. An exact score still says nothing about factual accuracy. A useful extension would report separate evidence for the public suffix while preserving a private prefix. The current implementation cannot do that.
+
+\sub{Who learns what?}
+The provider sees the prompt and retains private witness data for later challenges. Customers learn lengths, timing, commitments, the score and the public answer. The hidden proof uses SP1 with a PLONK wrapper configured for statistical zero knowledge. It avoids sending private token IDs to the customer. It cannot prevent the model from repeating a system instruction in its answer, or an observer from inferring text using other information.
+
+This also creates a retention problem. A proof requested tomorrow needs information the provider might prefer to delete today. A deployment needs an explicit audit window, access controls, a deletion policy and a way for the customer to distinguish expiry from completed verification.
+
+\sub{Which software is trusted?}
+The experimental model keys did not go through the upstream Lean key-checking process. ECC was disabled. The model verifier includes client exports and support for nested layouts. The additional proof depends on the SP1 implementation, its setup, the guest verification key and PLONK over BN254. The security estimates for a model key do not describe the combined system.
+
+The accompanying Lean audit checks 120 theorems, including the two split identities, byte framing and billing relations. It does not prove equivalence of the running Python, Rust or GPU code to those statements. A numerical ID can be correct in the algebra yet denote the wrong string in the application, as the vocabulary mismatch illustrated.
+
+\sub{What would a deployment need to measure?}
+A shared proving service must make progress under concurrent customers, bounded retention and refusals. A useful evaluation would fix arrival times, hardware, model and generation budgets, then report nonempty answers, tail latency, proof backlog and the fraction of original selections settled before a deadline. The two targeted audits establish overlap on a private deployment. They provide no multi-tenant service guarantee.
+
+\newpage
+\sect{replay}{Appendix. Reproducing the experiments}
+
+The \file{REPRODUCE.md}{reproduction guide} gives the profile digests, native build procedure and expected results. The browser and command-line replays consume saved proofs. They make no model call. Run the following from the repository root with Node.js 24 or later.
+
+\sub{A. Signed alternatives and conversations}
+\begin{flushleft}\small\ttfamily
+node demo/replay.mjs --case long\\
+node demo/replay.mjs --chat dialog\\
+node demo/replay.mjs --all
+\end{flushleft}
+
+For the first command, check the signature result on each record. The original has score $(2516,0,1)$. The additional token fails the allowed score check for the new length. A second control changes the split between public and private tokens and fails against the recorded frames. A third changes the private system commitment. These are three deliberate controls with the same model proof.
+
+The second command verifies the four turns in Table 2 and rejects the altered history. The full replay also includes a conversation for which the original profile lacked a model key. Its retrospective match under later pins is weaker than verification under a profile fixed before inference.
+
+\sub{B. What can be reproduced offline?}
+The \file{demo/results/README.md}{single-host measurements} identify the five selected records. The \file{demo/results/window-100.json}{separate-host window} reports aggregate counts and timings without releasing the live customer ledger. The latter cannot be independently replayed from the summary. Neither record proves that a provider will meet a latency target on different traffic.
+
+For Table 4, run \mono{node demo/serve.mjs} and open the two-host page. The saved SDK and browser records can also be checked with \file{demo/split/offline.mjs}{the command-line verifier}. The \file{demo/results/first-timeline.json}{overlap timeline} separates proof execution from the broader interval in which a challenge was pending. Wall times and energy are measurements by the experimenters.
+
+\sub{References}
+{\small
+[1] R. Rinberg, A. Allain, A. Chiesa, M. Christ, R. Dalal, G. Fenzi, B. Mayer and G. Weissenberg. \href{https://www.anthropic.com/document/flashprove-technical-report}{\emph{FlashProve: an open-source library for provable inference.}} Technical report, November 2026.
+
+[2] Anthropic. \href{https://www.anthropic.com/research/progress-on-flashprove}{\emph{Progress on FlashProve: New features and improved efficiency.}} December 2026. See also \href{https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69}{FlashProve 2 v0.20.0}, the reference source used here.
+
+[3] Succinct Labs. \href{https://github.com/succinctlabs/sp1/releases/tag/v6.10.0}{SP1 v6.10.0}. See \file{provider/hidden-zk/prover/README.md}{prover configuration} and the \file{provider/hidden-zk/PROTOCOL.md}{guest inputs and public values} for this implementation.
+
+[4] DeepSeek AI. \href{https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-8B}{DeepSeek-R1-Distill-Llama-8B model card}. We used \href{https://github.com/vllm-project/vllm}{vLLM} for serving. Built with Llama.
+}
+\end{document}

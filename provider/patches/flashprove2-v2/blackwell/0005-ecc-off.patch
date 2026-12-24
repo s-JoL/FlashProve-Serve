@@ -1,0 +1,45 @@
+The GPU prover takes a card whose ECC is off if the variable PROVE_WITHOUT_ECC is set. Without it only the help text differs: it refuses such a card as before.
+A flipped bit of the card's memory can then spoil a proof, which the check behind each one finds. It could also reach a secret, which nothing here would find.
+
+diff --git a/prover/health.cu b/prover/health.cu
+index 0f8b8152..e03d2958 100644
+--- a/prover/health.cu
++++ b/prover/health.cu
+@@ -94,13 +94,14 @@ int testCards(int gpus, double most) {
+   });
+   stamp("ends");
+   bool well = true;
++  const bool without = getenv("PROVE_WITHOUT_ECC");
+   for (int k = 0; k < gpus; k++) {
+     const Tested &t = cards[k];
+     if (t.found) printf("card %d FAILS: %llu words came back wrong, an uncorrectable fault\n", k, t.found);
+-    else if (!t.ecc) printf("card %d FAILS: ECC is off\n", k);
++    else if (!t.ecc && !without) printf("card %d FAILS: ECC is off\n", k);
+     else if (t.shared) printf("card %d FAILS: another program holds memory, which wasn't tested\n", k);
+     else printf("card %d is well: %.1f GB tested and cleared\n", k, t.pieces.size() * PIECE / 1e9);
+-    well &= !t.found && t.ecc && !t.shared;
++    well &= !t.found && (t.ecc || without) && !t.shared;
+   }
+   printf("tested in %.1f s\n", now() - start);
+   return !well;
+diff --git a/prover/main.cpp b/prover/main.cpp
+index 1c0c9bb1..fed89a3e 100644
+--- a/prover/main.cpp
++++ b/prover/main.cpp
+@@ -114,6 +114,7 @@ R"(  --from N        batches before number N are blind; for timing
+ #endif
+ R"(The variable PROVE_BESIDE holds the GB that another program keeps on each card, which come off --room (a fit has counted them). --rest is then 2.5 under that, unless given.
+ Outputs must be new or empty, unless the variable PROVE_REPLACES is set.
++If the variable PROVE_WITHOUT_ECC is set, cards with ECC off are taken. A fault of their memory can then spoil a proof unseen, so check each proof, and let none out that fails: it could show the weights.
+ If the variable PROVE_DEADLINE holds a Unix time, the prover then lets its kernels finish and gives up.
+ Exit codes: 2 a wrong call, 3 a check sum doesn't fit, 4 the check refuses, 5 a proof was dropped, 8 the heap is full, 9 a row is refused,
+ 10 the machine lacks room, 11 the tails are used up, 12 a key file is in doubt, 13 not all is wiped, 14 the draws differ, 15 a signal stopped it.)";
+@@ -898,7 +899,7 @@ int main(int argc, char **argv) {
+   for (int k = 0, shift = given("shift") ? std::stoi(options["shift"]) : 0; k < program.cards; k++)
+     devices.push_back((k + shift) % std::min(gpus, program.cards));
+   for (int device : devices)
+-    if (int on; !doorsOpen() && (cudaDeviceGetAttribute(&on, cudaDevAttrEccEnabled, device) || !on)) fail("a card has ECC off");
++    if (int on; !doorsOpen() && !getenv("PROVE_WITHOUT_ECC") && (cudaDeviceGetAttribute(&on, cudaDevAttrEccEnabled, device) || !on)) fail("a card has ECC off");
+   if (!given("dry")) dealCpus(devices);
+   CUDA(cudaHostAlloc((void **)&fault, 4, cudaHostAllocPortable));
+   CUDA(cudaHostAlloc(&heapFills, sizeof(HeapFill[2]), cudaHostAllocPortable)), memset((void *)heapFills, 0, sizeof(HeapFill[2]));

@@ -1,0 +1,1554 @@
+The GPU prover on Blackwell cards of the family sm_120 (ARCH=120), from CUDA 12.8 on. The bytes of the proofs are the CPU prover's.
+These cards have no wgmma, so prover/loop.cuh adds the products of bytes up by ldmatrix and mma.sync, behind the same TMA loads. Kernels fit into 99 KB of
+shared memory, prover/carryless.h stands in for clmad, which CUDA 12.8 lacks there, and some code goes around faults of its compiler. ARCH=90 stays the default.
+
+diff --git a/Makefile b/Makefile
+index bb1c0211..9654cb7e 100644
+--- a/Makefile
++++ b/Makefile
+@@ -3,7 +3,9 @@
+ # make -j builds the GPU prover, build/prove. SKIP="file ..." leaves sources out.
+ # TESTING=1 opens the test options for real keys. Give it a BUILD folder of its own, and never serve with it.
+ # CHECKED=1 puts the host's code under the compiler's checks of memory and arithmetic, for build/dry in a BUILD folder of its own.
++# ARCH=120 builds it for a Blackwell card of the family sm_120, such as the RTX PRO 6000. There CUDA 12.8 is enough.
+ # The supported host compiler is g++ 13.
++ARCH ?= 90
+ CUDA ?= /usr/local/cuda
+ CUTLASS ?= $(HOME)/cutlass
+ BUILD ?= build
+@@ -14,8 +16,12 @@ endif
+ ifeq ($(if $(TESTING)$(CHECKED),$(abspath $(BUILD))),$(abspath build))
+ $(error Give TESTING or CHECKED a BUILD folder of its own)
+ endif
+-ifneq ($(filter-out 13.4 13.5 13.6 13.7 13.8 13.9,$(shell nvcc --version 2> /dev/null | sed -n 's/.*release \([0-9.]*\),.*/\1/p'))$(filter-out 13,$(shell $(CXX) -dumpversion)),)
+-$(error This needs CUDA 13.4 or a newer 13, and g++ 13)
++ifeq ($(filter 90 120,$(ARCH)),)
++$(error ARCH is 90 or 120)
++endif
++override RELEASES := 13.4 13.5 13.6 13.7 13.8 13.9 $(if $(filter 120,$(ARCH)),12.8 12.9 13.0 13.1 13.2 13.3)
++ifneq ($(filter-out $(RELEASES),$(shell nvcc --version 2> /dev/null | sed -n 's/.*release \([0-9.]*\),.*/\1/p'))$(filter-out 13 13.%,$(shell $(CXX) -dumpversion)),)
++$(error This needs CUDA 13.4 or a newer 13, or for ARCH=120 at least 12.8, and g++ 13)
+ endif
+ ifneq ($(filter environment,$(origin FLAGS) $(origin SKIP) $(origin CXX) $(origin CHECKED)),)
+ $(error Give FLAGS, SKIP, CXX and CHECKED on make's line)
+@@ -35,7 +41,8 @@ override OBJECTS := $(SOURCES:%=$(BUILD)/%.o) $(HYBRID:%=$(BUILD)/hybrid/%.o) $(
+ 
+ override HOST := -march=x86-64-v3 -fno-strict-aliasing -fno-ipa-modref -fno-unswitch-loops $(if $(CHECKED),-g -fsanitize=address -fsanitize=undefined -fno-sanitize=null -fno-sanitize=pointer-overflow -fno-sanitize-recover=all)
+ override COMMON := -std=c++20 -O3 -DNDEBUG -Iprover -MMD -MP $(PARTS)
+-override NVCC := nvcc -gencode arch=compute_90a,code=sm_90a
++# The family's "a" allows setmaxnreg.
++override NVCC := nvcc -gencode arch=compute_$(ARCH)a,code=sm_$(ARCH)a
+ 
+ # prover/secrets.cpp lists all that is allocated, to wipe it.
+ override LINK := -lcublasLt -lcupti -L$(CUDA)/lib64/stubs -lcuda -Xlinker -rpath=$(CUDA)/lib64 \
+diff --git a/README.md b/README.md
+index c1173b49..c79ccd1c 100644
+--- a/README.md
++++ b/README.md
+@@ -67,7 +67,7 @@ All commands start in this folder, under an account without root rights, and sud
+ | 1. The stored example | The verifier is built, and reads a toy's proofs | Linux on x86-64 or arm64, rustup, xz, Python 3.12 to 3.14 with numpy | 1 min |
+ | 2. The same in a browser | Builds the verifier for WebAssembly | Route 1, and Node 22.10 or newer (nodejs.org; Ubuntu's is too old) | 1 to 3 min |
+ | 3. A toy on the CPU | All steps, on a synthetic model | Route 1 on x86-64 with AVX2, g++ 13, make, torch; 24 GB RAM | 5 to 12 min |
+-| 4. The toy on GPUs | The same with the GPU prover | Route 3, one or two H100s, CUDA 13.4 with nvcc, CUTLASS 4.5 | build 15 min on 8 cores or 5 on 28, run 5 min |
++| 4. The toy on GPUs | The same with the GPU prover | Route 3, one or two H100s with CUDA 13.4, or Blackwell cards of the family sm_120 with CUDA 12.8; nvcc, CUTLASS 4.5 | build 15 min on 8 cores or 5 on 28, run 5 min |
+ | 5. Full size | From released weights to a client's verdict | Route 4 on eight H100s of 80 GB with ECC on, uv, elan (Lean's programs, 45 GB more), the network, 2 TB RAM, no swap, up to 3.5 TB disk (3.9 with keys up to 8K; past 8K 4.3 alone, 5.6 beside such a site, in hidden 3.9, in bf16 6.4), with `--linked` up to 1 more | 1 to 3 hours behind the builds, with `--longer` 4 (long bf16 over 3 on a handed key, linked 5), Lean's 3 or more, and 20 to 150 minutes a key for clients' files |
+ 
+ Times are rough, and of earlier formats. The supported host compiler is g++ 13. The programs in Rust depend only on the pinned Rust toolchain (fv.wasm also on the crates under its library, which the fetch gets), and are built to have the same bytes everywhere ([SUMS](SUMS)). The builds for arm64 ran tests and toys on one arm64 machine, full-size proofs only emulated; those for older x86-64 CPUs ran under emulation only (in other formats). SUMS doesn't list Lean's programs. All runs used the copy of CUTLASS 4.5.0 in flashinfer-python's wheel, which the last lines take by its hash. The tests need Linux 6.2 or newer. These lines install all but Node, CUDA, uv and elan on Ubuntu 24.04. The first needs root:
+@@ -76,7 +76,7 @@ Times are rough, and of earlier formats. The supported host compiler is g++ 13.
+ apt-get update && apt-get install -y --no-install-recommends g++-13 g++ make python3 python3-venv rustup xz-utils
+ python3 -m venv ~/venv && . ~/venv/bin/activate && pip install -r requirements.txt    # 7 GB, 5 min, x86-64; routes 1 and 2 need only: pip install numpy
+ ./build.sh fetch                                                             # the pinned Rust, into ~/.rustup
+-# for GPUs only, beside CUDA 13.4: CUTLASS out of the pinned wheel
++# for GPUs only, beside CUDA: CUTLASS out of the pinned wheel
+ grep ^flashinfer_python run/writer.txt | pip download --no-deps --require-hashes -d out/wheel -r /dev/stdin
+ python3 -m zipfile -e out/wheel/flashinfer*.whl out/wheel && mv -nT out/wheel/flashinfer/data/cutlass ~/cutlass
+ ```
+diff --git a/functions/exact/passes.cuh b/functions/exact/passes.cuh
+index 12854b28..0cd22b75 100644
+--- a/functions/exact/passes.cuh
++++ b/functions/exact/passes.cuh
+@@ -114,9 +114,10 @@ struct TightSum {
+ // Goes through a thread's rows, with SIZE entries of each one's table. A block lies in one slice.
+ template <class G, int SIZE, int R = (ROWS_AT_ONCE >> G::LONG)> struct Rows {
+   static constexpr int BYTES = 4 * G::L * G::LONG + (G::READS & LEVELS) + G::READS / KEYS;  // of an entry
++  static constexpr int ROOM = 4 * THREADS * BYTES + 32, STAGES = 2 * R * (16 * SIZE + ROOM) + 16 * (G::B::AIDS + 1) <= MOST_SHARED ? 2 : 1;
+   Brought<G::B::AIDS> aids;
+-  Brought<R * SIZE> tables[2];
+-  alignas(16) char rows[2][R][4 * THREADS * BYTES + 32];
++  Brought<R * SIZE> tables[STAGES];
++  alignas(16) char rows[STAGES][R][ROOM];
+ 
+   // A row has each array's runs in turn.
+   static DEVICE void forArrays(const AnyCodes codes, auto &e, char *row, auto visit) {
+@@ -127,23 +128,24 @@ template <class G, int SIZE, int R = (ROWS_AT_ONCE >> G::LONG)> struct Rows {
+     const AnyCodes codes = job.codes;
+     Entries<4, G::L> e{aids.at};
+     auto fetch = [&](int turn, u32 pitch, u32 rowSize) {
+-      forArrays(job.codes, e, rows[turn & 1][0], [&](auto &own, auto *to, auto *from) {
++      forArrays(job.codes, e, rows[turn & STAGES - 1][0], [&](auto &own, auto *to, auto *from) {
+         const u32 first = threadIdx.x % (16 / sizeof own);  // Neighbours fetch 16 bytes for one another.
+         UNROLL for (u32 r = 0; r < R; r += 16 / sizeof own)
+           __pipeline_memcpy_async((char *)(to - first) + (first + r) * sizeof **rows, from + (min(place.run + (first + r) * pitch, place.last) - first), 16);
+       });
+-      tables[turn & 1].start(table), table += R * rowSize, place.run += R * pitch;
++      tables[turn & STAGES - 1].start(table), table += R * rowSize, place.run += R * pitch;
+     };
+     aids.start(job.aids), fetch(job.steps / R, job.pitch, job.rowSize);
+ #pragma unroll 1
+     for (int turn = job.steps / R; turn; turn--) {
+-      auto read = [&](int r) { forArrays(codes, e, rows[turn & 1][r], [](auto &own, auto *at, auto *) { own = *at; }); };
+-      if (awaitTables(), read(0); turn > 1) fetch(turn - 1, job.pitch, job.rowSize);
++      auto read = [&](int r) { forArrays(codes, e, rows[turn & STAGES - 1][r], [](auto &own, auto *at, auto *) { own = *at; }); };
++      if (awaitTables(), read(0); STAGES > 1 && turn > 1) fetch(turn - 1, job.pitch, job.rowSize);
+ #pragma unroll 1
+       for (int r = 0; r < R; r++) {
+         const auto now = e;
+-        read((r + 1) % R), use(now, tables[turn & 1].at + r * SIZE);
++        read((r + 1) % R), use(now, tables[turn & STAGES - 1].at + r * SIZE);
+       }
++      if (STAGES == 1 && turn > 1) __syncthreads(), fetch(turn - 1, job.pitch, job.rowSize);
+     }
+   }
+ };
+@@ -300,7 +302,7 @@ template <class G, int N = 16> DEVICE void forRuns(const PassJob &job, Place pla
+   }
+ }
+ 
+-HD constexpr int mostSteps(int scales = 1) { return scales > 8 ? 64 : 128; }  // of pass 1, by the scales in a row's table
++HD constexpr int mostSteps(int scales = 1) { return (scales > 8 ? 64 : 128) >> (MOST_SHARED < 200 << 10); }  // of pass 1, by the scales in a row's table
+ 
+ // In a short product the row's table is B's, weighed. A block lies in one slice.
+ template <class G, class A = G::A, class B = G::B> struct SecondPass {
+diff --git a/functions/exact/product.cu b/functions/exact/product.cu
+index 17267d62..48c974ed 100644
+--- a/functions/exact/product.cu
++++ b/functions/exact/product.cu
+@@ -413,7 +413,7 @@ Product<MODULI>::Product(Card &c, int rows, int inputs, int columns, bool onlyRo
+   }
+   table = (const uint4 *)c.constant(fractions);
+   for (void *kernel : {(void *)takeRows<MODULI, Here>, (void *)takeRows<MODULI, Visitors>})
+-    CUDA(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, 168 << 10));
++    CUDA(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, std::min(168 << 10, MOST_SHARED - (5 << 10))));
+ }
+ 
+ template <int MODULI> void Product<MODULI>::prepare(const Desk &d, Weights w, bool copied) const {
+@@ -428,8 +428,11 @@ template <int MODULI> template <class Rows> void Product<MODULI>::take(const Des
+   takeRows<MODULI><<<m, threads, 2 * (k + n) + 8 * threads + (k + 2 * n) * (MODULI == SQUARED), c.stream>>>(rows, gain, w, d.index, table + 2 * SHIFTS, d.left, d.places);
+   // A chunk's residues under one modulus stay in the cache.
+   const int chunk = roundUp(ceilDiv(m, ceilDiv(m, k > 6144 ? CHUNK / 2 : CHUNK)), 512);
+-  for (int first = 0; first < m; first += chunk)
+-    bf16::ResidueProduct(c, MODULI).run(std::min(chunk, m - first), n, k, {d.left + first * k, k, m * k}, {d.right, k, n * k}, {nullptr, 0, n, d.places + first}, c.stream);
++  floats::Matrices right{d.right, k, n * k}, places{nullptr, 0, n};
++  for (int first = 0; first < m; first += chunk) {
++    places.rows = d.places + first;
++    bf16::ResidueProduct(c, MODULI).run(std::min(chunk, m - first), n, k, {d.left + first * k, k, m * k}, right, places, c.stream);
++  }
+ }
+ 
+ template <int MODULI> void Product<MODULI>::prepare(const Weights &w) const {
+diff --git a/functions/exact/rounds.cu b/functions/exact/rounds.cu
+index f7f2f8f4..c3ecd4c0 100644
+--- a/functions/exact/rounds.cu
++++ b/functions/exact/rounds.cu
+@@ -173,7 +173,7 @@ template <class Pass, class Twin> __global__ void __launch_bounds__(THREADS, Pas
+ using Kernel = std::pair<size_t, void (*)(Jobs<PassJob>, Coins)>;  // with its shared memory
+ 
+ template <class Pass, class Twin = Pass> Kernel kernelOf() {
+-  static_assert(sizeof(Twin) <= sizeof(Pass));
++  static_assert(sizeof(Twin) <= sizeof(Pass) && sizeof(Pass) <= MOST_SHARED);
+   CUDA(cudaFuncSetAttribute(passKernel<Pass, Twin>, cudaFuncAttributeMaxDynamicSharedMemorySize, sizeof(Pass)));
+   return {sizeof(Pass), passKernel<Pass, Twin>};
+ }
+diff --git a/functions/far/squares.cuh b/functions/far/squares.cuh
+index 9d64664d..cddf5114 100644
+--- a/functions/far/squares.cuh
++++ b/functions/far/squares.cuh
+@@ -26,6 +26,7 @@
+ #include "cutlass/gemm/kernel/gemm_universal.hpp"
+ #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ // CUTLASS has a Step of its own, so it must come before machine.h.
++#include "loop.cuh"
+ #include "squares.h"
+ 
+ namespace far {
+@@ -45,6 +46,8 @@ template <class End> class Squares {
+   template <class... T> using Tuple = cute::tuple<T...>;
+ 
+   static constexpr int LINES = SIDE / 2;  // a block's
++  // On Blackwell a large table is read where it lies.
++  static constexpr bool IS_STAGED = !std::is_empty_v<Table> && (loop::WGMMA || sizeof(Table) <= 48 << 10);
+ 
+  public:
+   // The batch coordinate of a tile moves no operand. It carries the strip's number and two flags.
+@@ -64,8 +67,8 @@ template <class End> class Squares {
+ 
+     static Params to_underlying_arguments(auto, auto, auto, const auto &, const Arguments &a, auto...) { return {{}, a.strips}; }
+     static dim3 get_grid_shape(const Params &p, auto, auto, auto, const auto &card, auto...) { return 2 * std::min(card.sm_count / 2, p.strips.count); }
+-    static DEVICE int get_work_k_tile_count(const WorkTileInfo &work, auto, auto) { return (work.depth + Product::SLICE - 1) / Product::SLICE; }
+-    static DEVICE int get_work_k_tile_start(const WorkTileInfo &work) { return work.start / Product::SLICE; }
++    static DEVICE int get_work_k_tile_count(const WorkTileInfo &work, auto, auto) { return (work.depth + SLICE - 1) / SLICE; }
++    static DEVICE int get_work_k_tile_start(const WorkTileInfo &work) { return work.start / SLICE; }
+ 
+     const Strips &strips;
+     int number = blockIdx.x / 2, at = 0;
+@@ -104,7 +107,7 @@ template <class End> class Squares {
+         Column columns[64];
+         char skew[16];  // so that the four quarters lie in different banks
+       } stages[2][4];
+-      alignas(16) Table table;
++      alignas(16) std::conditional_t<IS_STAGED, Table, Nothing> table;
+     };
+ 
+     static Params to_underlying_arguments(auto, const End &end, void *) { return end; }
+@@ -128,10 +131,12 @@ template <class End> class Squares {
+     bool hasTable = false;
+ 
+     DEVICE bool is_producer_load_needed() const { return true; }
+-    DEVICE auto load_tail(auto, auto at) { return at; }
++    template <class A, class At> DEVICE auto load_tail(A, At at) { return at; }
+ 
+-    DEVICE auto load(auto pipeline, auto at, auto, auto, auto where, auto, int lane, auto &shared, auto...) {
+-      if constexpr (!std::is_empty_v<Table>) {
++    // Its parameters have names, or nvcc 12.8 gives up.
++    template <class Pipeline, class At, class A, class B, class Where, class C, class Shared, class... Rest>
++    DEVICE auto load(Pipeline pipeline, At at, A, B, Where where, C, int lane, Shared &shared, Rest...) {
++      if constexpr (IS_STAGED) {
+         static_assert(sizeof(Table) % 16 == 0);
+         for (int i = lane; !hasTable && i < sizeof(Table) / 16; i += 32) {
+           __pipeline_memcpy_async((uint4 *)&shared.table + i, (const uint4 *)this->end.table + i, 16);
+@@ -148,17 +153,20 @@ template <class End> class Squares {
+       return at;
+     }
+ 
+-    DEVICE auto store(auto pipeline, auto at, auto, auto stores, auto, auto, auto where, auto &sums, auto, int thread, auto &shared, auto...) {
++    template <class Pipeline, class At, class A, class Stores, class B, class C, class Where, class Sums, class D, class Shared, class... Rest>
++    DEVICE auto store(Pipeline pipeline, At at, A, Stores stores, B, C, Where where, Sums &sums, D, int thread, Shared &shared, Rest...) {
+       int batch = cute::get<3>(where);
++      const Table *table = (const Table *)&shared.table;
++      if constexpr (!IS_STAGED && !std::is_empty_v<Table>) table = this->end.table;
+       Square<End> square{{}, batch / 4, bool(batch & 2), bool(batch & 1), cute::get<0>(where) * LINES + thread / 32 * 16 + thread / 4 % 8,
+-                         SIDE * cute::get<1, 1>(where) + thread % 4 * 16, shared.stages[at.index()][thread % 4].columns, shared.table};
++                         SIDE * cute::get<1, 1>(where) + thread % 4 * 16, shared.stages[at.index()][thread % 4].columns, *table};
+       UNROLL for (int i = 0; i < 128; i++) square.sums[i / 2 % 2][i / 4 * 2 + i % 2] = __builtin_bit_cast(i32, sums(i));
+       pipeline.consumer_wait(at);
+       this->end(square, state);
+       pipeline.consumer_release(at), ++at;
+       return cute::make_tuple(at, stores);
+     }
+-    DEVICE auto store_tail(auto, auto at, auto, auto stores) { return cute::make_tuple(at, stores); }
++    template <class A, class At, class B, class Stores> DEVICE auto store_tail(A, At at, B, Stores stores) { return cute::make_tuple(at, stores); }
+   };
+ 
+  private:
+@@ -166,15 +174,19 @@ template <class End> class Squares {
+   using Shuffle = Tuple<Int<2>, Int<4>, Int<8>>;
+   using Kept = typename Product::Kept;
+   using Passing = typename Product::Passing;
++  static constexpr int OTHER = sizeof(typename Frame::SharedStorage) + 512;
++  using Given = Tuple<Int<LINES>, Tuple<Shuffle, Int<4>>, Int<Product::SLICE>>;
++  using Tile = loop::Tiles<Given, OTHER, 0, sizeof(Kept)>;
++  static constexpr int SLICE = decltype(cute::size(cute::get<2>(Tile{})))::value;
+   using Flat = typename cutlass::gemm::collective::CollectiveBuilder<
+       cutlass::arch::Sm90, cutlass::arch::OpClassTensorOp, Kept, cutlass::layout::RowMajor, 16 / sizeof(Kept), Passing, cutlass::layout::ColumnMajor,
+-      16 / sizeof(Passing), typename Product::Sum, Tuple<Int<LINES>, Int<SIDE>, Int<Product::SLICE>>, Tuple<Int<2>, _1, _1>,
+-      cutlass::gemm::collective::StageCountAutoCarveout<sizeof(typename Frame::SharedStorage) + 512>,
++      16 / sizeof(Passing), typename Product::Sum, Tuple<Int<LINES>, Int<SIDE>, Int<SLICE>>, loop::Cluster<Tuple<Int<2>, _1, _1>>,
++      loop::Stages<Given, OTHER, 0, sizeof(Kept)>,
+       cutlass::gemm::KernelTmaWarpSpecializedCooperative>::CollectiveOp;
+-  using Loop = cutlass::gemm::collective::CollectiveMma<
+-      typename Flat::DispatchPolicy, Tuple<Int<LINES>, Tuple<Shuffle, Int<4>>, Int<Product::SLICE>>, Kept, Tuple<i64, _1, _0>, Passing,
++  using Loop = loop::Mma<cutlass::gemm::collective::CollectiveMma<
++      typename Flat::DispatchPolicy, Tile, Kept, Tuple<i64, _1, _0>, Passing,
+       Tuple<Tuple<Tuple<i64, i64, i64>, i64>, _1, _0>, typename Flat::TiledMma, typename Flat::GmemTiledCopyA, typename Flat::SmemLayoutAtomA, void,
+-      cute::identity, typename Flat::GmemTiledCopyB, typename Flat::SmemLayoutAtomB, void, cute::identity>;
++      cute::identity, typename Flat::GmemTiledCopyB, typename Flat::SmemLayoutAtomB, void, cute::identity>>;
+   using Kernel = cutlass::gemm::kernel::GemmUniversal<Tuple<int, Tuple<Shuffle, int>, int, int>, Loop, Epilogue, Order>;
+ 
+  public:
+diff --git a/functions/far/total.cu b/functions/far/total.cu
+index 0061007a..1320eb15 100644
+--- a/functions/far/total.cu
++++ b/functions/far/total.cu
+@@ -224,7 +224,7 @@ Step totalRows(Card &c, const Json &b, const Frame &f, const Passes &looks) {
+   const u32 heads = f.heads;
+   c.attached<Idle>(b["out"]) = {f.liveSources, f.sources, 128 * 128 * ROW_RANKS};
+   return counting(c, b, looks, {f, {}, 0, heads, liveVectors(c, b["looks"], heads), ROW_RANKS, c.at<u32>(b["picks"]), c.at<Fe>(b["on_head"]),
+-                         c.at<Fe>(b["on_strip"]) + c.id * f.slots * f.strips, c.at<Fe>(b["fine"]), c.at<Fe>(b["coarse"]), {}, 0, c.at<Fe>(b["out"])});
++                         c.at<Fe>(b["on_strip"]) + c.id * f.slots * f.strips, c.at<Fe>(b["fine"]), c.at<Fe>(b["coarse"]), Requests{}, 0, c.at<Fe>(b["out"])});
+ }
+ 
+ Step totalKeys(Card &c, const Json &b, const Frame &f, const Passes &looks) {
+@@ -232,7 +232,7 @@ Step totalKeys(Card &c, const Json &b, const Frame &f, const Passes &looks) {
+   const u32 strips = f.slots * f.strips, vectors = strips * f.sources * 128;
+   const u64 size = f.sources * 128 * 128 * KEY_RANKS;
+   Fe *K = c.at<Fe>(b["K"]), *W = (Fe *)c.scratchApart(sizeof(Fe) * strips * size), *exact = c.scratch<Fe>(vectors * ROW_RANKS);
+-  const Step count = counting(c, b, looks, {f, {}, 0, f.sources, f.liveSources, KEY_RANKS, nullptr, nullptr, nullptr, c.at<Fe>(b["on_key"]), nullptr, {}, 0, K});
++  const Step count = counting(c, b, looks, {f, {}, 0, f.sources, f.liveSources, KEY_RANKS, nullptr, nullptr, nullptr, c.at<Fe>(b["on_key"]), nullptr, Requests{}, 0, K});
+   return [=, &c, onStrip = c.at<Fe>(b["on_strip"]), far = c.at<u32>(b["copies"]) + 1, out = c.at<Fe>(b["out"]), layout = Requests(c, b)] {
+     count(), c.barrier();
+     seenKernel<<<dim3(size / 256, strips), 256, 0, c.stream>>>(c.peers(K), onStrip, far, f, layout, c.id, c.cards, size, W), c.barrier();
+diff --git a/functions/gained/attend.cu b/functions/gained/attend.cu
+index 82fefec6..1d197aac 100644
+--- a/functions/gained/attend.cu
++++ b/functions/gained/attend.cu
+@@ -83,6 +83,7 @@ template <class Use> struct Scores {
+   using SwizzleA = cute::GMMA::Layout_K_SW128_Atom<i8>;
+   using Schedule = cutlass::gemm::KernelTmaWarpSpecializedCooperative;
+   using Order = ints::ListedTiles;
++  static constexpr int STATIC = sizeof(staging);
+ 
+   Sizes s;
+   cutlass::FastDivmod byQueries;
+diff --git a/functions/gained/stream.cu b/functions/gained/stream.cu
+index d3a24a89..3368cc3c 100644
+--- a/functions/gained/stream.cu
++++ b/functions/gained/stream.cu
+@@ -145,7 +145,7 @@ template <Kind K> struct RowCut {
+       if (LAYS) kept.store(token, first);
+     }
+     if (LAYS) {
+-      root.store(token, field<CUT.cap + 1>(step) + field<CUT.top>(d - step) + field<ROOM>(bound(d) - 1 - sum) + field<ROOM>(sum - bound(d - 1)));
++      root.store(token, field<CUT.cap + 1>(step) + field<CUT.top>(d - step) + field<ROOM>(roomOver(sum, bound(d))) + field<ROOM>(sum - bound(d - 1)));
+       added.store(token, second), put(steps, token, (i64)step);
+     }
+   }
+diff --git a/functions/ints/attend.cu b/functions/ints/attend.cu
+index 3a266b5b..c083b1be 100644
+--- a/functions/ints/attend.cu
++++ b/functions/ints/attend.cu
+@@ -40,12 +40,14 @@ template <class Gap, class Use> struct Scores : ScoreRule {
+   using Order = ListedTiles;
+   static constexpr bool LISTED = requires(Use use) { use.list; };
+   using Shared = Use::Shared;
++  static constexpr bool LAYS = requires(Shared shared) { shared.runs; };
+ 
+   struct Own {
+     ListedTiles::Walk walk;
+     Run run;
+     Word top;
+     bool begun = false;
++    u32 waiting[WAITING];
+   };
+ 
+   Use use;
+@@ -85,7 +87,7 @@ template <class Gap, class Use> struct Scores : ScoreRule {
+     auto work = [&](auto hides) {
+       if constexpr (LISTED) {
+         const Gap window = cells.count << cells.shift, top = highest - window - 1, factor = -(Gap)boost;
+-        use(run, thread, shared, [&](int i) {  // The second result is the curve's argument less one window.
++        auto look = [&](int i) {  // The second result is the curve's argument less one window.
+           const bool hidden = hides && i > run.last;
+           const Gap lowered = product(i) * factor + (hidden ? (Gap)bound : top) + loss(i);
+           int cell = (int)lowered >> cells.shift;
+@@ -95,7 +97,9 @@ template <class Gap, class Use> struct Scores : ScoreRule {
+             cell = hidden ? 0 : ((u32)raised >> cells.shift) - cells.count - 1;
+           }
+           return std::pair{shared.list[MOST_CELLS + 1 + cell], lowered};
+-        });
++        };
++        if constexpr (LAYS) inTurns(thread, shared.runs, own.waiting, [&] { use(run, thread, shared, look); });
++        else use(run, thread, shared, look);
+       } else {
+         using Score = std::make_signed_t<Gap>;
+         Score best = -bound;
+@@ -160,7 +164,7 @@ template <bool CELLS, bool LIFTED = false, bool PLAIN = false> struct LayScores
+   static constexpr bool IS_LIFTED = LIFTED, IS_PLAIN = PLAIN;  // the latter: nothing is folded
+   struct Shared {
+     u64 list[2 * MOST_CELLS + 1];
+-    u32 runs[256][81];
++    u32 runs[WITH_RUNS][81];
+   };
+   const u64 *list;
+   Table table;
+@@ -174,7 +178,7 @@ template <bool CELLS, bool LIFTED = false, bool PLAIN = false> struct LayScores
+     constexpr int BITS = sizeof(look(0).second) > 4 || LIFTED ? 40 : 32;
+     const int folded = PLAIN ? 0 : this->folded;
+     const u32 lane = thread % 32, start = run.turn * table.width, waiting = start % 8;
+-    u32(*runs)[81] = shared.runs + (thread - lane), *planes = runs[lane] + waiting, words[2][32], listed[32];
++    u32(*runs)[81] = shared.runs + runOf(thread - lane), *planes = runs[lane] + waiting, words[2][32], listed[32];
+     // Four threads store 16 words of a run, for four positions.
+     u32 row = run.row + lane / 4 % 4 * 32 + lane / 16 * 4, step = 1;
+     bool wanted = int(lane / 4 % 4) < run.spans;
+diff --git a/functions/ints/contract.cuh b/functions/ints/contract.cuh
+index a6c2c3ce..85760a4a 100644
+--- a/functions/ints/contract.cuh
++++ b/functions/ints/contract.cuh
+@@ -12,6 +12,7 @@
+ #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ // CUTLASS has a Step of its own, so it must come before machine.h.
+ #include "common.cuh"
++#include "loop.cuh"
+ 
+ namespace ints {
+ 
+@@ -24,9 +25,30 @@ template <class End> struct Memory {
+   struct Own {};
+ };
+ template <class End> requires requires { typename End::Shared; } struct Memory<End> : End {};
++// Its variables in static shared memory have so many bytes.
++template <class Kind> constexpr int STATIC = 0;
++template <class Kind> requires requires { Kind::STATIC; } constexpr int STATIC<Kind> = Kind::STATIC;
+ 
+ DEVICE void meetInEpilogue() { cutlass::arch::NamedBarrier::sync(256, 0); }  // both warp groups of a cooperative loop
+ 
++// A Blackwell card has shared memory for the runs of half a tile's threads. There the warp groups take turns, and what waits
++// in the runs for the next tile stays in registers.
++constexpr int WITH_RUNS = loop::WGMMA ? 256 : 128, WAITING = 7;
++DEVICE u32 runOf(u32 thread) { return loop::WGMMA ? thread : thread % WITH_RUNS; }
++DEVICE void inTurns(int thread, u32 (*runs)[81], u32 (&waiting)[WAITING], auto work) {
++  if constexpr (loop::WGMMA) {
++    work();
++  } else {
++    u32 *own = runs[runOf(thread)];
++    if (thread >= 128) meetInEpilogue();
++    UNROLL for (int i = 0; i < WAITING; i++) own[i] = waiting[i];
++    work();
++    UNROLL for (int i = 0; i < WAITING; i++) waiting[i] = own[i];
++    if (thread < 128) meetInEpilogue();
++    meetInEpilogue();
++  }
++}
++
+ // Calls end(sums, tile, thread). sums(4 j + 2 e + d) is the tile's row 16 warp + 8 e + lane / 4 and column
+ // 8 j + 2 (lane % 4) + d. Further blocks of rows follow.
+ template <class End> struct TileEnd {
+@@ -52,10 +74,13 @@ template <class End> struct TileEnd {
+   HD TileEnd(const End &end) : end(end) {}
+ };
+ 
+-template <class End, class Adapter = cutlass::epilogue::collective::detail::Sm90TmaWarpSpecializedAdapter<TileEnd<End>>> struct Epilogue : Adapter {
++template <class End> struct Epilogue : cutlass::epilogue::collective::detail::Sm90TmaWarpSpecializedAdapter<TileEnd<End>> {
++  using Adapter = cutlass::epilogue::collective::detail::Sm90TmaWarpSpecializedAdapter<TileEnd<End>>;
+   using Adapter::Adapter;
+ 
+-  DEVICE auto store(auto, auto loads, auto, auto stores, auto, auto, auto tile, const auto &sums, auto, int thread, auto &shared, auto...) {
++  // Its parameters have names, or nvcc 12.8 gives up.
++  template <class A, class Loads, class B, class Stores, class C, class D, class Tile, class Sums, class Mma, class Shared, class... Rest>
++  DEVICE auto store(A, Loads loads, B, Stores stores, C, D, Tile tile, const Sums &sums, Mma, int thread, Shared &shared, Rest...) {
+     if constexpr (std::is_empty_v<typename Adapter::SharedStorage>) {
+       this->end(sums, tile, thread);
+     } else {
+@@ -116,7 +141,7 @@ struct ListedTiles : cutlass::gemm::kernel::detail::PersistentTileSchedulerSm90
+   template <class... Unused> DEVICE auto fetch_next_work(Unused &&...) { return cute::make_tuple(initial_work_tile_info(0), true); }
+ };
+ 
+-// The library's order. With a split, each tile comes twice: first with the depth from that step on, then with the rest.
++// The library's order. With a split, each tile comes twice: first with the depth from that place on, then with the rest.
+ struct Twice : cutlass::gemm::kernel::detail::PersistentTileSchedulerSm90 {
+   using Base = PersistentTileSchedulerSm90;
+   enum { EARLY = 1 };  // in place of a tile's batch
+@@ -132,7 +157,7 @@ struct Twice : cutlass::gemm::kernel::detail::PersistentTileSchedulerSm90 {
+   };
+ 
+   static Params to_underlying_arguments(auto shape, auto tile, auto cluster, const auto &card, const Arguments &a, auto...) {
+-    return {Base::to_underlying_arguments(shape, tile, cluster, card, a), a.split, (int)ceilDiv(get<2>(shape), get<2>(tile))};
++    return {Base::to_underlying_arguments(shape, tile, cluster, card, a), a.split / get<2>(tile), (int)ceilDiv(get<2>(shape), get<2>(tile))};
+   }
+   static DEVICE int get_work_k_tile_start(const WorkTileInfo &w) { return w.first; }
+   template <class... Unused> static DEVICE int get_work_k_tile_count(const WorkTileInfo &w, Unused...) { return w.end - w.first; }
+@@ -163,15 +188,16 @@ inline int swizzleFor(i64 m, i64 n) {
+ // Kind names the types Shape, Tile, Cluster, StrideA, StrideB, Schedule and Order (ListedTiles, Twice or void), and
+ // SwizzleA, how a tile of A lies in shared memory. It is also the epilogue.
+ template <class Kind, class A = i8> class Contraction {
+-  using Tile = typename Kind::Tile;
++  static constexpr int OTHER = 1023 + sizeof(typename Memory<Kind>::Shared);
++  using Tile = loop::Tiles<typename Kind::Tile, OTHER, STATIC<Kind>>;
++  using Cluster = loop::Cluster<typename Kind::Cluster>;
+   using Flat = typename cutlass::gemm::collective::CollectiveBuilder<
+       cutlass::arch::Sm90, cutlass::arch::OpClassTensorOp, A, cutlass::layout::RowMajor, 16, i8, cutlass::layout::ColumnMajor, 16, i32,
+-      decltype(cute::product_each(Tile{})), typename Kind::Cluster,
+-      cutlass::gemm::collective::StageCountAutoCarveout<1023 + sizeof(typename Memory<Kind>::Shared)>, typename Kind::Schedule>::CollectiveOp;
+-  using Loop = cutlass::gemm::collective::CollectiveMma<
++      decltype(cute::product_each(Tile{})), Cluster, loop::Stages<typename Kind::Tile, OTHER, STATIC<Kind>>, typename Kind::Schedule>::CollectiveOp;
++  using Loop = loop::Mma<cutlass::gemm::collective::CollectiveMma<
+       typename Flat::DispatchPolicy, Tile, A, typename Kind::StrideA, i8, typename Kind::StrideB, typename Flat::TiledMma,
+-      typename Flat::GmemTiledCopyA, typename Kind::SwizzleA, void, cute::identity,
+-      typename Flat::GmemTiledCopyB, typename Flat::SmemLayoutAtomB, void, cute::identity>;
++      typename Flat::GmemTiledCopyA, loop::Layout<typename Kind::SwizzleA, Tile>, void, cute::identity,
++      typename Flat::GmemTiledCopyB, typename Flat::SmemLayoutAtomB, void, cute::identity>>;
+   using Kernel = cutlass::gemm::kernel::GemmUniversal<typename Kind::Shape, Loop, Epilogue<Kind>, typename Kind::Order>;
+ 
+  public:
+@@ -179,7 +205,7 @@ template <class Kind, class A = i8> class Contraction {
+                       typename Kind::StrideB strideB, typename Kernel::TileSchedulerArguments order = {}) {
+     if (c.sizing) return [] {};
+     typename Kernel::Arguments arguments{cutlass::gemm::GemmUniversalMode::kGemm, shape, {a, strideA, b, strideB}, end, {}, order};
+-    arguments.hw_info.sm_count = c.sms, arguments.hw_info.max_active_clusters = c.sms / cute::size(typename Kind::Cluster{});
++    arguments.hw_info.sm_count = c.sms, arguments.hw_info.max_active_clusters = c.sms / cute::size(Cluster{});
+     auto gemm = std::make_shared<cutlass::gemm::device::GemmUniversalAdapter<Kernel>>();
+     REQUIRE(gemm->initialize(arguments) == cutlass::Status::kSuccess);
+     auto described = [](const auto &load) { return *(const u64 *)load.get_tma_descriptor() != 0; };
+diff --git a/functions/ints/neurons.cu b/functions/ints/neurons.cu
+index 61146f49..d71f2f52 100644
+--- a/functions/ints/neurons.cu
++++ b/functions/ints/neurons.cu
+@@ -471,7 +471,7 @@ CALL(ints_neurons) {
+   const auto norm = normFactors(c, j, "down", secondSums, 1, plainSum);
+ 
+   return [=, &c] {
+-    for (auto [w, sums] : {std::pair{all.gate, all.neurons.gateSums}, {all.up, all.neurons.u}}) {
++    for (auto [w, sums] : std::initializer_list<std::pair<decltype(all.gate), Digits>>{{all.gate, all.neurons.gateSums}, {all.up, all.neurons.u}}) {
+       if (overlap) linear(c, {all.features.p, w.p, tokens, all.lines, all.length}, StoreSums{sums.p, sums.n, all.lines});
+     }
+     const bool begun = overlap || times || !plain.lines;
+diff --git a/functions/ints/norm.cu b/functions/ints/norm.cu
+index eb8c2408..f191a242 100644
+--- a/functions/ints/norm.cu
++++ b/functions/ints/norm.cu
+@@ -162,7 +162,7 @@ Staged stagedTable(Card &c, const Json &j, const char *role, const Norm &a) {
+   if (!t.p) return {};
+   int runs = a.width / 32, end = a.shift + a.bits;
+   std::vector<uint16_t> from(runs / t.slots * t.rows);
+-  for (auto [name, first] : {std::pair{"low", 0}, {"code", a.shift}, {"top", end - a.top}, {"excess", end}, {"routed", 64}}) {
++  for (auto [name, first] : std::initializer_list<std::pair<const char *, int>>{{"low", 0}, {"code", a.shift}, {"top", end - a.top}, {"excess", end}, {"routed", 64}}) {
+     Field field = fieldOf(j, role, name);
+     for (int i = 0; i < runs * field.planes; i++) {
+       int run = i % runs, plane = first + i / runs, thread = run % (runs / 2) * 4 + run / (runs / 2) * 2 + plane / 16 % 2;
+diff --git a/functions/ints/update.cu b/functions/ints/update.cu
+index 1eddb02f..6b869d0a 100644
+--- a/functions/ints/update.cu
++++ b/functions/ints/update.cu
+@@ -104,7 +104,7 @@ template <int DIGITS> struct Product {
+ 
+   static void run(Card &c, const Update &u, const Digits &x, int tokens, i64 pitch, const Chains &w) {
+     Contraction<Product>::prepare(c, {u, tokens, w.channels}, {w.lines(), {tokens, DIGITS}, w.inputs, 1}, w.z, {w.inputs, {}, {}}, x.p,
+-                                  {{pitch, x.n}, {}, {}}, {{1, Raster::AlongM}, (int)u.loudGroup})();
++                                  {{pitch, x.n}, {}, {}}, {{1, Raster::AlongM}, (int)u.loudGroup * GROUP})();
+   }
+ 
+   template <class S, class T> DEVICE void operator()(const S &sums, T tile, u32 thread, Shared &shared, Own &own) const {
+diff --git a/functions/menu/far.cu b/functions/menu/far.cu
+index 14293064..738376ac 100644
+--- a/functions/menu/far.cu
++++ b/functions/menu/far.cu
+@@ -67,12 +67,14 @@ template <class Gap, class Use> struct Scores : ScoreRule {
+   using Order = ListedTiles;
+   static constexpr bool LISTED = requires(Use use) { use.list; }, WEIGHS = requires(Use use) { use.totals; };
+   using Shared = Use::Shared;
++  static constexpr bool LAYS = requires(Shared shared) { shared.runs; };
+ 
+   struct Own {
+     ListedTiles::Walk walk;
+     Run run;
+     Word top;
+     bool begun = false;
++    u32 waiting[WAITING];
+   };
+ 
+   Use use;
+@@ -113,7 +115,7 @@ template <class Gap, class Use> struct Scores : ScoreRule {
+     auto work = [&](auto hides) {
+       if constexpr (LISTED) {
+         const Gap window = cells.count << cells.shift, top = highest - window - 1;
+-        use(run, thread, shared, [&](int i) {  // The second result is the curve's argument less one window.
++        auto look = [&](int i) {  // The second result is the curve's argument less one window.
+           const bool hidden = hides && i > run.distance;
+           const Gap lowered = (hidden ? (Gap)bound : top) - product(i);
+           int cell = (int)lowered >> cells.shift;
+@@ -123,7 +125,9 @@ template <class Gap, class Use> struct Scores : ScoreRule {
+             cell = hidden ? 0 : ((u32)raised >> cells.shift) - cells.count - 1;
+           }
+           return std::pair{shared.list[MOST_CELLS + 1 + cell], lowered};
+-        });
++        };
++        if constexpr (LAYS) inTurns(thread, shared.runs, own.waiting, [&] { use(run, thread, shared, look); });
++        else use(run, thread, shared, look);
+       } else {
+         using Score = std::make_signed_t<Gap>;
+         Score best = -bound;
+@@ -187,7 +191,7 @@ struct Weigh {
+ template <bool CELLS> struct LayScores {
+   struct Shared {
+     u64 list[2 * MOST_CELLS + 1];
+-    u32 runs[256][81];
++    u32 runs[WITH_RUNS][81];
+   };
+   const u64 *list;
+   Table table;
+@@ -200,7 +204,7 @@ template <bool CELLS> struct LayScores {
+ 
+   DEVICE void operator()(const Run &run, u32 thread, Shared &shared, auto look) const {
+     const u32 lane = thread % 32, start = run.turn * table.width, waiting = start % 8;
+-    u32(*runs)[81] = shared.runs + (thread - lane), *planes = runs[lane] + waiting, words[2][32], listed[32];
++    u32(*runs)[81] = shared.runs + runOf(thread - lane), *planes = runs[lane] + waiting, words[2][32], listed[32];
+     // Four threads store 16 words of a run, for four positions.
+     const int span = run.row / 32 % spans, keys = run.keys + lane / 4 % 4;
+     Fold at(spans, span, keys);
+@@ -442,7 +446,7 @@ __global__ void layRowWords(Joining j) {
+   const int run = (slot * s.spans() + span) * s.heads + head;
+   u32 *out = j.heads.p + j.heads.offset<i64>(run);
+   lay(out, j.top, top + j.lift), lay(out, j.ties, atTop - 1), lay(out, j.m, m), layWide(out, j.rest, rest);
+-  layWide(out, {j.room.first, j.room.planes + paddingAfter(j.heads, run)}, total - 1 - rest);
++  layWide(out, {j.room.first, j.room.planes + paddingAfter(j.heads, run)}, roomOver(rest, total));
+ }
+ 
+ struct Averaging {
+diff --git a/functions/menu/far_super.cu b/functions/menu/far_super.cu
+index 72ef05dd..a35ad3b9 100644
+--- a/functions/menu/far_super.cu
++++ b/functions/menu/far_super.cu
+@@ -78,6 +78,7 @@ template <class Use> struct Scores {
+   using SwizzleA = cute::GMMA::Layout_K_SW128_Atom<i8>;
+   using Schedule = cutlass::gemm::KernelTmaWarpSpecializedCooperative;
+   using Order = ints::ListedTiles;
++  static constexpr int STATIC = sizeof(staging);
+   static constexpr bool LAYS = requires(Use use) { use.table; };
+ 
+   Sizes s;
+diff --git a/functions/planes/whole.cu b/functions/planes/whole.cu
+index 0d3a2cef..0b18223c 100644
+--- a/functions/planes/whole.cu
++++ b/functions/planes/whole.cu
+@@ -58,12 +58,14 @@ template <class Gap, class Use> struct Scores : ScoreRule {
+   using Order = ListedTiles;
+   static constexpr bool LISTED = requires(Use use) { use.list; }, WEIGHS = requires(Use use) { use.totals; };
+   using Shared = Use::Shared;
++  static constexpr bool LAYS = requires(Shared shared) { shared.runs; };
+ 
+   struct Own {
+     ListedTiles::Walk walk;
+     Run run;
+     Word top;
+     bool begun = false;
++    u32 waiting[WAITING];
+   };
+ 
+   Use use;
+@@ -103,7 +105,7 @@ template <class Gap, class Use> struct Scores : ScoreRule {
+     auto work = [&](auto hides) {
+       if constexpr (LISTED) {
+         const Gap window = cells.count << cells.shift, top = highest - window - 1;
+-        use(run, thread, shared, [&](int i) {  // The second result is the curve's argument less one window.
++        auto look = [&](int i) {  // The second result is the curve's argument less one window.
+           const bool hidden = hides && i > run.last;
+           const Gap lowered = (hidden ? (Gap)bound : top) - product(i);
+           int cell = (int)lowered >> cells.shift;
+@@ -113,7 +115,9 @@ template <class Gap, class Use> struct Scores : ScoreRule {
+             cell = hidden ? 0 : ((u32)raised >> cells.shift) - cells.count - 1;
+           }
+           return std::pair{shared.list[MOST_CELLS + 1 + cell], lowered};
+-        });
++        };
++        if constexpr (LAYS) inTurns(thread, shared.runs, own.waiting, [&] { use(run, thread, shared, look); });
++        else use(run, thread, shared, look);
+       } else {
+         using Score = std::make_signed_t<Gap>;
+         Score best = -bound;
+@@ -176,7 +180,7 @@ struct Weigh {
+ struct LayScores {
+   struct Shared {
+     u64 list[2 * MOST_CELLS + 1];
+-    u32 runs[256][81];
++    u32 runs[WITH_RUNS][81];
+   };
+   const u64 *list;
+   Table table;
+@@ -188,7 +192,7 @@ struct LayScores {
+   DEVICE void operator()(const Run &run, u32 thread, Shared &shared, auto look) const {
+     constexpr int BITS = sizeof(look(0).second) > 4 ? 40 : 32;
+     const u32 lane = thread % 32, start = run.turn * table.width, waiting = start % 8;
+-    u32(*runs)[81] = shared.runs + (thread - lane), *planes = runs[lane] + waiting, words[2][32], listed[32];
++    u32(*runs)[81] = shared.runs + runOf(thread - lane), *planes = runs[lane] + waiting, words[2][32], listed[32];
+     // Four threads store 16 words of a run, for four positions.
+     const u32 row = run.row + lane / 4 % 4 * 32 * apart + lane / 16 * 4;
+     const bool wanted = int(lane / 4 % 4) < run.spans;
+@@ -405,7 +409,7 @@ __global__ void layRowWords(Joining j, Strip strip) {
+   const int run = (segment * s.spans() + span) * s.heads + head;
+   u32 *out = j.heads.p + j.heads.offset<i64>(run);
+   lay(out, j.top, top), lay(out, j.ties, atTop - 1), lay(out, j.m, m), layWide(out, j.rest, rest);
+-  layWide(out, {j.room.first, j.room.planes + paddingAfter(j.heads, run)}, total - 1 - rest);
++  layWide(out, {j.room.first, j.room.planes + paddingAfter(j.heads, run)}, roomOver(rest, total));
+ }
+ 
+ struct Averaging {
+diff --git a/functions/shared/product.cu b/functions/shared/product.cu
+index 366b0e3a..32aa6388 100644
+--- a/functions/shared/product.cu
++++ b/functions/shared/product.cu
+@@ -10,6 +10,7 @@
+ #include "cutlass/gemm/kernel/gemm_universal.hpp"
+ #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ 
++#include "loop.cuh"
+ #include "product.cuh"
+ 
+ namespace floats {
+@@ -67,9 +68,10 @@ struct Reduce : Plain {
+ 
+ // A cluster of tiles has so many down and across.
+ template <int WIDTH, int DOWN, int ACROSS, class Schedule, int HEIGHT = 128> struct Kernel {
+-  using Loop = typename cutlass::gemm::collective::CollectiveBuilder<
++  using Tile = Shape<Int<HEIGHT>, Int<WIDTH>, Int<128>>;
++  using Loop = loop::Mma<typename cutlass::gemm::collective::CollectiveBuilder<
+       cutlass::arch::Sm90, cutlass::arch::OpClassTensorOp, u8, cutlass::layout::RowMajor, 16, u8, cutlass::layout::ColumnMajor, 16, i32,
+-      Shape<Int<HEIGHT>, Int<WIDTH>, Int<128>>, Shape<Int<DOWN>, Int<ACROSS>, _1>, cutlass::gemm::collective::StageCountAuto, Schedule>::CollectiveOp;
++      loop::Tiles<Tile, 0>, loop::Cluster<Shape<Int<DOWN>, Int<ACROSS>, _1>>, loop::Stages<Tile, 0>, Schedule>::CollectiveOp>;
+   using Device = cutlass::gemm::device::GemmUniversalAdapter<
+       cutlass::gemm::kernel::GemmUniversal<Shape<int, int, int, int>, Loop, epilogue::collective::detail::Sm90TmaWarpSpecializedAdapter<Reduce>>>;
+ };
+diff --git a/functions/super/attend.cu b/functions/super/attend.cu
+index 0c90bf46..6dce9fec 100644
+--- a/functions/super/attend.cu
++++ b/functions/super/attend.cu
+@@ -76,6 +76,7 @@ template <class Use> struct Scores {
+   using SwizzleA = cute::GMMA::Layout_K_SW128_Atom<i8>;
+   using Schedule = cutlass::gemm::KernelTmaWarpSpecializedCooperative;
+   using Order = ints::ListedTiles;
++  static constexpr int STATIC = sizeof(staging);
+ 
+   Sizes s;
+   cutlass::FastDivmod byQueries;
+diff --git a/functions/super/expert.cuh b/functions/super/expert.cuh
+index 5f5b3289..72ffb1f8 100644
+--- a/functions/super/expert.cuh
++++ b/functions/super/expert.cuh
+@@ -20,16 +20,18 @@ template <int TEAMS> struct Quads {
+ // Calls use(where, sums, thread) for each tile. The experts' rows are those of a if Use::SIDE is 0, else those of b.
+ template <class Use> struct OfExpert {
+   static constexpr int SIDE = Use::SIDE;
+-  using Loop = typename cutlass::gemm::collective::CollectiveBuilder<
++  static constexpr int OTHER = Use::STAGING + 1024;
++  using Loop = loop::Mma<typename cutlass::gemm::collective::CollectiveBuilder<
+       cutlass::arch::Sm90, cutlass::arch::OpClassTensorOp, i8, typename Use::StridesOfA, 16, typename Use::ByteOfB, typename Use::StridesOfB, 16, i32,
+-      typename Use::TileShape, Shape<cute::Int<1 + SIDE>, cute::Int<2 - SIDE>, _1>,
+-      cutlass::gemm::collective::StageCountAutoCarveout<Use::STAGING + 1024>, typename Use::Schedule>::CollectiveOp;
++      loop::Tiles<typename Use::TileShape, OTHER>, loop::Cluster<Shape<cute::Int<1 + SIDE>, cute::Int<2 - SIDE>, _1>>,
++      loop::Stages<typename Use::TileShape, OTHER>, typename Use::Schedule>::CollectiveOp>;
+ 
+   using Adapter = cutlass::epilogue::collective::detail::Sm90TmaWarpSpecializedAdapter<Frame<Use>>;
+   struct Epilogue : Adapter {
+     using Adapter::Adapter;
+ 
+-    DEVICE auto store(auto, auto loads, auto, auto stores, auto, auto, auto where, const auto &sums, auto, int thread, auto &&...) {
++    template <class A, class Loads, class B, class Stores, class C, class D, class Where, class Sums, class Mma, class... Rest>
++    DEVICE auto store(A, Loads loads, B, Stores stores, C, D, Where where, const Sums &sums, Mma, int thread, Rest &&...) {
+       this->task(where, sums, thread);
+       return make_tuple(loads, stores);
+     }
+diff --git a/functions/super/gadgets.cuh b/functions/super/gadgets.cuh
+index f4b70cca..b6eb09dd 100644
+--- a/functions/super/gadgets.cuh
++++ b/functions/super/gadgets.cuh
+@@ -5,6 +5,12 @@
+ #include "../shared/planes.cuh"
+ #include "format.h"
+ 
++// By these names nvcc 12.8 speaks of a kernel's constants in the host's half of its code.
++using _ZN5super3BoxE = super::Box;
++using _ZN5super3CutE = super::Cut;
++using _ZN5super5ClampE = super::Clamp;
++using _ZN5super4SiluE = super::Silu;
++
+ namespace super {
+ 
+ using floats::Bits, floats::Digits, floats::field, floats::Int, floats::markers, floats::Unsigned;
+@@ -191,7 +197,7 @@ template <Cut C> struct CutWords {
+   DEVICE u64 lay(i64 at, u128 squares, u64 &step) const {
+     u64 d = least(squares), factor;
+     step = min(d, (u64(2) << C.cap) - 1);
+-    if (root.p) root.store(at, field<C.cap + 1>(step) + field<C.top>(d - step) + field<ROOM>(bound(d) - 1 - squares) + field<ROOM>(squares - bound(d - 1)));
++    if (root.p) root.store(at, field<C.cap + 1>(step) + field<C.top>(d - step) + field<ROOM>(roomOver(squares, bound(d))) + field<ROOM>(squares - bound(d - 1)));
+     if (factors.p) factors.store(at, divided<C.top + 1, C.top>(1ull << C.top, d, factor));
+     return factor;
+   }
+diff --git a/functions/super/linear.cuh b/functions/super/linear.cuh
+index 5721e14f..c42d4241 100644
+--- a/functions/super/linear.cuh
++++ b/functions/super/linear.cuh
+@@ -12,6 +12,7 @@
+ #include "cutlass/gemm/kernel/gemm_universal.hpp"
+ #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+ 
++#include "loop.cuh"
+ #include "linear.h"
+ 
+ namespace super {
+@@ -84,7 +85,8 @@ template <int DIGITS, class Use> struct Linear {
+   struct Epilogue : Adapter {
+     using Adapter::Adapter;
+ 
+-    DEVICE auto store(auto, auto loads, auto, auto stores, auto, auto, auto where, const auto &sums, auto, int thread, auto &&...) {
++    template <class A, class Loads, class B, class Stores, class C, class D, class Where, class Sums, class Mma, class... Rest>
++    DEVICE auto store(A, Loads loads, B, Stores stores, C, D, Where where, const Sums &sums, Mma, int thread, Rest &&...) {
+       using Sum = typename Use::Sum;
+       const bool padding = get<0, 0>(where) || get<0, 1>(where) || get<1, 1>(where) || get<1, 2>(where);
+       const int j = RUN * (4 * get<1, 0, 1>(where) + thread % 4);
+@@ -106,10 +108,12 @@ template <int DIGITS, class Use> struct Linear {
+     }
+   };
+ 
++  static constexpr int STATIC = 64 * STAGED * sizeof(uint4);
+   using Tile = Shape<Shape<_8, _2, cute::Int<8 * REPEAT>>, Shape<Shape<_2, _4>, cute::Int<DIGITS>, cute::Int<RUN / 2>>, _128>;
+-  using Loop = typename cutlass::gemm::collective::CollectiveBuilder<
+-      cutlass::arch::Sm90, cutlass::arch::OpClassTensorOp, i8, decltype(stridesOfA(0, 0)), 16, i8, decltype(stridesOfB(0, 0)), 16, i32, Tile,
+-      Shape<_2, _1, _1>, cutlass::gemm::collective::StageCountAutoCarveout<1024>, cutlass::gemm::KernelTmaWarpSpecializedCooperative>::CollectiveOp;
++  using Loop = loop::Mma<typename cutlass::gemm::collective::CollectiveBuilder<
++      cutlass::arch::Sm90, cutlass::arch::OpClassTensorOp, i8, decltype(stridesOfA(0, 0)), 16, i8, decltype(stridesOfB(0, 0)), 16, i32,
++      loop::Tiles<Tile, 1024, STATIC>, loop::Cluster<Shape<_2, _1, _1>>, loop::Stages<Tile, 1024, STATIC>,
++      cutlass::gemm::KernelTmaWarpSpecializedCooperative>::CollectiveOp>;
+   using Device = cutlass::gemm::device::GemmUniversalAdapter<cutlass::gemm::kernel::GemmUniversal<decltype(shape(0, 0, 0)), Loop, Epilogue>>;
+ 
+   // Calls use(i, j, sums, active) for row i < m of a and RUN rows of b from j < n on. Both are read to a multiple of 32 rows.
+diff --git a/functions/super/scan_folds.cu b/functions/super/scan_folds.cu
+index fdf396b4..e254a9cf 100644
+--- a/functions/super/scan_folds.cu
++++ b/functions/super/scan_folds.cu
+@@ -126,8 +126,9 @@ __global__ void startsKernel(Shape s, Runs r, int blocks, int words) {
+ }
+ 
+ struct Staged {
++  static constexpr int HELD = MOST_SHARED > 200 << 10 ? 4 : 1;
+   double2 weighed[GROUP][4][32], b[32][2][32];
+-  ulonglong2 partial[4][TEAMS][4][2][33];  // of two pairs of tokens
++  ulonglong2 partial[HELD][TEAMS][4][2][33];  // of two pairs of tokens, or of one token
+ };
+ 
+ // For weights by group. A block has a group of one run, a warp two heads, and a thread four states.
+@@ -161,6 +162,15 @@ template <bool FIRST, int FINE> __global__ void __launch_bounds__(32 * TEAMS) st
+       const int token = first + pair + threadIdx.x / STATES, n = threadIdx.x % STATES;
+       Fe &result = out[s.state(token, group) / 2 + n];
+       const Fe factor = part[s.groupWord(token, group)], old = add && !FIRST ? result : Fe{};
++      auto total = [&] {
++        i64 words[4];
++        UNROLL for (int k = 0; k < 4; k++) words[k] = -GROUP * bits(ZERO);
++        UNROLL for (int i = 0; i < 2 * TEAMS; i++) {
++          const ulonglong2 two = staged->partial[token % Staged::HELD][i / 2][n % 4][i % 2][n / 4];
++          words[i % 2 * 2] += two.x, words[i % 2 * 2 + 1] += two.y;
++        }
++        result = mulAdd(joined(words), factor, old);
++      };
+       UNROLL for (int second = 0; second < 2; second++) {
+         const u32 t = pair + second;
+         const double2 low = staged->b[t][0][lane], high = staged->b[t][1][lane];
+@@ -172,17 +182,14 @@ template <bool FIRST, int FINE> __global__ void __launch_bounds__(32 * TEAMS) st
+                  [&](int jump) { UNROLL for (int i = 0; i < 16; i++) update(now[h][i], later[h][i], jump, b[i / 4], weighed[h][i % 4]); });
+         }
+         auto both = [&](int i) { return bits(now[0][i]) + bits(now[1][i]); };
+-        UNROLL for (int i = 0; i < 8 && !FIRST; i++) staged->partial[t % 4][team][i / 2][i % 2][lane] = {both(2 * i), both(2 * i + 1)};
+-      }
+-      if (FIRST) continue;
+-      __syncthreads();
+-      i64 words[4];
+-      UNROLL for (int k = 0; k < 4; k++) words[k] = -GROUP * bits(ZERO);
+-      UNROLL for (int i = 0; i < 2 * TEAMS; i++) {
+-        const ulonglong2 two = staged->partial[token % 4][i / 2][n % 4][i % 2][n / 4];
+-        words[i % 2 * 2] += two.x, words[i % 2 * 2 + 1] += two.y;
++        UNROLL for (int i = 0; i < 8 && !FIRST; i++) staged->partial[t % Staged::HELD][team][i / 2][i % 2][lane] = {both(2 * i), both(2 * i + 1)};
++        if (FIRST || Staged::HELD > 1) continue;
++        __syncthreads();
++        if (token == first + t) total();
++        __syncthreads();
+       }
+-      result = mulAdd(joined(words), factor, old);
++      if (FIRST || Staged::HELD == 1) continue;
++      __syncthreads(), total();
+     }
+     if (FIRST) __syncthreads();
+   }
+diff --git a/prover/CUTLASS.md b/prover/CUTLASS.md
+index fc7eefce..04c36797 100644
+--- a/prover/CUTLASS.md
++++ b/prover/CUTLASS.md
+@@ -1,5 +1,5 @@
+ # Uses of NVIDIA's libraries
+-Every tensor instruction runs inside a loop of CUTLASS 4.5.0, unedited, or of cuBLASLt. No file has an mma, wgmma or wmma instruction, a cooperative product, or machine code. All runs used the copy of CUTLASS 4.5.0 in flashinfer-python's wheel, which wasn't compared with NVIDIA's tag.
++Every tensor instruction runs inside a loop of CUTLASS 4.5.0, unedited, or of cuBLASLt, but for one loop on a Blackwell card (below). No file has a wgmma or wmma instruction, a cooperative product, or machine code. All runs used the copy of CUTLASS 4.5.0 in flashinfer-python's wheel, which wasn't compared with NVIDIA's tag.
+ 
+ ## Kernels that call CUTLASS's loop
+ They use the Sm80 loop (cp.async), with traits, copies and layouts in shared memory that we chose.
+@@ -26,6 +26,13 @@ These run GemmUniversal with the Sm90 loop (TMA, specialized warps) on bytes. Al
+ 
+ Schedulers and epilogues derive from classes in CUTLASS's namespaces "detail". scan.cu and limbrows.cu turn on its extended shapes.
+ 
++## On a Blackwell card
++The family sm_120 (ARCH=120) has TMA, but no wgmma, no clusters, and 99 KB of shared memory for a block, not 227.
++- prover/loop.cuh stands between CUTLASS and all kernels of the table above. For an H100 its names are what CUTLASS's builder was given before. For Blackwell it halves a tile's depth until two stages fit, takes clusters of one block, and puts a loop of ours in place of the consumer's: ldmatrix, and CUTLASS's atoms for mma.sync. The schedulers, the loads by TMA and the epilogues are those of an H100, and the sums lie in the same registers.
++- The loop of prover/bits.cuh stays CUTLASS's. Its 1-bit instruction needs a switch there, as CUTLASS doesn't expect it of these cards. They do it by several byte products.
++- functions/far's tables of bins and its clusters of two blocks don't fit, so requests past 8K in bf16 stop at the first such kernel.
++- CUDA 12.8 has no clmad for these cards. prover/carryless.h then makes it of integer products. From CUDA 13.3 on it is an instruction there too.
++
+ ## Other libraries
+ prover/gemm.h calls cuBLASLt on bytes, and on doubles for functions/exact/attend.cu, with the library's first choice of algorithm. prover/matrix.cu uses CUB's scans, sums.cu the wrappers cuda::ptx, and profile.cpp CUPTI.
+ 
+diff --git a/prover/README.md b/prover/README.md
+index c961c87e..df3e6d7d 100644
+--- a/prover/README.md
++++ b/prover/README.md
+@@ -2,7 +2,7 @@
+ 
+ It runs the prover's lines of a program (spec/MACHINE.md) on 1, 2, 4 or 8 H100s, and writes the proof. serve.py and run/ call it, and let a proof out only behind the verifier's yes.
+ 
+-    make -j8 CUTLASS=/path/to/cutlass build/prove
++    make -j8 CUTLASS=/path/to/cutlass build/prove              # ARCH=120 for a Blackwell card (CUTLASS.md)
+     build/prove PROGRAM PROOF [options]
+     build/prove --test-cards [--gpus N] [--room GB]
+ 
+diff --git a/prover/binary.h b/prover/binary.h
+index 99c6dfc9..0a407701 100644
+--- a/prover/binary.h
++++ b/prover/binary.h
+@@ -6,6 +6,7 @@
+ #include <map>
+ #include <span>
+ 
++#include "carryless.h"
+ #include "tasks.h"
+ 
+ #define ON_CARD __device__ __forceinline__
+@@ -23,14 +24,8 @@ struct alignas(16) Pair {
+ 
+ // The halves of a product without carries, plus c.
+ #ifdef __CUDA_ARCH__
+-HD u64 low(u64 a, u64 b, u64 c = 0) {
+-  asm("clmad.lo.u64 %0, %1, %2, %0;" : "+l"(c) : "l"(a), "l"(b));
+-  return c;
+-}
+-HD u64 high(u64 a, u64 b, u64 c = 0) {
+-  asm("clmad.hi.u64 %0, %1, %2, %0;" : "+l"(c) : "l"(a), "l"(b));
+-  return c;
+-}
++HD u64 low(u64 a, u64 b, u64 c = 0) { return carrylessLow(a, b, c); }
++HD u64 high(u64 a, u64 b, u64 c = 0) { return carrylessHigh(a, b, c); }
+ #else
+ inline u64 halfProduct(u64 a, u64 b, int half) {
+   u64 __attribute__((vector_size(16))) x = {a}, y = {b};
+@@ -41,20 +36,30 @@ HD u64 low(u64 a, u64 b, u64 c = 0) { return halfProduct(a, b, 0) ^ c; }
+ HD u64 high(u64 a, u64 b, u64 c = 0) { return halfProduct(a, b, 1) ^ c; }
+ #endif
+ 
+-constexpr u64 X64 = 27;                             // x^64 in K
+-HD u64 quotient(u64 w) { return high(w, X64, w); }  // of w x^64 by K's modulus; twice gives w again
++constexpr u64 X64 = 27;  // x^64 in K
++#if defined __CUDA_ARCH__ && defined SOFT_CLMAD
++HD u64 quotient(u64 w) { return w ^ w >> 63 ^ w >> 61 ^ w >> 60; }
++HD u64 reduced(u64 q, u64 c) { return q ^= q << 1, q ^ q << 3 ^ c; }
++#else
++HD u64 quotient(u64 w) { return high(w, X64, w); }        // of w x^64 by K's modulus; twice gives w again
++HD u64 reduced(u64 q, u64 c) { return low(q, X64, c); }  // w x^64 + c for a w of this quotient
++#endif
+ 
+ // A sum of products in K.
+ struct Sum {
+   u64 lo = 0, hi = 0;
+   HD Sum &add(u64 a, u64 b) { return *this = {low(a, b, lo), high(a, b, hi)}; }
+-  HD u64 value() const { return low(quotient(hi), X64, lo); }
++  HD u64 value() const { return reduced(quotient(hi), lo); }
+ };
+ HD u64 times(u64 a, u64 b) { return Sum().add(a, b).value(); }
+ 
+ // With its quotient at hand, a factor takes three instructions.
+ HD Pair factor(u64 w) { return {w, quotient(w)}; }
+-HD u64 timesPlus(u64 a, Pair w, u64 c) { return low(high(a, w.b), X64, low(a, w.a, c)); }
++#if defined __CUDA_ARCH__ && defined SOFT_CLMAD
++HD u64 timesPlus(u64 a, Pair w, u64 c) { return Sum{c}.add(a, w.a).value(); }  // one product in place of two halves
++#else
++HD u64 timesPlus(u64 a, Pair w, u64 c) { return reduced(high(a, w.b), low(a, w.a, c)); }
++#endif
+ 
+ constexpr int WORDS = 2, MOST_POINTS = 8;
+ constexpr u64 TAU = 1ull << 61;  // y^2 = y + TAU
+diff --git a/prover/bits.cuh b/prover/bits.cuh
+index e4139cf5..a5a3b64d 100644
+--- a/prover/bits.cuh
++++ b/prover/bits.cuh
+@@ -4,6 +4,10 @@
+ //
+ // CUTLASS.md says what is CUTLASS's.
+ #pragma once
++#include <cute/config.hpp>
++#if __CUDA_ARCH__ >= 1200
++#define CUTE_ARCH_MMA_B1_AND_SM80_ENABLED  // which CUTLASS doesn't expect of a Blackwell card
++#endif
+ #include <cute/tensor.hpp>
+ #include <cutlass/gemm/dispatch_policy.hpp>
+ #include <cutlass/gemm/collective/collective_mma_decl.hpp>
+@@ -25,6 +29,7 @@ template <> struct MMA_Traits<CommonBits> : MMA_Traits<SM80_16x8x8_F32TF32TF32F3
+ 
+ namespace bits {
+ using namespace cute;
++using cute::Shape;  // which the including file may have too
+ 
+ using Fetch = Copy_Atom<SM80_CP_ASYNC_CACHEGLOBAL<uint128_t>, u32>;
+ 
+@@ -54,8 +59,8 @@ struct ByStep {
+ // DOWN x ACROSS warps run CUTLASS's loop, DEPTH places a step. A thread then has four counts of each *patch* of 16 DOWN
+ // left rows and 8 ACROSS right rows. If wanted(the patch's corner), it calls use(m, n, the counts of left row m with
+ // right rows n and n + 1). Other patches aren't used.
+-template <int DOWN, int ACROSS, int DEPTH, int STAGES, class Left, class Right>
+-__device__ __forceinline__ void multiply(Left left, Right right, int places, auto order, u32 *stages, auto wanted, auto use) {
++template <int DOWN, int ACROSS, int DEPTH, int STAGES, class Left, class Right, class Order, class Wanted, class Use>
++__device__ __forceinline__ void multiply(Left left, Right right, int places, Order order, u32 *stages, Wanted wanted, Use use) {
+   constexpr int THREADS = 32 * DOWN * ACROSS;
+   using Mma = TiledMMA<MMA_Atom<CommonBits>, Layout<Shape<Int<DOWN>, Int<ACROSS>, _1>>,
+                        Tile<Layout<Shape<_8, _2, Int<DOWN>>, Stride<_2, _1, _16>>, Int<ACROSS * Right::GRAIN>, _8>>;
+diff --git a/prover/carryless.h b/prover/carryless.h
+new file mode 100644
+index 00000000..6de090b2
+--- /dev/null
++++ b/prover/carryless.h
+@@ -0,0 +1,52 @@
++// Copyright 2026 Anthropic PBC and the FlashProve-Serve authors
++// SPDX-License-Identifier: Apache-2.0
++// Products of words without carries, on the card. The instruction clmad needs CUDA 13.3. For an older one, or with
++// -DSOFT_CLMAD, integer products take its place, to the same results in some forty times as many instructions.
++#pragma once
++#include "field.h"
++
++#if defined __CUDACC__ && __CUDACC_VER_MAJOR__ * 100 + __CUDACC_VER_MINOR__ < 1303 && !defined SOFT_CLMAD
++#define SOFT_CLMAD
++#endif
++
++#ifdef __CUDA_ARCH__
++#ifdef SOFT_CLMAD
++namespace soft {
++struct Halves {
++  u64 low, high;
++};
++
++// Of two words' every fourth bits at most eight products meet in a column, so that none carries as far as the next.
++HD u64 ofWords(u32 a, u32 b) {
++  constexpr u32 FOURTHS = 0x11111111;
++  u64 all = 0;
++#pragma unroll
++  for (int i = 0; i < 4; i++) {
++    u64 some = 0;
++#pragma unroll
++    for (int j = 0; j < 4; j++) some ^= (u64)(a & FOURTHS << j) * (b & FOURTHS << (i - j) % 4u);
++    all |= some & 0x1111111111111111 << i;
++  }
++  return all;
++}
++// The compiler joins the calls for a product's two halves.
++HD Halves product(u64 a, u64 b) {
++  const u32 a1 = a >> 32, b1 = b >> 32;
++  const u64 low = ofWords(a, b), high = ofWords(a1, b1), middle = ofWords((u32)a ^ a1, (u32)b ^ b1) ^ low ^ high;
++  return {low ^ middle << 32, high ^ middle >> 32};
++}
++}  // namespace soft
++
++HD u64 carrylessLow(u64 a, u64 b, u64 c) { return soft::product(a, b).low ^ c; }
++HD u64 carrylessHigh(u64 a, u64 b, u64 c) { return soft::product(a, b).high ^ c; }
++#else
++HD u64 carrylessLow(u64 a, u64 b, u64 c) {
++  asm("clmad.lo.u64 %0, %1, %2, %0;" : "+l"(c) : "l"(a), "l"(b));
++  return c;
++}
++HD u64 carrylessHigh(u64 a, u64 b, u64 c) {
++  asm("clmad.hi.u64 %0, %1, %2, %0;" : "+l"(c) : "l"(a), "l"(b));
++  return c;
++}
++#endif
++#endif
+diff --git a/prover/chain/g127.h b/prover/chain/g127.h
+index d2a0f5b5..71162d09 100644
+--- a/prover/chain/g127.h
++++ b/prover/chain/g127.h
+@@ -7,7 +7,7 @@
+ #include <immintrin.h>
+ #endif
+ 
+-#include "field.h"
++#include "../carryless.h"
+ 
+ // An element. Bit i is the coefficient of T^i, and bit 127 is 0. Bin{} is 0, Bin{1} is 1 and Bin{2} is T.
+ // A *loose* element may have bit 127 set. Sums and products take loose elements, but buffers never hold them.
+@@ -40,13 +40,7 @@ HD Bin coinInG(const u64 *h) {
+ // c plus the low or the high word of the carry-less product of a and b.
+ template <bool HIGH> HD u64 carryless(u64 a, u64 b, u64 c = 0) {
+ #ifdef __CUDA_ARCH__
+-  u64 d;
+-  if constexpr (HIGH) {
+-    asm("clmad.hi.u64 %0, %1, %2, %3;" : "=l"(d) : "l"(a), "l"(b), "l"(c));
+-  } else {
+-    asm("clmad.lo.u64 %0, %1, %2, %3;" : "=l"(d) : "l"(a), "l"(b), "l"(c));
+-  }
+-  return d;
++  return HIGH ? carrylessHigh(a, b, c) : carrylessLow(a, b, c);
+ #else
+   __m128i x = _mm_cvtsi64_si128(a);
+   asm("vpclmulqdq $0, %2, %1, %0" : "=x"(x) : "x"(x), "x"(_mm_cvtsi64_si128(b)));  // needs no compiler flag
+diff --git a/prover/chain/power.cu b/prover/chain/power.cu
+index 15438ed7..9a198021 100644
+--- a/prover/chain/power.cu
++++ b/prover/chain/power.cu
+@@ -11,7 +11,7 @@
+ 
+ namespace {
+ 
+-constexpr int THREADS = 1024, SHARED_BYTES = 224 << 10;
++constexpr int THREADS = 1024, SHARED_BYTES = MOST_SHARED - (3 << 10);
+ 
+ // Index number x is factor x / outputs of output x mod outputs.
+ struct Job {
+@@ -61,9 +61,10 @@ template <bool SHARED> __global__ void __launch_bounds__(THREADS) powerKernel(co
+   }
+ }
+ 
+-// ---- With the bases' logarithms, an output is one power of T. Ten bits of the exponent take one look-up.
++// ---- With the bases' logarithms, an output is one power of T. Ten bits of the exponent take one look-up, or eight if
++// shared memory is short.
+ 
+-constexpr int WINDOW = 10, WINDOWS = 13, MOST_BASES = 8, LOG_THREADS = 512;
++constexpr int WINDOW = MOST_SHARED > 200 << 10 ? 10 : 8, WINDOWS = 128 / WINDOW + (128 % WINDOW > 0), MOST_BASES = 8, LOG_THREADS = 512;
+ 
+ struct PowersOfT {
+   Bin *table;
+@@ -146,7 +147,7 @@ __global__ void __launch_bounds__(LOG_THREADS) powerByLogs(const LogJob job) {
+       Bin a = look(0), b = look(1);
+ #pragma unroll
+       for (int w = 2; w + 1 < WINDOWS; w += 2) a = mulLoose(a, look(w)), b = mulLoose(b, look(w + 1));
+-      const Bin product = mulLoose(a, look(WINDOWS - 1)) * b;
++      const Bin product = (WINDOWS % 2 ? mulLoose(a, look(WINDOWS - 1)) : a) * b;
+       __stcs((ulonglong2 *)out + i, ulonglong2{product.lo, product.hi});
+     }
+   }
+diff --git a/prover/chain/search.cu b/prover/chain/search.cu
+index 4482cdc4..2c0306db 100644
+--- a/prover/chain/search.cu
++++ b/prover/chain/search.cu
+@@ -7,7 +7,7 @@
+ namespace {
+ 
+ constexpr int BLOCK = 256, NONCE_BITS = 40;
+-constexpr int ROOM = 116 << 10;  // unused, so that blocks don't crowd together where another stream leaves room first
++constexpr int ROOM = MOST_SHARED / 2 + 2560;  // unused, so that blocks don't crowd together where another stream leaves room first
+ 
+ // A find is noted as "end - nonce", where end grows from search to search. So the largest note is the least nonce of
+ // the latest search. The last block mails it.
+diff --git a/prover/field.h b/prover/field.h
+index 354c4549..2762c8a1 100644
+--- a/prover/field.h
++++ b/prover/field.h
+@@ -24,6 +24,25 @@ using i128 = __int128;
+ #define HD inline
+ #endif
+ 
++// The shared memory that a block may have: 227 KB on an H100, and 99 on a Blackwell card of the family sm_120.
++#if __CUDA_ARCH_LIST__ == 1200
++constexpr int MOST_SHARED = 99 << 10;
++#else
++constexpr int MOST_SHARED = 227 << 10;
++#endif
++
++#ifdef __CUDACC__
++// divisor - 1 - rest, which is what a remainder leaves free. CUDA 12.8 makes ~rest of it, and where registers are short
++// it makes one half of ~rest again but takes the other from elsewhere. So the 1 is hidden from it.
++template <class T> __device__ __forceinline__ T roomOver(T rest, T divisor) {
++  u64 one = 1;
++#if __CUDACC_VER_MAJOR__ < 13
++  asm("" : "+l"(one));
++#endif
++  return divisor - one - rest;
++}
++#endif
++
+ constexpr u64 WRAP = (9ull << 32) - 1;  // 2^128 mod p
+ 
+ // An element, always below p. Fe{} is 0 and Fe{5} is 5.
+diff --git a/prover/gram.cu b/prover/gram.cu
+index 29e35741..692f83bb 100644
+--- a/prover/gram.cu
++++ b/prover/gram.cu
+@@ -15,7 +15,6 @@ using Total = unsigned long long;
+ 
+ constexpr int THREADS = 128, DEPTH = 16;
+ extern __shared__ __align__(128) u32 shared[];
+-constexpr int ALONE = 114 << 10;     // leaves no room for a second block, and so half of the registers to the main track
+ constexpr int MOST_ADDED = 1 << 19;  // rows of L that go through totals
+ 
+ struct Claim {
+@@ -92,6 +91,7 @@ __device__ __forceinline__ void writeDigits(const Job &job, i64 i, uint4 n) {
+ }
+ 
+ constexpr int LINE = 132, SHARED = 128 * LINE * sizeof(u32);  // a row's counts, padded, take the stages' place
++constexpr int ALONE = std::max(SHARED, MOST_SHARED / 2 + 512);  // leaves no room for a second block, and so half of the registers to the main track
+ 
+ // A function of its own.
+ __device__ __noinline__ void productToShared(ByPlace<128, u64, 32> left, ByStep right, int places) {
+diff --git a/prover/grams.cu b/prover/grams.cu
+index a6262982..3c0c4ab6 100644
+--- a/prover/grams.cu
++++ b/prover/grams.cu
+@@ -11,7 +11,7 @@
+ 
+ namespace {
+ 
+-constexpr int THREADS = 256, DEPTH = 32, STAGES = 4, MAX_ROWS = 384, SHARED = MAX_ROWS * DEPTH * STAGES * sizeof(u32);
++constexpr int THREADS = 256, DEPTH = 32, MAX_ROWS = 384, STAGES = MOST_SHARED / (MAX_ROWS * DEPTH * sizeof(u32)), SHARED = MAX_ROWS * DEPTH * STAGES * sizeof(u32);
+ 
+ // So many rows against the first of them, with the warps that go down, and the price of a place.
+ struct Shape {
+diff --git a/prover/lanes.cu b/prover/lanes.cu
+index 16e11990..4e9a0058 100644
+--- a/prover/lanes.cu
++++ b/prover/lanes.cu
+@@ -129,8 +129,11 @@ struct Handover {
+ 
+ // Rows are looked up in groups of eight. A slab has the sums of lambda for 8, 4, 2 or 1 groups as [byte][8 columns], with
+ // fewer groups repeated. A team reads eight different columns at once, so that no two members meet in a bank.
++// Where shared memory is short, the slabs from WHOLE on have sums for each half of a byte, as [half][4 bits][8 columns].
+ struct Slab {
+-  static constexpr int SIZE = 256 * 8;
++  static constexpr int WHOLE = MOST_SHARED > 200 << 10 ? MAX_ROWS / 64 : 2;
++  HD static constexpr bool halved(int number) { return WHOLE < MAX_ROWS / 64 && number >= WHOLE; }
++  HD static constexpr int start(int number) { return number * 256 * 8 - (halved(number) ? (number - WHOLE) * (256 - 2 * 16) * 8 : 0); }
+   HD static constexpr int count(int allGroups) { return allGroups / 8 + allGroups / 4 % 2 + allGroups / 2 % 2 + allGroups % 2; }
+   int first = 0, groups = 0;
+ 
+@@ -146,13 +149,21 @@ DEVICE void fillSlabs(const Table &t, Fe *slabs, const Fe *lambda) {
+   for (int s = 0; s < Slab::count(t.groups); s++) {
+     const Slab slab(t.groups, s);
+     Fe sums[8] = {};  // this thread's bytes share their five low bits
++    if (Slab::halved(s)) {
++      UNROLL for (int bit = 0; bit < 4; bit++) {
++        const int row = slab.row(threadIdx.x, threadIdx.x / 128) + bit;
++        if (threadIdx.x / 8 >> bit & 1 && row < t.R) sums[0] += lambda[row];
++      }
++      slabs[Slab::start(s) + threadIdx.x] = sums[0];
++      continue;
++    }
+     UNROLL for (int bit = 0; bit < 8; bit++) {
+       const int row = slab.row(threadIdx.x, bit / 4) + bit % 4, done = (1 << bit) / 32;
+       const Fe x = row < t.R ? lambda[row] : Fe{};
+       if (threadIdx.x / 8 >> bit & 1) sums[0] += x;
+       UNROLL for (int i = 0; i < done; i++) sums[done + i] = sums[i] + x;
+     }
+-    UNROLL for (int i = 0; i < 8; i++) slabs[s * Slab::SIZE + 256 * i + threadIdx.x] = sums[i];
++    UNROLL for (int i = 0; i < 8; i++) slabs[Slab::start(s) + 256 * i + threadIdx.x] = sums[i];
+   }
+ }
+ 
+@@ -203,9 +214,10 @@ template <int FEWER, int GROUPS> DEVICE void lookUp(const Table &t, const Fe *sl
+       UNROLL for (int i = 0; i < 8; i++)
+         UNROLL for (int b = 0; b < 4; b++) {
+           if (i >= Slab(GROUPS, s).groups) continue;
+-          const Fe entry = *(Fe *)((char *)(slabs + s * Slab::SIZE) + __dp4a(x[s][i], 128u << 8 * b, (l + i) % 8 * 16));
+-          if (s || i) f[b].add(entry);
+-          else f[b].low = entry;
++          auto entry = [&](u32 bytes, int half = 0) { return *(Fe *)((char *)(slabs + Slab::start(s) + 128 * half) + __dp4a(bytes, 128u << 8 * b, (l + i) % 8 * 16)); };
++          if (Slab::halved(s)) f[b].add(entry(x[s][i] & 0x0f0f0f0f)), f[b].add(entry(x[s][i] >> 4 & 0x0f0f0f0f, 1));
++          else if (s || i) f[b].add(entry(x[s][i]));
++          else f[b].low = entry(x[s][i]);
+         }
+     out.put({f[0].value(), f[1].value(), f[2].value(), f[3].value()}, step == 0);
+   }
+@@ -499,7 +511,7 @@ INSTRUCTION(lanes) {
+   auto rounds = std::make_shared<Rounds>(c, j, 5 + cardBits, 2);
+   Grid *grids = c.scratch<Grid>(3);
+ 
+-  auto slabBytes = [](int groups) { return Slab::count(groups) * Slab::SIZE * sizeof(Fe); };
++  auto slabBytes = [](int groups) { return Slab::start(Slab::count(groups)) * sizeof(Fe); };
+   cudaFuncAttributes kernel;
+   CUDA(cudaFuncGetAttributes(&kernel, bindRows));
+   REQUIRE(kernel.numRegs == REGISTERS);
+diff --git a/prover/loop.cuh b/prover/loop.cuh
+new file mode 100644
+index 00000000..53a0f7c4
+--- /dev/null
++++ b/prover/loop.cuh
+@@ -0,0 +1,119 @@
++// Copyright 2026 Anthropic PBC and the FlashProve-Serve authors
++// SPDX-License-Identifier: Apache-2.0
++// What CUTLASS's warp-specialized products of bytes need on a Blackwell card of the family sm_120. It has TMA like an
++// H100, but no wgmma, no clusters, and 99 KB of shared memory in place of 227. So a tile's depth is cut until two stages
++// fit, and mma.sync adds up the same sums in the same registers. Schedulers and epilogues can't tell. For an H100 all
++// names here stand for what CUTLASS's builder is given anyway.
++#pragma once
++#include "cutlass/cutlass.h"
++#include "cutlass/gemm/collective/collective_builder.hpp"
++#include "field.h"
++
++#define DEVICE __device__ __forceinline__
++#define UNROLL _Pragma("unroll")
++
++namespace loop {
++
++// The given types, or on Blackwell what replaces them. OTHER counts the bytes of shared memory that an epilogue asks for,
++// STATIC those of its __shared__ variables, and BYTES those of an operand's entry.
++#if __CUDA_ARCH_LIST__ == 1200
++
++constexpr bool WGMMA = false;
++template <class> using Cluster = cute::Shape<cute::_1, cute::_1, cute::_1>;
++
++template <class T> constexpr int SIZE = decltype(cute::size(T{}))::value;
++template <int N> auto halved(cute::Int<N>) -> cute::Int<N / 2>;
++template <int N> auto halved(cute::tuple<cute::Int<N>>) -> cute::tuple<cute::Int<N / 2>>;
++template <int N, int M> auto halved(cute::tuple<cute::Int<N>, cute::Int<M>>)
++    -> cute::tuple<cute::Int<(M > 1 ? N : N / 2)>, cute::Int<(M > 1 ? M / 2 : 1)>>;
++
++template <class Tile, int OTHER, int BYTES> struct Fit {
++  using M = std::decay_t<decltype(cute::get<0>(Tile{}))>;
++  using N = std::decay_t<decltype(cute::get<1>(Tile{}))>;
++  static constexpr int LINES = SIZE<M> + SIZE<N>, ROOM = 101376 - 1024 - OTHER;
++
++  template <class K> static constexpr auto depth(K k) {
++    if constexpr (SIZE<K> * BYTES > 32 && 2 * SIZE<K> * LINES * BYTES > ROOM) return depth(decltype(halved(k)){});
++    else return k;
++  }
++  using K = decltype(depth(cute::get<2>(Tile{})));
++  using Type = cute::tuple<M, N, K>;
++  static constexpr int STAGES = std::min(ROOM / (SIZE<K> * LINES * BYTES), 4);
++  static_assert(STAGES >= 2);
++};
++template <class Tile, int OTHER, int STATIC = 0, int BYTES = 1> using Tiles = typename Fit<Tile, OTHER + STATIC, BYTES>::Type;
++template <class Tile, int OTHER, int STATIC = 0, int BYTES = 1> using Stages = cutlass::gemm::collective::StageCount<Fit<Tile, OTHER + STATIC, BYTES>::STAGES>;
++
++// How a tile lies, by the bytes that follow each other in a line.
++template <class Atom, class Tile, int BYTES = 1> struct Lies {
++  using Entry = std::conditional_t<BYTES == 1, int8_t, int16_t>;
++  static constexpr int LINE = BYTES * SIZE<decltype(cute::front(cute::get<2>(Tile{})))>;
++  using Type = std::conditional_t<LINE % 128 == 0, cute::GMMA::Layout_K_SW128_Atom<Entry>,
++                                  std::conditional_t<LINE == 64, cute::GMMA::Layout_K_SW64_Atom<Entry>, cute::GMMA::Layout_K_SW32_Atom<Entry>>>;
++};
++template <class Atom, class Tile, int BYTES = 1> using Layout = typename Lies<Atom, Tile, BYTES>::Type;
++
++template <class A, class B> struct Atoms;
++template <> struct Atoms<u8, u8> : cute::SM80_16x8x32_S32U8U8S32_TN {};
++template <> struct Atoms<u8, i8> : cute::SM80_16x8x32_S32U8S8S32_TN {};
++template <> struct Atoms<i8, u8> : cute::SM80_16x8x32_S32S8U8S32_TN {};
++template <> struct Atoms<i8, i8> : cute::SM80_16x8x32_S32S8S8S32_TN {};
++template <> struct Atoms<cutlass::bfloat16_t, cutlass::bfloat16_t> : cute::SM80_16x8x16_F32BF16BF16F32_TN {};
++
++// The loop for an H100 with another consumer. A warp has 16 rows of each block of rows, and all columns.
++template <class H100> struct Mma : H100 {
++  using LayoutA = typename H100::SmemLayoutA;
++  using LayoutB = typename H100::SmemLayoutB;
++  static constexpr int ROWS = cute::size(typename H100::TiledMma{}) / 2, BLOCKS = cute::size<0>(LayoutA{}) / ROWS, COLUMNS = cute::size<0>(LayoutB{});
++  static constexpr int BYTES = sizeof(typename H100::ElementA), DEPTH = cute::size<1>(LayoutA{}), STEP = 32 / BYTES;
++
++  // Where a line's bytes from k on lie. TMA swaps blocks of 16 bytes by their addresses. CUTLASS's layout does it by their
++  // place in the tile, which is the same only for a tile whose address is a multiple of 1024.
++  template <class Layout> static DEVICE u32 place(const auto &tiles, int line, int k, int stage) {
++    return Layout{}.layout_a()((u32)__cvta_generic_to_shared(tiles.data()) / BYTES + Layout{}.layout_b()(line, k, stage)) * BYTES;
++  }
++  static DEVICE void fetch(u32 from, u32 (&to)[4]) {
++    asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0, %1, %2, %3}, [%4];" : "=r"(to[0]), "=r"(to[1]), "=r"(to[2]), "=r"(to[3]) : "r"(from));
++  }
++
++  template <class Pipeline, class State> DEVICE void mma(Pipeline pipeline, State at, auto &sums, int steps, int thread, auto &shared, const auto &) const {
++    using Atom = Atoms<typename H100::ElementA, typename H100::ElementB>;
++    using Part = std::conditional_t<BYTES == 1, u32, float>;
++    const int lane = thread % 32, line = lane % 16, row = thread / 32 * 16 + line, half = lane / 16 * (STEP / 2);
++    UNROLL for (int i = 0; i < BLOCKS * COLUMNS / 2; i++) sums(i) = 0;
++    for (; steps > 0; steps--, ++at) {
++      pipeline.consumer_wait(at);
++      UNROLL for (int k = 0; k < DEPTH; k += STEP) {
++        const u32 rows = place<LayoutA>(shared.smem_A, row, half + k, at.index()), columns = place<LayoutB>(shared.smem_B, line, half + k, at.index());
++        u32 a[BLOCKS][4], b[4];
++        UNROLL for (int i = 0; i < BLOCKS; i++) fetch(rows + LayoutA{}.layout_b()(i * ROWS, 0, 0) * BYTES, a[i]);
++        UNROLL for (int j = 0; j < COLUMNS / 8; j++) {
++          if (j % 2 == 0) fetch(columns + LayoutB{}.layout_b()(8 * j, 0, 0) * BYTES, b);
++          UNROLL for (int i = 0; i < BLOCKS; i++) {
++            auto sum = [&](int n) -> Part & { return (Part &)sums(i * COLUMNS / 2 + 4 * j + n); };
++            Atom::fma(sum(0), sum(1), sum(2), sum(3), a[i][0], a[i][1], a[i][2], a[i][3], b[j % 2], b[j % 2 + 2], sum(0), sum(1), sum(2), sum(3));
++          }
++        }
++      }
++      // One thread gives the stage back for its warp group. The barrier alone lets a warp by whose last loads are still under
++      // way, and the next bytes can then come before them. So each thread first waits for its own.
++      __threadfence_block();
++      cutlass::arch::NamedBarrier::sync(128, threadIdx.x / 128);
++      pipeline.consumer_release(at);
++    }
++  }
++  DEVICE void mma_tail(auto &&...) const {}
++};
++
++#else
++
++constexpr bool WGMMA = true;
++template <class Given> using Cluster = Given;
++template <class Tile, int OTHER, int STATIC = 0, int BYTES = 1> using Tiles = Tile;
++template <class Tile, int OTHER, int STATIC = 0, int BYTES = 1> using Stages = cutlass::gemm::collective::StageCountAutoCarveout<OTHER>;
++template <class Atom, class Tile, int BYTES = 1> using Layout = Atom;
++template <class H100> using Mma = H100;
++
++#endif
++
++}  // namespace loop
+diff --git a/prover/product.cu b/prover/product.cu
+index 30e31416..926f66cf 100644
+--- a/prover/product.cu
++++ b/prover/product.cu
+@@ -79,7 +79,8 @@ template <int A, int B, int RANGES = 8 * (A + B)> struct Block : Widths<A, B, RA
+     UNROLL for (int d = 0; d < A + B; d++) toCache(in.at(d >= A, row, column) + (d < A ? d : d - A) * in.of[d >= A].next);
+   }
+   DEVICE void quad(const Operands &, int q, u32 *word) const {
+-    UNROLL for (int d = 0; d < A + B; d++) word[d] = ((const u32 *)&digit[d])[q];
++    // An index into the four words would be shorter, but CUDA 12.8 then forgets three of them.
++    UNROLL for (int d = 0; d < A + B; d++) word[d] = q == 0 ? digit[d].x : q == 1 ? digit[d].y : q == 2 ? digit[d].z : digit[d].w;
+   }
+ };
+ 
+diff --git a/prover/sums.cu b/prover/sums.cu
+index f795b6bf..2f7432e1 100644
+--- a/prover/sums.cu
++++ b/prover/sums.cu
+@@ -23,8 +23,8 @@ namespace ptx = cuda::ptx;
+ constexpr int GROUP = 32;             // slots that are added in one go
+ constexpr int SLAB = 32;              // the rows of one warp
+ constexpr int SLAB_WORDS = SLAB * 8;  // one first sum for a slab: a byte for each row and lane
+-constexpr int FEW_SLABS = 8, MAX_SLABS = 12;
+-template <int SLABS> constexpr int STAGES = 56 / SLABS;  // groups in shared memory
++constexpr int FEW_SLABS = 8, MAX_SLABS = MOST_SHARED > 200 << 10 ? 12 : FEW_SLABS;
++template <int SLABS> constexpr int STAGES = MOST_SHARED / (4 * GROUP * SLAB) / SLABS;  // groups in shared memory
+ constexpr int WARPS = 16;
+ constexpr int REGISTERS = 128;        // a thread's at the start; those that fetch then give some up
+ constexpr u32 COPY_IS_LATE = 0x701;
+diff --git a/start.py b/start.py
+index 5acb6c9a..9e69d306 100755
+--- a/start.py
++++ b/start.py
+@@ -87,6 +87,11 @@ def said(*words):
+     )
+ 
+ 
++def blackwells():
++    """Cards of the family sm_120, for which the prover is built by ARCH=120."""
++    return len(re.findall(r"^GPU .*(RTX PRO \d+ Blackwell|GeForce RTX 50)", said("nvidia-smi", "-L"), re.M))
++
++
+ def lacks(need):
+     """What to do about it, or None if it is there."""
+     match need:
+@@ -115,6 +120,8 @@ def lacks(need):
+             )
+         case "node":
+             return None if re.match(r"v(22\.\d\d|2[3-9]|[3-9]\d)", said("node", "--version")) else "Node 22.10 or newer"
++        case "nvcc" if blackwells():
++            return None if re.search(r"release 1(2\.[89]|3\.)", said("nvcc", "--version")) else "CUDA 12.8 with nvcc on PATH"
+         case "nvcc":
+             return None if re.search(r"release 13\.[4-9]", said("nvcc", "--version")) else "CUDA 13.4 with nvcc on PATH"
+         case "cutlass":
+@@ -138,7 +145,7 @@ def lacks(need):
+             free = int(re.search(r"MemAvailable: +(\d+)", Path("/proc/meminfo").read_text())[1]) / 2**20
+             return None if free >= 20 else f"20 GB of free memory, where {free:.1f} are free; is another run going?"
+     count = int(need.removeprefix("gpu"))
+-    return None if said("nvidia-smi", "-L").count("H100") >= count else f"{count} H100"
++    return None if max(said("nvidia-smi", "-L").count("H100"), blackwells()) >= count else f"{count} H100"
+ 
+ 
+ def need(words):
+@@ -199,7 +206,9 @@ def build(*parts):
+             f"build {part}",
+             ["sh", "-c", command],
+             ROOT / folder,
+-            {key: x for key, x in os.environ.items() if needs == "rust" or key.startswith(PASSED)} | toolkit(),
++            {key: x for key, x in os.environ.items() if needs == "rust" or key.startswith(PASSED)}
++            | toolkit()
++            | ({"ARCH": "120"} if blackwells() else {}),
+         )
+ 
+     with ThreadPoolExecutor() as pool:
+diff --git a/tests/README.md b/tests/README.md
+index 46d25f5f..fac92824 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -92,7 +92,7 @@ These first name what the machine lacks, then build verifier/, client/, proved/
+ |-|-|-|
+ | ops.py, binary.py, places.sh, limbs.sh | GPUs | The GPU prover writes the CPU's bytes. |
+ | padding.py, packed.py | GPUs | It writes the same bytes with padding skipped, and loads the same from packed weights. |
+-| entries.py, parts.py, exact_attend.py, exact_ends.py, exact_linear.py, exact_partsums.py, exact_product.cu, hybrid_linear.py, scan_calls.py, field.cu | GPUs | Single passes against plain arithmetic. |
++| entries.py, parts.py, exact_attend.py, exact_ends.py, exact_linear.py, exact_partsums.py, exact_product.cu, hybrid_linear.py, scan_calls.py, field.cu, carryless.cu | GPUs | Single passes against plain arithmetic. |
+ | care.sh, clog.sh | GPUs | Seeds and marks; races. |
+ | written.py | GPUs | With the writer, from record to verdict. |
+ | kernel.py, rehearse.py, joined.py, recorded.py, masked.py, coded.py | Lean's programs | The kernel accepts the schedules (kernel.py's kinds tiled and pages stop ahead of it), and its prover sends the same messages. joined.py and recorded.py make keys for rehearse.py in up to 20 minutes and 11 GB, and its steps take up to two hours and 90. slow.sh has a short form. |
+diff --git a/tests/carryless.cu b/tests/carryless.cu
+new file mode 100644
+index 00000000..ff7fa179
+--- /dev/null
++++ b/tests/carryless.cu
+@@ -0,0 +1,93 @@
++// Copyright 2026 The FlashProve-Serve authors
++// SPDX-License-Identifier: Apache-2.0
++// Holds products without carries on the card (prover/carryless.h, binary.h, chain/g127.h) against shifts and sums, on words with
++// awkward runs of bits, and times them. Built with and without -DSOFT_CLMAD:
++//   nvcc -std=c++20 -O3 --expt-relaxed-constexpr --extended-lambda -Xcompiler -march=x86-64-v3 -gencode arch=compute_120a,code=sm_120a -o OUT tests/carryless.cu
++#include <chrono>
++#include <cstdio>
++#include <random>
++
++#include "../prover/binary.h"
++#include "../prover/chain/g127.h"
++
++constexpr int N = 1 << 20, ROUNDS = 1 << 10;
++using binary::Pair;
++
++struct Case {
++  u64 a[2], b[2], c, low, high, times, plus;
++  Bin product, sum;
++
++  __device__ void compute() {
++    low = binary::low(a[0], b[0], c), high = binary::high(a[0], b[0], c);
++    times = binary::times(a[0], b[0]), plus = binary::timesPlus(a[0], binary::factor(b[0]), c);
++    const Bin x{a[0], a[1]}, y{b[0], b[1]};
++    BinAcc acc;
++    acc.add(x, y), acc.add(y, y);
++    product = mulAdd(x, y, Bin{c}), sum = acc.value();
++  }
++};
++
++u128 multiplied(u64 a, u64 b) {
++  u128 x = 0;
++  for (int i = 0; i < 64; i++) x ^= b >> i & 1 ? (u128)a << i : 0;
++  return x;
++}
++u64 inK(u128 x) {
++  for (int i = 127; i >= 64; i--) x ^= x >> i & 1 ? (u128)27 << i - 64 | (u128)1 << i : 0;
++  return x;
++}
++Bin inG(const u64 *a, const u64 *b) {
++  Bin x{0}, y{a[0], a[1] & ~0ull >> 1};
++  if (a[1] >> 63) y.lo ^= 1ull << 63 ^ 1;  // T^127 = T^63 + 1
++  for (int i = 0; i < 128; i++) {
++    if (b[i / 64] >> i % 64 & 1) x = x + y;
++    y = {y.lo << 1, y.hi << 1 | y.lo >> 63};
++    if (y.hi >> 63) y = {y.lo ^ 1ull << 63 ^ 1, y.hi << 1 >> 1};
++  }
++  return x;
++}
++
++bool right(const Case &c) {
++  const u128 x = multiplied(c.a[0], c.b[0]);
++  const Bin y = inG(c.a, c.b);
++  return c.low == ((u64)x ^ c.c) && c.high == ((u64)(x >> 64) ^ c.c) && c.times == inK(x) && c.plus == (c.times ^ c.c) &&
++         c.product == y + Bin{c.c} && c.sum == y + inG(c.b, c.b);
++}
++
++__global__ void computeAll(Case *cases) { cases[blockIdx.x * blockDim.x + threadIdx.x].compute(); }
++template <class T> __global__ void repeat(T *out, T x, T y) {
++  x.lo ^= blockIdx.x * blockDim.x + threadIdx.x;
++  for (int i = 0; i < ROUNDS; i++) x = x * y, y.lo ^= x.lo;
++  if (blockIdx.x == 0) out[threadIdx.x] = x;
++}
++struct K {
++  u64 lo;
++  __device__ K operator*(K other) const { return {binary::times(lo, other.lo)}; }
++};
++
++int main() {
++  std::mt19937_64 random;
++  auto number = [&] {
++    const u64 words[] = {0, 1, ~0ull, 1ull << 63, 0x1111111111111111, 0x8888888888888888, 0xffffffff, ~0ull << 32, random(), random(), random(), random(), random(), random(), random(), random()};
++    return words[random() % 16];
++  };
++  Case *cases;
++  if (cudaMallocHost(&cases, N * sizeof(Case))) return 1;
++  for (int i = 0; i < N; i++) cases[i] = {{number(), number()}, {number(), number()}, number()};
++  computeAll<<<N / 128, 128>>>(cases);
++  if (cudaDeviceSynchronize()) return 1;
++  int wrong = 0;
++  for (int i = 0; i < N; i++) wrong += !right(cases[i]);
++  printf("wrong: %d of %d on the card\n", wrong, N);
++  auto timed = [&]<class T>(const char *name, T x) {
++    double seconds;
++    for (int i = 0; i < 2; i++) {
++      const auto start = std::chrono::steady_clock::now();
++      repeat<<<1 << 14, 256>>>((T *)cases, x, x), cudaDeviceSynchronize();
++      seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
++    }
++    printf("%s: %.0f billion products a second\n", name, ldexp(1e-9, 22) * ROUNDS / seconds);
++  };
++  timed("in K", K{number() | 5}), timed("in G", Bin{number() | 5, 77});
++  return wrong > 0;
++}

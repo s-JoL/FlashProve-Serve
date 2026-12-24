@@ -1,0 +1,18 @@
+[package]
+name = "fl2hz-synth"
+version = "1.0.0"
+edition = "2021"
+description = "Synthetic instances in the shape of an FL2 batch, for tests and to measure proving cost. They are not FL2 proofs"
+publish = false
+
+[workspace]
+
+[dependencies]
+blake2b_simd = "1"
+fl2hz-core = { path = "../core" }
+fl2hz-nested-core = { path = "../nested/core" }
+num-bigint = "0.4"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3

@@ -1,0 +1,18 @@
+# One dense model of the size of DeepSeek-R1-Distill-Llama-8B in int_general, for one card. All sizes are public: the weights are open.
+model Dense8B {
+  numerics = int_general
+  # Formats, shifts, and which numbers are private: those of general.constants. ./fp full puts them in.
+  constants = file("dense-8b.constants", 0xa281749f81202c0d2ba067a38d61159242d27e2694399aa2ed1f53e811ebd2c0)
+  scales = private
+  vocab = 131072
+  used_tokens = private
+  context = 8191
+  bias_block = private
+  private rope = RoPE(rotation = private, amplitude = private, table = recurrence, head_sets = 2)
+
+  attn = Attention(heads = 32, kv_heads = 32, head_dim = 128, first_kv = int(23), pos = rope,
+                   q_norm = Scale, k_norm = Scale, softmax = exp, pv_shift = 43, min_reciprocal = 18, out_norm = Scale)
+  mlp = TiledMLP(tile = 128, dense_tiles = 112, experts = 8, expert_tiles = 1, top_k = 0, out_norm = Scale)
+  d_model = 4608
+  layers = 32 * [[attn, mlp]]
+}

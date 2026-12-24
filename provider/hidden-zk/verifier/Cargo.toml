@@ -1,0 +1,23 @@
+[package]
+name = "fl2hz"
+version = "1.0.0"
+edition = "2021"
+description = "Client side of FL2-HiddenZK: rebuilds the public blocks and checks the PLONK proof, natively and in WebAssembly"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+fl2hz-core = { path = "../core" }
+fl2hz-nested-core = { path = "../nested/core" }
+serde_json = "1"
+sha2 = { version = "0.10", default-features = false }
+sp1-verifier = { version = "=6.10.0", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

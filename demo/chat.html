@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlashProve Serve · Four-turn audit</title>
+<link rel="stylesheet" href="style.css"><link rel="icon" href="mark.svg">
+<script type="module" src="chat.mjs"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand"><img src="mark.svg" alt="">FlashProve<span>Serve</span></div>
+<nav><a href="index.html">Receipt test ↗</a><a href="lab.html">Single call ↗</a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div><div class="eyebrow"><i></i> Experimental &nbsp; / &nbsp; DeepSeek-R1-Distill-Llama-8B</div>
+<h1>One chat. <em>Four</em> receipts.</h1>
+<p>Check the history, the shared model proof and the private token counts in each turn. The raw reasoning stays with the provider.</p></div>
+<label>Recorded conversation<select disabled id="pick"></select></label>
+</div>
+<div class="notice" id="note"></div>
+<div class="panel chatPanel">
+<section class="call">
+<div class="row"><b class="model" id="topic">Recorded chat</b><small>vLLM · BF16</small></div>
+<div id="turns"></div>
+</section>
+<section class="test"><div class="row"><div class="label">Local verifier</div><small>WASM · CPU</small></div>
+<div aria-live="polite"><h2 id="state">Loading evidence</h2><p id="reason">Reading the four recorded streams.</p></div>
+<div class="matrix"><div class="row label"><span>Turn</span><span>Tokens</span><span>Shared</span><span>Checks</span></div><div id="checks"></div></div>
+<button class="main" id="go" disabled>Verify all four turns</button>
+<button id="change" disabled>Edit turn 1 in the final request</button>
+<p id="fine"></p>
+</section>
+</div>
+<details class="more"><summary>Inspect the four checks <span id="time"></span></summary>
+<p id="identity"></p><div id="trail"></div></details>
+<section class="below">
+<div class="eyebrow">What the numbers mean</div>
+<h2>Shared rows are part of the proof.</h2>
+<p>Each turn includes public history. The nested prover can use rows from earlier turns. The shared column counts those positions, independently of the provider’s reported cache usage. All four rows must pass. A verified sequence can still contain wrong answers.</p>
+<p>These turns use the second HiddenZK guest, with an unkept model key and ECC off. The test uses a synthetic system instruction. The gateway, prover and initial verifier ran on the same host. The browser checks the downloaded files independently.</p>
+<a href="results/chat-not-provable.json">First failed long-chat attempt ↗</a> &nbsp; <a href="README.md">Profiles and limitations ↗</a>
+</section>
+<footer>FlashProve Serve &nbsp; / &nbsp; Independent developer preview &nbsp; / &nbsp; <a href="notices/NOTICE.txt">Built with Llama</a></footer>
+</main></body></html>

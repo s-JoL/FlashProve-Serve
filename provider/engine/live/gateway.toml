@@ -1,0 +1,35 @@
+# The gateway of live.sh, which fills in the names, adds [profile.fl2] from pins.py, and starts it in a private folder.
+[server]
+port = $PORT
+workers = 1
+state = "state"
+
+[upstream]
+url = "http://127.0.0.1:$UPSTREAM"
+model = "$SERVED"
+swap = [$FL2_SWAP]            # the key numbers these two tokens the other way round (../numbered.py)
+
+[model]
+id = "$ID"
+name = "$SERVED"
+folder = "$FOLDER"
+max_context = $TOKENS
+
+[hidden_system]
+active = "v1"
+versions = { v1 = "system.txt" }
+
+[audit]
+burst_tokens = 1_000_000
+retention_s = 31_536_000
+bundle_s = 31_536_000
+linger_s = 0
+attempts = 3
+prove = ["$PY", "$HERE/../prove_site.py", "{requests}", "{out}", "--fl2", "$TREE", "--site", "$SITE", "--tokens", "$TOKENS", "--lock", "$B/locks/ram.lock", "--lock", "$B/locks/gpu.lock",
+  "--python", "$FL2PY", "--meter", "$PY", "--without-ecc", "--numbered", "--times", "$OUT/times"]
+hide = ["flock", "$B/locks/ram.lock", "$PY", "-m", "fl2serve.node", "--base", "$B/sp1", "--elf", "elf/hidden-guest", "--key", "{program_key}", "--python", "$PY", "{input}", "{proof}"]
+check = ["$FL2HZ", "verify", "{proof}", "--public-values", "{public_values}", "--program-key", "{program_key}"]
+
+[profile.hidden_zk]           # hidden-zk/PINS.json. Without version 2's key every request is flat, also under a key that nests.
+program_key = "0x00ce1239203239a4d63614bdd43711f66b118ce254d5a1da37147c725e4d650e"
+

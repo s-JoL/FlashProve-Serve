@@ -1,0 +1,1 @@
+{"model":"ds-r1-8b","messages":[{"role":"user","content":"Return just the sum of 39 and 38."}],"temperature":0.7,"max_tokens":650,"stream":true,"fp":{"hand_id":"7acf0ee5f1a5b6b0eff1654fac364d97006b2cdf6bb8a766ae74ab0a1a254c0b420804d2fa","client_nonce":"affef55b5150f41fecced0241cbd7bb5ce432ad5be7cca2eeab0408005e41614"}}

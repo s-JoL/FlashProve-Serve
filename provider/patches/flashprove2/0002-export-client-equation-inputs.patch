@@ -1,0 +1,281 @@
+diff --git a/verifier/README.md b/verifier/README.md
+index 58aef94..dc626cd 100644
+--- a/verifier/README.md
++++ b/verifier/README.md
+@@ -17,6 +17,7 @@ Beside PROGRAM.thin it reads PROGRAM.seal, PROGRAM.thin.late and PROGRAM.bound,
+ - --requests FILE: the client's own lines, one for each receipt; a malformed one gives NO. Only number, score, bits, receipt and opening are then taken from the provider's. "bits" in the client's own line are passed over (check.py refuses such a line).
+ - --openings FILE: for the provider's own check, the openings of all numbers, whose bits it then prints.
+ - --committed FILE: requests without texts. These bits count only beside the holder's check of the same proof and number (spec/ENDS.md, section 6).
++- --export-client-inputs FILE: after a YES on a batch, writes what the client's equation takes from it (src/export.rs): root, coins, weights and values. It doesn't need --receipts, so a client can ask for the inputs of a request whose text it lacks. The YES is then not about that request.
+ 
+ An index record is checked by the program "index" with --seal, --tapes and an empty PROOF (spec/MACHINE.md, section 13).
+ 
+diff --git a/verifier/src/batch.rs b/verifier/src/batch.rs
+index 909cc01..91b3e7a 100644
+--- a/verifier/src/batch.rs
++++ b/verifier/src/batch.rs
+@@ -38,6 +38,10 @@ impl Shown {
+ }
+ 
+ impl Batch {
++    pub fn root(&self) -> (&'static [u8], usize) {
++        (self.root, self.count)
++    }
++
+     /// Returns what follows the path.
+     pub fn check_leaf<'a>(&self, i: usize, seal: &[u8], name: &[u8], verdict: &[u8], mut path: &'a [u8]) -> &'a [u8] {
+         ensure!(i < self.count, "the batch has no request {i}");
+diff --git a/verifier/src/export.rs b/verifier/src/export.rs
+new file mode 100644
+index 0000000..69d8711
+--- /dev/null
++++ b/verifier/src/export.rs
+@@ -0,0 +1,206 @@
++// SPDX-License-Identifier: Apache-2.0
++//! What the lines input and their checks take from a batch that passed (ENDS.md, section 2), as JSON, for a proof about a request
++//! whose text its reader doesn't have. It runs after all checks, reads buffers that these leave, and settles no verdict.
++
++use crate::field::{F, Field};
++use crate::hash::{Tag, hash, hex, number};
++use crate::json::Json;
++use crate::{Line, Machine};
++use std::array::from_fn;
++
++/// The length of the low half of the weights on the rows, which is a span.
++const SPAN: usize = 32;
++
++/// The client's equation of one line input, for k as in the order of the program:
++/// value = mask + k0 G + k1 K + k7 (1 + 2 marked) r[closing row] + the sum over t of r[t] (k2 x_t + k3 x_(t+1) + k4 judged + k5 end + k6 noise).
++struct Equation {
++    k: Vec<F>,
++    rows: [Vec<F>; 2],
++    words: [Vec<F>; 2],
++    /// From the last judged row to the closing one, with a safeguard.
++    lag: Option<usize>,
++}
++
++/// high and low with x[i] = high[i / n] low[i % n].
++fn halves(x: &[F], n: usize) -> Option<[Vec<F>; 2]> {
++    if x[0] == F(0) || (n..x.len()).any(|i| x[i] * x[0] != x[i - i % n] * x[i % n]) {
++        return None;
++    }
++    let over = x[0].inverse();
++    let (high, low) = (Vec::from_iter(x.iter().step_by(n).map(|&a| a * over)), x[..n].to_vec());
++    assert!((0..x.len()).all(|i| x[i] == high[i / n] * low[i % n]), "the halves don't give the weights");
++    Some([high, low])
++}
++
++impl Machine {
++    /// An operand's entries, in the order of the line's dims.
++    fn entries(&self, operand: &Json, dims: &[usize]) -> Vec<F> {
++        let view = self.memory.view(operand, dims.len(), "field");
++        assert!(!view.depends_on(0) && view.list.is_none(), "cards or lists tell the client's coins apart");
++        let places = dims.iter().zip(&view.strides[1..]).fold(vec![view.offset], |places, (&n, step)| {
++            places.iter().flat_map(|at| (0..n as i64).map(move |i| at + step * i)).collect()
++        });
++        places.iter().map(|&at| view.buffer.shared().get(at as usize)).collect()
++    }
++
++    fn equation(&self, lines: &[Line]) -> Equation {
++        let (json, own) = (&lines[0].json, lines[0].json["out"].text());
++        let (rows, vocabulary, marked) = (json["rows"].size(), json["vocabulary"].size(), json.or("marked", false));
++        assert!(
++            json.get("depths").is_none() && json["w"].get("b").is_some(),
++            "only requests of one piece without shared turns"
++        );
++        let sums = || lines.iter().map(|line| &line.json).filter(|x| x.get("dims").is_some());
++        // The sum that reads the client's numbers from this place on, and its other operands.
++        let reading = |place: usize, among: usize| {
++            let is_own = |x: &Json| x["b"].text() == own && x.or("o", 0) == place;
++            let line = sums().find(|x| x["in"].list().len() == among && x["in"].list().iter().any(is_own));
++            let line = line.unwrap_or_else(|| panic!("no line reads the client's numbers from {place} on"));
++            let others = Vec::from_iter(line["in"].list().iter().filter(|x| x["b"].text() != own));
++            (line, Vec::from_iter(line["dims"].list().iter().map(Json::size)), others)
++        };
++
++        let (_, dims, totals) = reading(2, 2);
++        let mut k = self.entries(totals[0], &dims);
++        let (_, dims, both) = reading(5, 3);
++        assert!(k.len() == 2 && dims[dims.len() - 1] == 5 && dims.iter().product::<usize>() == 5 * rows, "other rows");
++        let by_word = |x: &&&Json| x["s"].list().last().unwrap().to::<i64>() != 0;
++        let [coins, weights] =
++            [true, false].map(|kind| *both.iter().find(|x| by_word(x) == kind).expect("one operand by word"));
++        let all = self.entries(coins, &dims);
++        assert!(all.chunks(5).all(|row| row == &all[..5]), "the rows differ in coins");
++        k.extend(&all[..5]);
++        let row = Vec::from_iter(self.entries(weights, &dims).into_iter().step_by(5));
++
++        let lag = marked.then(|| {
++            let (_, dims, both) = reading(5 + 5 * rows, 3);
++            let written = |x: &Json| sums().any(|line| line["out"]["b"].text() == x["b"].text());
++            k.extend(self.entries(both.iter().find(|x| !written(x)).expect("a coin"), &dims));
++            let first = |x: &Json| x.or("o", 0usize);
++            let late = sums().flat_map(|x| x["in"].list()).filter(|x| x["b"].text() == weights["b"].text());
++            late.filter_map(|x| first(x).checked_sub(first(weights))).find(|&x| x > 0).expect("a closing row")
++        });
++
++        let w = self.memory.shared(&json["w"], vocabulary).read();
++        let mut lengths = Vec::from_iter(1..=vocabulary);
++        lengths.sort_by_key(|&n| n + vocabulary.div_ceil(n));
++        let words = lengths.into_iter().find_map(|n| halves(&w, n)).expect("the length 1 fits all weights");
++        Equation { k, rows: halves(&row, SPAN).expect("the rows' weights are no product"), words, lag }
++    }
++
++    /// Runs the program's own lines on made-up numbers, whose value is that of the equation. Their checks then pass only if both agree.
++    fn try_out(&mut self, lines: &[Line], Equation { k, rows: [high, low], lag, .. }: &Equation) {
++        let out = lines[0].json["out"].text();
++        let rows = lines[0].json["rows"].size();
++        let made = |i: usize| F(number(&hash(&[&self.program[..], &(i as u64).to_le_bytes()], Tag::String)[..15]));
++        let mut own = Vec::from_iter((0..5 + 5 * rows + lag.is_some() as usize).map(made));
++        let last = rows - 1 - lag.unwrap_or(0);
++        (0..rows).for_each(|t| own[5 + 5 * t + 2] = F((last / 2..=last).contains(&t).into()));
++        let r = |t: usize| high[t / SPAN] * low[t % SPAN];
++        own[0] = own[1] + k[0] * own[2] + k[1] * own[3];
++        own[0] = (0..5 * rows).fold(own[0], |sum, i| sum + r(i / 5) * k[2 + i % 5] * own[5 + i]);
++        if let Some(lag) = lag {
++            own[0] = own[0] + k[7] * (F(1) + F(2) * own[5 + 5 * rows]) * r(last + lag);
++        }
++        self.memory.buffers.get(out).unwrap().shared().write(0, own);
++        for line in &lines[1..] {
++            crate::move_to(&line.place);
++            self.compute(line);
++        }
++        let numbering = self.memory.buffers.numbering();
++        let outs =
++            lines.iter().filter_map(|line| line.json.get("out")).map(|out| numbering[out.get_or_self("b").text()]);
++        Vec::from_iter(outs).into_iter().for_each(|i| self.forget(i));
++    }
++
++    pub fn client_inputs(&mut self, client: &[Line], program: &[u8]) -> String {
++        let list = |x: &[F]| {
++            format!("[{}]", Vec::from_iter(x.iter().map(|x| format!("\"{}\"", hex(&x.0.to_le_bytes())))).join(","))
++        };
++        let mut all = vec![];
++        for lines in client.chunk_by(|_, next| next.op != "input") {
++            crate::move_to(&lines[0].place);
++            let (json, found) = (&lines[0].json, self.equation(lines));
++            self.try_out(lines, &found);
++            let [first, count, rows, vocabulary] = ["first", "count", "rows", "vocabulary"].map(|key| json[key].size());
++            let or_null = |x: Option<usize>| x.map_or("null".into(), |x| x.to_string());
++            let listed = [0, 1].map(|i| self.header["listed"].list()[i].size());
++            all.push(format!(
++                "{{\"first\":{first},\"count\":{count},\"rows\":{rows},\"vocabulary\":{vocabulary},\"spans\":{},\"start\":{},\"marked\":{},\
++                \"closing_lag\":{},\"listed\":{listed:?},\"k\":{},\"rh\":{},\"rl\":{},\"wh\":{},\"wl\":{},\"values\":{}}}",
++                json.or("spans", 1usize),
++                or_null(json.get("start").map(Json::size)),
++                json.or("marked", false),
++                or_null(found.lag),
++                list(&found.k),
++                list(&found.rows[0]),
++                list(&found.rows[1]),
++                list(&found.words[0]),
++                list(&found.words[1]),
++                list(&self.memory.shared(&json["values"], count).read()),
++            ));
++        }
++        let (root, count) = self.batch.root();
++        let sum = hex(&sha256(program));
++        format!(
++            "{{\"program_sha256\":\"{sum}\",\"batch_root\":\"{}\",\"count\":{count},\"lines\":[{}]}}\n",
++            hex(root),
++            all.join(",")
++        )
++    }
++}
++
++/// FIPS 180-4, for a name that other tools print too. No check rests on it.
++fn sha256(bytes: &[u8]) -> [u8; 32] {
++    let primes = Vec::from_iter((2..312u128).filter(|n| (2..*n).all(|d| n % d > 0)));
++    // The first 32 bits of the root's fraction.
++    let root = |n: u128, power: u32| {
++        let bits = (0..37).rev();
++        bits.fold(0u128, |x, bit| if (x | 1 << bit).pow(power) <= n << (32 * power) { x | 1 << bit } else { x }) as u32
++    };
++    let (k, mut h): ([u32; 64], [u32; 8]) = (from_fn(|i| root(primes[i], 3)), from_fn(|i| root(primes[i], 2)));
++    let mut padded = [bytes, &[0x80]].concat();
++    padded.resize((bytes.len() + 9).next_multiple_of(64) - 8, 0);
++    padded.extend((8 * bytes.len() as u64).to_be_bytes());
++    for block in padded.as_chunks::<64>().0 {
++        let mut w = Vec::from_iter(block.as_chunks().0.iter().map(|&x| u32::from_be_bytes(x)));
++        for i in 16..64 {
++            let turned = |x: u32, a, b, c| x.rotate_right(a) ^ x.rotate_right(b) ^ x >> c;
++            let sum = w[i - 16].wrapping_add(turned(w[i - 15], 7, 18, 3)).wrapping_add(w[i - 7]);
++            w.push(sum.wrapping_add(turned(w[i - 2], 17, 19, 10)));
++        }
++        let mut x = h;
++        for i in 0..64 {
++            let [a, b, c, _, e, f, g, last] = x;
++            let turned = |x: u32, a, b, c| x.rotate_right(a) ^ x.rotate_right(b) ^ x.rotate_right(c);
++            let one = [turned(e, 6, 11, 25), e & f ^ !e & g, k[i], w[i]].into_iter().fold(last, u32::wrapping_add);
++            x.rotate_right(1);
++            x[4] = x[4].wrapping_add(one);
++            x[0] = one.wrapping_add(turned(a, 2, 13, 22)).wrapping_add(a & b ^ a & c ^ b & c);
++        }
++        h = from_fn(|i| h[i].wrapping_add(x[i]));
++    }
++    h.map(u32::to_be_bytes).as_flattened().try_into().unwrap()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn sums() {
++        assert_eq!(hex(&sha256(b"abc")), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
++        let two = sha256(b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq");
++        assert_eq!(hex(&two), "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
++    }
++
++    #[test]
++    fn products() {
++        let (high, low) = ([3, 5, 7], [2, 11, 13, 17]);
++        let mut x = Vec::from_iter((0..11).map(|i| F(high[i / 4] * low[i % 4])));
++        assert!(halves(&x, 4).is_some_and(|[a, b]| (0..11).all(|i| a[i / 4] * b[i % 4] == x[i])));
++        assert!(halves(&x, 3).is_none());
++        x[10] = F(1);
++        assert!(halves(&x, 4).is_none() && halves(&x, 1).is_some());
++    }
++}
+diff --git a/verifier/src/main.rs b/verifier/src/main.rs
+index 3261111..918fa3c 100644
+--- a/verifier/src/main.rs
++++ b/verifier/src/main.rs
+@@ -25,6 +25,7 @@ mod compile;
+ mod contract;
+ mod exact;
+ mod expand;
++mod export;
+ mod ext;
+ mod field;
+ mod flow;
+@@ -241,6 +242,7 @@ struct Options {
+     receipts: Option<String>,
+     requests: Option<String>,
+     openings: Option<String>,
++    export: Option<String>,
+     committed: Option<String>,
+     factored: Option<usize>,
+     ahead: usize,
+@@ -276,6 +278,7 @@ impl Options {
+                 "--receipts" => options.receipts = Some(value()),
+                 "--openings" => options.openings = Some(value()),
+                 "--committed" => options.committed = Some(value()),
++                "--export-client-inputs" => options.export = Some(value()),
+                 "--requests" => options.requests = Some(value()),
+                 "--factored" => options.factored = Some(value().parse().unwrap()),
+                 "--ahead" => options.ahead = value().parse().unwrap(),
+@@ -874,6 +877,13 @@ fn run() {
+     ensure!(!transcript::is_blind(), "a blind run gives no verdict");
+     let marks = ["toy", "uncertified"].into_iter().filter(|mark| header.or(mark, false));
+     let marks: String = marks.map(|mark| format!(" {}", mark.to_uppercase())).collect();
++    let exported = machine.options.export.as_deref().map(|path| {
++        OWN.store(true, Relaxed); // All checks have passed, so a failure from here on is this program's.
++        (path, machine.client_inputs(&client, program))
++    });
+     println!("YES{marks}: {bytes} bytes, {checks} checks, {requests} requests, {seconds:.1} s");
++    if let Some((path, text)) = exported {
++        create(path).write_all(text.as_bytes()).unwrap()
++    }
+     memory::exit(if marks.is_empty() || machine.options.toy { 0 } else { 3 })
+ }

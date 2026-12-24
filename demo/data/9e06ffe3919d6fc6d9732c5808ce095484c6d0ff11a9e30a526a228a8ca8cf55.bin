@@ -1,0 +1,1 @@
+{"model":"ds-r1-8b","messages":[{"role":"user","content":"What is the difference between git merge and git rebase?"}],"temperature":0.7,"max_tokens":48,"stream":true,"fp":{"hand_id":"aeb24061e1608b8cf49e679fc01466b4006b2cce759769c36b79582d05791e521532b22800","client_nonce":"4b2dcb8bbd03b20d2f7a9b3d93f3c05dd9c532068ea6077f5e00a58827be1ee9"}}

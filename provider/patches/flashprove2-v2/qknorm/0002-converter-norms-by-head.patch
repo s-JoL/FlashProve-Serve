@@ -1,0 +1,177 @@
+The converter lays norms on q and k by head as the library has them. FL2's rules, prover and verifier had them already.
+Two faults are mended: the first head's rows were left out of a median, and an added head with a constant v had no norm. tests/head_norm.py compares the scores with the library's.
+
+diff --git a/functions/ints/families.py b/functions/ints/families.py
+index 3e8b9166..9ae8a6d7 100644
+--- a/functions/ints/families.py
++++ b/functions/ints/families.py
+@@ -179,7 +179,8 @@ class Reader:
+         """The streams before and within each layer, the rms of each row that meets a further norm, and the routers' logits."""
+ 
+         def rms(x):
+-            return x[..., 1:, :].double().square().mean(-1).sqrt()
++            """The first token is left out, but for rows by head, in either order."""
++            return (x[:, 1:] if x.dim() == 3 else x).double().square().mean(-1).sqrt()
+ 
+         self.seen, streams, norms = {}, [], [norm for n in self.norms for norm in (n.q, n.k, n.o, n.down) if norm]
+         hooks = [norm.register_forward_pre_hook(lambda norm, x: self.seen.update({norm: rms(x[0])})) for norm in norms]
+@@ -322,11 +323,16 @@ class Reader:
+         )
+         lines, norm.eps = lines / usual, float(norm.eps / usual**2)
+         heads = self.own.num_attention_heads if n > self.head else 1
+-        norm.weights, norm.together = (once[:, None] / factor**2 / (heads * self.head)).flatten(), heads * self.slots
++        weights, norm.together = (once[:, None] / factor**2 / (heads * self.head)).flatten(), heads * self.slots
++        norm.weights = torch.cat([weights, weights[: HEAD * self.biased(i)]])
+         return (self.paired(lines) * factor[..., None]).flatten(0, 2), norm
+ 
++    def biased(self, i):
++        bias = part(part(self.blocks[i].self_attn, "o_proj dense"), "bias")
++        return bias is not None and bool(bias.any())
++
+     def attention(self, i):
+-        """One more head has a constant v, for the output's bias."""
++        """One more head has a constant v, for the output's bias. It has the first head's lines and norms."""
+         heads, room, o = (
+             self.own.num_attention_heads,
+             self.slots * HEAD - self.head,
+@@ -525,7 +531,7 @@ class Converter(convert.Converter):
+     def normed_lines(self, i, key):
+         """Each line's weight in the norm, and a least length for the lines so weighted. The one-time proof bounds a head by its shortest."""
+         lines, norm = self.release.head_lines(i, key)
+-        sizes = lengths(lines) * norm.weights.sqrt()
++        sizes = lengths(lines) * norm.weights[: len(lines)].sqrt()
+         return norm.weights.view(-1, HEAD // 2, 2).mT.flatten(), float(sizes.pow(3).sum() / sizes.square().sum())
+ 
+     def line_lengths(self, i, key, lines):
+diff --git a/tests/README.md b/tests/README.md
+index 46d25f5f..f6cc4b7b 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -83,7 +83,7 @@ These first name what the machine lacks, then build verifier/, client/, proved/
+ | hostile.py, with the same build | Odd weights, numbers, requests, PRF keys and kept files end in a refusal, in the CPU prover never in a crash or a hang. By hand it also runs the GPU prover's host side, without cards, where 11 of 706 cases fail: a provider's own private.json without a list of blocks crashes it at load, ahead of any proof. |
+ | ../build.sh test | Fields, hashes and noise at extreme values. |
+ | drawn.py | A source gets made-up weights, which give its text again, are converted in each scheme, fit the lowered text and have logits near those in floats (transformers). |
+-| broad_families.py, look.py, held.py, menu_score.py | More families in a class, what is refused, and the score's bar (transformers). |
++| broad_families.py, head_norm.py, look.py, held.py, menu_score.py | More families in a class, their norms on q and k, what is refused, and the score's bar (transformers). |
+ | common.py, short_rooms.py | Keys that share both commitments, in a set or alone, and refuse each other's proofs, indexes and texts. |
+ | late_ops.py, tape.sh | More instructions, and stages under a circuit. |
+ 
+diff --git a/tests/families.py b/tests/families.py
+index 0622c845..14c9ff7a 100644
+--- a/tests/families.py
++++ b/tests/families.py
+@@ -116,6 +116,9 @@ FAMILIES = {
+     "qwen2": {},
+     "qwen2 sliding": dict(use_sliding_window=True, sliding_window=9, max_window_layers=1),
+     "qwen3": dict(head_dim=64),
++    "qwen3 sliding": dict(
++        head_dim=128, attention_bias=True, rms_norm_eps=0.01, use_sliding_window=True, sliding_window=9, max_window_layers=1
++    ),
+ }
+ REFUSED = "gemma3_text", "olmo2", "olmo3", "exaone4"  # They have norms on their outputs (functions/ints/FUNCTION.md).
+ 
+diff --git a/tests/head_norm.py b/tests/head_norm.py
+new file mode 100644
+index 00000000..db7cc3f1
+--- /dev/null
++++ b/tests/head_norm.py
+@@ -0,0 +1,86 @@
++# Copyright 2026 The FlashProve-Serve authors
++# SPDX-License-Identifier: Apache-2.0
++"""The converter's lines for norms on q and k give the library's own scores, in doubles, and its integers stay near them.
++
++python3 tests/head_norm.py
++"""
++
++import math
++from importlib import import_module
++from types import SimpleNamespace
++
++import families as T
++import torch
++from functions.ints.families import Converter, Reader, part, running
++from functions.ints.pad import repeated
++from functions.ints.settings import FACTOR_BITS, HEAD
++from functions.ints.wide import FINER, largest_factor
++
++CASES = [  # a norm for each head with weights that all share, small heads, few key heads; and OLMoE's one for the whole vector
++    ("qwen3", dict(head_dim=HEAD, attention_bias=True, rope_theta=1e6)),
++    ("qwen3", dict(head_dim=HEAD, rms_norm_eps=0.01, use_sliding_window=True, sliding_window=9, max_window_layers=1)),
++    ("qwen3", dict(head_dim=64, num_key_value_heads=1)),
++    ("olmoe", {}),
++]
++
++
++def theirs(made, tokens):
++    """By layer the scores ahead of the mask, on (query head, token, other)."""
++    kept, hooks = {}, []
++    for i, block in enumerate(made.model.layers):
++        for name in "qk":
++            hooks.append(getattr(block.self_attn, f"{name}_norm").register_forward_hook(lambda _, x, y, key=(i, name): kept.update({key: y[0]})))
++    made.model(tokens, use_cache=False)
++    for hook in hooks:
++        hook.remove()
++    turns, turn = made.model.rotary_emb(kept[0, "q"], torch.arange(tokens.shape[1])[None]), import_module(type(made).__module__).apply_rotary_pos_emb
++    for i, block in enumerate(made.model.layers):
++        heads = [x if x.dim() == 3 else x.unflatten(1, (-1, block.self_attn.head_dim)) for x in (kept[i, "q"], kept[i, "k"])]
++        q, k = turn(*(x.transpose(0, 1) for x in heads), *(x[0] for x in turns), unsqueeze_dim=0)
++        yield part(block.self_attn, "scaling", block.self_attn.head_dim**-0.5) * q @ k.repeat_interleave(len(q) // len(k), 0).mT
++
++
++def turned(x, frequencies):
++    angle = torch.arange(len(x)).double()[:, None, None] * frequencies
++    return torch.view_as_real(torch.view_as_complex(x.unflatten(2, (-1, 2))) * torch.polar(torch.ones_like(angle), angle)).flatten(2).transpose(0, 1)
++
++
++def factors(y, norm):
++    """Whole sums of 13 bits, and the factors by the converter's integers. A line whose gain is next to nothing gets a finer unit, and gives nothing."""
++    order = lambda x: x.view(*x.shape[:-1], -1, HEAD // 2, 2).mT.flatten(-3)  # as the frame lays a head
++    weighted = (sizes := y.abs().amax(0)) * norm.weights.sqrt()
++    least = float(weighted.pow(3).sum() / weighted.square().sum()) / norm.weights.sqrt()
++    units = (unit := float(sizes.max()) / 2**12 * torch.ones_like(least)).minimum(sizes.maximum(least) * Converter.COARSEST / 2**12)
++    live = (units == unit).view(-1, HEAD // 2, 2).any(2)
++    numbers = Converter.head_norm(SimpleNamespace(live=live, factor=Converter.factor), norm, {"scale": 1.0 * live}, order(units))
++    assert largest_factor(numbers) < 1 << FACTOR_BITS and max(numbers["weights"]) < 1 << 22
++    weights, root = torch.tensor(numbers["weights"]), lambda s: math.isqrt(int(s) + numbers["eps"]) + 1
++    squares = summed(order(y := (y / units).round()) ** 2 * weights, norm)
++    return y * units * live.repeat_interleave(2, 1).flatten(), torch.tensor([[numbers["target"] // root(s) for s in row] for row in squares]) / 2**FINER
++
++
++def summed(squares, norm):
++    return squares.unflatten(1, (-1, norm.together * HEAD)).sum(2).repeat_interleave(norm.together, 1)
++
++
++def ours(reader, i, tokens, whole):
++    found, x = [], reader.inputs(i, "outer")
++    for name in "qk":
++        lines, norm = reader.head_lines(i, name)
++        y, norm.weights = x @ lines.T, norm.weights[: len(lines)]  # without the constant head's
++        y, factor = factors(y, norm) if whole else (y, (summed(y**2 * norm.weights, norm) + norm.eps).rsqrt())
++        found.append(turned(y.unflatten(1, (-1, HEAD)) * factor[..., None], repeated(reader.turning(i)[0], 0, HEAD // 2)))
++    return found[0] @ found[1].mT / HEAD**0.5
++
++
++torch.set_grad_enabled(False)
++for family, more in CASES:
++    made, tokens = T.made_up(family, **more)
++    tokens, frame = tokens[:1, :48], {"shape": T.SHAPE, "layers": [{"router": None}]}
++    with running(made := made.double(), torch.float64):
++        reader = Reader(made, tokens, frame, dict.fromkeys(("outer", "inner"), 1.0))
++        true = [*theirs(made, tokens)]
++        off = [[float((ours(reader, i, tokens, whole) - x).norm() / x.norm()) for i, x in enumerate(true)] for whole in (False, True)]
++    print(f"{family}: scores off by {max(off[0]):.1e} in doubles, and {max(off[1]):.1e} with the integers of the norm", flush=True)
++    assert max(off[0]) < 1e-6 and max(off[1]) < 1e-2  # The library has cosines in float32.
++print("ok")
+diff --git a/tests/slow.sh b/tests/slow.sh
+index 3e4fa934..132a82b7 100755
+--- a/tests/slow.sh
++++ b/tests/slow.sh
+@@ -90,7 +90,7 @@ python3 tests/first.py 2
+ python3 tests/ints_convert.py; python3 tests/menu_score.py | says ok
+ python3 tests/held.py $D | says ok; python3 run/tests/guard.py $D/guard --packed
+ python3 tests/drawn.py $D | says ok
+-python3 tests/look.py $D | says ok; python3 tests/broad_families.py
++python3 tests/look.py $D | says ok; python3 tests/head_norm.py | says ok; python3 tests/broad_families.py
+ python3 tests/gained.py check; python3 tests/cut_rules.py; LONG=0 CELLS=1 python3 tests/cut_rules.py
+ python3 tests/exact_float64.py
+ run/tests/judge.sh $D | says ok

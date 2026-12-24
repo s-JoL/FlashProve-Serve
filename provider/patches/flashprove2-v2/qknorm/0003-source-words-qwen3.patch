@@ -1,0 +1,102 @@
+statement/source.py writes the text of a Qwen 3 checkpoint: type qwen3, qk_norm and max_window_layers.
+tests/drawn.py converts drawn weights by such a text and compares them with floats.
+
+diff --git a/guide/your-model.md b/guide/your-model.md
+index 744974ee..d39b60ca 100644
+--- a/guide/your-model.md
++++ b/guide/your-model.md
+@@ -64,7 +64,7 @@ Write a source in standard words ([section 6](../spec/MODELS.md)) with constrain
+ 
+ - **Hiding.** Keys show all that the spec makes public, so a spec written around one model names it, and so do fitted numbers; check prints notes on some of this. A model hides among the spec's members at best, which may be few ([terms](weight-hiding.md#the-protocol)). Lean shows hiding and completeness only if `index --hiding` passes, which not all texts do. No blind test has met such keys.
+ - **A yes of check** doesn't promise keys: planner, audit or Lean may refuse, and cards may lack the memory. A public Maverick in hidden's formats filled them (80.8 GB, format III). A class without budgets is sized for its largest member, and one with fewer kinds of blocks wants its own file of constants.
+-- **Converters** (`./fp convert WEIGHTS DIR MODEL`). int_transformer takes any shape of the type llama4_text, int_hybrid any nemotron_h in its forms of layers, and bf16 those that fit the text. Other shapes than the two releases were tried on made-up weights alone: logits 0.3 to 6% off floats, and toy proofs on CPUs, but not in int_general. In hidden's formats narrow models clamp (5% off at a width of 2,048, 20% at 1,024, 40 to 60% at 512). One narrow member of int_general missed the bar above by a fifth, and near ties of a router that picks one expert can miss it in int_hybrid. Dense Llama, Mistral, Phi and Granite have no converter for public numbers, and go into int_general or bf16. `python3 -m statement.source CHECKPOINT` prints a source, but has no words for norms of q and k, LayerNorm, yarn, longrope or sizes by layer.
++- **Converters** (`./fp convert WEIGHTS DIR MODEL`). int_transformer takes any shape of the type llama4_text, int_hybrid any nemotron_h in its forms of layers, and bf16 those that fit the text. Other shapes than the two releases were tried on made-up weights alone: logits 0.3 to 6% off floats, and toy proofs on CPUs, but not in int_general. In hidden's formats narrow models clamp (5% off at a width of 2,048, 20% at 1,024, 40 to 60% at 512). One narrow member of int_general missed the bar above by a fifth, and near ties of a router that picks one expert can miss it in int_hybrid. Dense Llama, Mistral, Phi and Granite have no converter for public numbers, and go into int_general or bf16. `python3 -m statement.source CHECKPOINT` prints a source, but has no words for norms of q and k but Qwen 3's, LayerNorm, yarn, longrope or sizes by layer.
+ - **Members.** The GPU prover serves fewer than the ranges admit, and the keys may admit others than the converters write, from a provider's [own files](../spec/WEIGHTS.md) (commit takes these under keygen, else only as made-up weights). The test ahead of the commitment skips files over 2 GiB, so a miss there shows only at the commit proof.
+ - **A trial on CPUs,** without weights or proofs, for a key without a name: `./fp draw TEXTS D`, `index TEXTS K --prover --unkept`, `commit K D SITE --drawn --bare --unkept --mark M` and `eval MODEL CONSTRAINTS SITE/private/weights REQUESTS` (specs in integers but keygen add `--words`).
+ - **Runs.** A close tree, under an earlier mark of Lean's build, planned and kept one key of one's own at full size, on fastest's model (26 minutes; two batches by hand were accepted, on cut replies without a pass; under its root --once gave no verdict). The rest is of [V](../HISTORY.md). Four small specs of our own, one a scheme and three with equalities, went from text to verdict with made-up weights (tests/unseen.sh; eight H100s, with Lean, two exact replies each, a close tree and build, no check of hiding). We had used them while mending. Of trained models Nemotron served 32 replies once under nemotron-public.model, which passed with Lean (32 minutes behind the part without cards, on handed keys). So did one call of Maverick, under a key with all its numbers public (49 minutes, on a handed keep, the file cache emptied by hand). For maverick-public.model Lean passed schedules and hiding (54 minutes; no crowd, no index records, no proofs). Other formats have [a few more](../HISTORY.md#planning-keys-and-other-steps), under tolerances. See the [claims](what-is-proved.md).
+diff --git a/statement/source.py b/statement/source.py
+index 016d8422..97c237bd 100644
+--- a/statement/source.py
++++ b/statement/source.py
+@@ -29,6 +29,7 @@ READS = dict(
+     mistral=TURNS + "sliding_window",
+     ministral=TURNS + "sliding_window layer_types",
+     smollm3=TURNS + "attention_bias mlp_bias no_rope_layers no_rope_layer_interval use_sliding_window sliding_window layer_types",
++    qwen3=TURNS + "attention_bias use_sliding_window sliding_window max_window_layers layer_types",
+     mixtral=TURNS + "sliding_window num_local_experts num_experts_per_tok",
+     granite=TURNS + SCALES + "attention_bias mlp_bias",
+     granitemoe=TURNS + SCALES + "attention_bias num_local_experts num_experts_per_tok",
+@@ -43,6 +44,7 @@ USUAL = dict(
+     mixtral=dict(num_key_value_heads=8, num_local_experts=8, num_experts_per_tok=2),
+     granitemoe=dict(num_local_experts=8, num_experts_per_tok=2),
+     smollm3=dict(num_key_value_heads=4),
++    qwen3=dict(head_dim=128, num_key_value_heads=32, sliding_window=4096, max_window_layers=28),
+ ) | dict.fromkeys(("mistral", "ministral"), dict(num_key_value_heads=8, sliding_window=4096))
+ PLAIN = SAID | ONLY | dict(norm_type=None, position_embedding_type="rope")
+ FIXED = dict(nemotron_h=MIXED | dict(quantization_config=None), llama4_text=dict(use_qk_norm=False, mlp_bias=False, partial_rotary_factor=1, quantization_config=None))
+@@ -123,9 +125,10 @@ def routed(c):
+ def masks(c):
+     """By layer its word and length. One that passes the context is causal."""
+     four, window = c["model_type"] == "llama4_text", c.get("sliding_window")
+-    if c["model_type"] == "smollm3":
++    if c["model_type"] in ("smollm3", "qwen3"):
+         window = c.get("use_sliding_window") and window
+-        usual = ["causal" if x else "window" for x in rotary(c)]
++        whole = [i < c["max_window_layers"] for i in range(c["num_hidden_layers"])] if c["model_type"] == "qwen3" else rotary(c)
++        usual = ["causal" if x else "window" for x in whole]
+     else:
+         usual = ["chunked" if x else "causal" for x in rotary(c)] if four else ["window"] * c["num_hidden_layers"]
+     words, lengths = {x: key for key, x in MASKS.items()}, {"causal": None} | ({"chunked": c.get("attention_chunk_size", 8192)} if four else {"window": window})
+@@ -150,6 +153,7 @@ def plain(c):
+     mlp = lambda key: call("MLP", hidden=c[key], act=act, gated=act != "relu2", bias=c.get("mlp_bias"))
+     how = dict(router="sigmoid", weight="on_input", shared=mlp("intermediate_size")) if four else dict(router="softmax", normalize="chosen")
+     moe = call("MoE", experts=c.get("num_local_experts"), top_k=c.get("num_experts_per_tok"), expert=mlp("intermediate_size"), **how)
++    norm = call("RMSNorm", eps=c["rms_norm_eps"])
+     layers = [
+         (
+             call(
+@@ -162,13 +166,14 @@ def plain(c):
+                 temperature=not turns and late or None,
+                 scale=scale if scale and abs(scale * head**0.5 - 1) > 1e-9 else None,
+                 bias=c.get("attention_bias"),
++                qk_norm=norm if family == "qwen3" else None,
+             ),
+             moe if i in routed(c) else mlp("intermediate_size" + "_mlp" * four),
+         )
+         for i, (turns, (mask, n)) in enumerate(zip(rotary(c), masks(c), strict=True))
+     ]
+     scales = dict(residual_scale=float(c.get("residual_multiplier", 1)), logit_scale=float(f"{1 / c.get('logits_scaling', 1):.12g}"))  # The embedding's is in its weights.
+-    return dict(norm=call("RMSNorm", eps=c["rms_norm_eps"])) | {key: x for key, x in scales.items() if x != 1}, layers
++    return dict(norm=norm) | {key: x for key, x in scales.items() if x != 1}, layers
+ 
+ 
+ def text(c, start=None):
+diff --git a/tests/drawn.py b/tests/drawn.py
+index 954f6cd8..3de62851 100644
+--- a/tests/drawn.py
++++ b/tests/drawn.py
+@@ -39,6 +39,8 @@ MIXED = f"""m = Mamba2(heads = 12, head_dim = 64, state = 128, conv = 4, groups
+     layers = [m, {HEADS % (4, 1, 128, "none")}, e, m, e]"""
+ OTHER = f"""residual_scale = 0.5 logit_scale = 0.25 layers = 2 * [[{HEADS % (25, 5, 96, "RoPE(theta = 1e4), scale = 0.1")},
+     MoE(experts = 7, top_k = 3, router = softmax, normalize = chosen, expert = MLP(hidden = 256, act = silu, gated))]]"""
++NORMED = f"""mlp = MLP(hidden = 1024, act = silu, gated)
++    layers = [{", ".join(f"[{HEADS % (20, 5, 128, 'RoPE(theta = 1e6), bias, qk_norm = RMSNorm(eps = 1e-5)%s')}, mlp]" for _ in range(2))}]"""
+ same = lambda x, y: not source.apart(source.model(x), source.model(y))
+ MAVERICK = dict(
+     hidden_size=5120,
+@@ -142,6 +144,7 @@ def int_hybrid(folder):
+ 
+ def int_general(folder):
+     yield framed(folder, 2400, OTHER)[1:]
++    yield framed(folder.with_name("normed") / folder.name, 2400, NORMED % ("", ""))[1:]
+ 
+ 
+ if __name__ == "__main__":
+@@ -152,6 +155,7 @@ if __name__ == "__main__":
+     )
+     for name, words in releases.items():
+         assert same(written := Path(f"examples/{name}.model").read_text(), source.text(words)) and words.items() <= source.words(written).items()
++    assert same(written := HEAD % (384, NORMED % ("", ", mask = window(40)")), source.text(source.words(written, "qwen3")))
+     for old, new in ("none)", "none, qk_norm = RMSNorm(eps = 1))"), ("top_k = 1", "top_k = 1, gain = 2"), ("shared = half", "shared = mlp"):
+         try:
+             sys.exit(source.words(HEAD % (384, LLAMA.replace(old, new))) and f"{new} was dropped")

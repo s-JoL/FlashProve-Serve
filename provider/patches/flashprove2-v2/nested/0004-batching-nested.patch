@@ -1,0 +1,206 @@
+batching = nested in the parameter file, with the word chats in shown, since all clients of a batch see which requests are turns of one chat.
+Full-security keys may then nest. Lean doesn't know them, so they are unkept.
+
+diff --git a/spec/ENDS.md b/spec/ENDS.md
+index 6069ec7..dc612d4 100644
+--- a/spec/ENDS.md
++++ b/spec/ENDS.md
+@@ -141,7 +141,7 @@ Each stage adds its tables' marks of clamps to a hashed row word. Where marks ha
+ **Without texts** (an extension). With --committed FILE the verifier takes lines {"number", "commitment": the seal in hex, "bits", "opening"}, and checks them as reveal does, and that the opening has this seal. No hash lies inside the proof, so only a holder of the text ties a seal to the rows that ran: a second proof with all the same commitments, also to requests, can run on another text. Marks and the question's place hang on the client's value too, so at a number that no holder checks the prover picks the bits. The yes speaks of a client's text only if that client has checked the same proof at the same number, so both compare name and number (pairing by name is built in Lean, but not tied to this name or claimed; several sets have none): a seal names no number, and may stand at several. check.py wants all numbers of the batch, with unlike seals, and reads those at which requests begin. Its holder learns all that the field revealed names, of all numbers. Keys with a judge take no such lines.
+ 
+ ## 7 Chats
+-Only toys have this layout: kit.py refuses it in other records, and neither run/ nor Lean knows it.
++Only frames of int_general (batching = nested) and toys have this layout. In run/ only prove.py makes it, and Lean doesn't know it, so its keys are unkept.
+ 
+ A chat's later turn repeats the earlier ones, so in a *nested* layout a request may *share* its first h spans with the request before it in the slot, and take spans only for the rest. It keeps its own seed, score, question and bits.
+ 
+@@ -151,7 +151,7 @@ A chat's later turn repeats the earlier ones, so in a *nested* layout a request
+ 
+ **Constraints.** A span's depth gives its positions, and span s sees the keys of span k if k <= s <= last[k]: itself and its ancestors, one of each depth. No later turn sees the spans of a turn's end and question. The value of a request's first span also has the tokens of its ancestors, each under the weight of the row at its depth. So a client checks all tokens that its rows see, without another turn's receipt. A safeguard's back() goes on through the ancestors, so the constraint on marks makes all their rows text, whoever owns them, and windows and pools count them. Only the judged marks start afresh, and a piece's mark counts only in a request's own rows, where its client's value fixes it. Each pattern runs a second time without a restart, for the prompt. Scores and bits are those that the request would get alone.
+ 
+-**What shows.** Beside each request's length to 32 tokens, all clients see which requests are turns of one chat, and their order. batches.py takes h from the earlier turn's public length, so h tells no more. It nests only requests with the same key "chat", since a client would otherwise learn whether a stranger sent the same text.
++**What shows.** Beside each request's length to 32 tokens, all clients see which requests are turns of one chat, and their order. Where a turn repeats the earlier one whole, batches.py takes h from that one's public length, so h tells no more. Many chat forms drop the reasoning from earlier replies, and a question may be asked anew. Then h is the number of whole spans in which the two texts agree, but no more than the earlier request's key "common" allows (in tokens), and all clients see it. It nests only requests with the same key "chat", since a client would otherwise learn whether a stranger sent the same text.
+ 
+ ## 8 Texts that can't be proved
+ Texts that are too long, lack the first token or a reply, or have another seed or temperature than section 1 allows still meet the safeguard. batches.py cuts such a text into windows that overlap by at least a quarter. Behind the model's first token each is a *piece*: an ordinary greedy request, whose tokens keep their parts as prompt or reply. A window without a reply has token 0 in place of its last. If there are several pieces, all have the greatest length of the client's keys, though other keys on these commitments may hold the text whole, and the seed of 64 f's, which no other request may have. A lone piece has the seed 0. The client cuts its own record in the same way and checks each piece's receipt. Their scores mean nothing.
+diff --git a/spec/LIMITS.md b/spec/LIMITS.md
+index 6c1703f..496f2d6 100644
+--- a/spec/LIMITS.md
++++ b/spec/LIMITS.md
+@@ -48,7 +48,7 @@ Counts are of this tree, runs on toys of it or of a close state (GLOSSARY.md), a
+ - Time isn't hidden. It follows the bounded shape and the routing: an expert without tokens costs nothing, secret lists steer addresses, and many unusually large first sums take a slower path. Routing follows the batch's texts (repeated tokens ran 0.5 to 0.8% faster, in [format I](../HISTORY.md#served-runs-of-short-requests)). With --padding skip the work follows the model's true shape, and even without it uploads leave out a padded file's zeros. In a class the work always follows the member's own kinds and sizes, and no option turns this off, so time tells the member. So it does in hidden-bf16, where, beside bf16's spills, state space has a slow path, which values pick, so it follows the texts. Under --pace drops still do, by under 2 s (format I).
+ - That skipping padding or vacant lines changes no proof is argued and tested on toys (padding also on a few whole batches of hidden-bf16 at 8K, against the faster copy of "What Lean covers"), not proved. A slip that depends on the challenges would show the filling. The prover leaves out any line that a program names vacant; only the audit, which doesn't see the private list, keeps that off lines with masks.
+ - A batch shows its length key, which bounds its requests' lengths (with setup's --seating length the real ones, so an early end shows, unless the line says "booked"), and a batch at 8K has few requests: 24 at ten bits, 8 in bf16, 16 slots in the class. A slow or given-up batch then tells of one of these. Without --pace each key posts its own line of the board, so times show by key.
+-- Where requests share slots, all of a batch's clients see their number and each one's length to 32 tokens (run/service.py shows one fixed layout instead, but an account that asks for all places of a turn can count the sizes that others took; replayed on made-up counts, not served). batches.py numbers whole slots in the order of its file, fillers last, so a place shows how many requests stand ahead. With nesting they also see which are turns of one chat, and their order.
++- Where requests share slots, all of a batch's clients see their number and each one's length to 32 tokens (run/service.py shows one fixed layout instead, but an account that asks for all places of a turn can count the sizes that others took; replayed on made-up counts, not served). batches.py numbers whole slots in the order of its file, fillers last, so a place shows how many requests stand ahead. With nesting they also see which are turns of one chat, their order, and to 32 tokens where a turn parts from the one before.
+ - A proof that fails can show the model and a value of another client's, so files may leave only through serve.py or run/service.py, behind a yes on the whole proof. That a batch was given up or late shows, and so does a halt; their rate could name the model, and the bound on hiding doesn't count them. Texts of a batch that was given up, or held at a halt, may be proved later under a new PRF key, and such proofs hide only up to the rate of these failures. A bf16 batch that nearly fills a heap is kept or given up by its challenges and secrets, which skews the proofs that leave. That the provers' PRF keys have the form of Lean's is a reading.
+ - The second draw of secrets (MACHINE.md, section 9) misses a mask that is wrong only while it is read, or a fault in what is made from it, and a hostile author of the programs (by reading). Both draws take BLAKE2b's constants and parameter word from one file. Salts of leaves are compared, and empty rows computed again, only where they are shown. Such a proof still leaves if no other fault follows within two batches, unless it is proved twice (--twice 1 halves the speed). If such a fault lasts, only the next trial shows it, up to 64 batches later.
+ - The wipe leaves registers, caches, the driver's buffers and stray copies on stacks; where folds in managed memory can outgrow a card (many keys in bf16, at any length, and slow routes), the driver may move them to the host, and its copies there aren't wiped (not measured); small tables beside the buffers, and pages that show a member's idle kinds, stay until the exit. If the pinned room for rounds had to grow, which no listed key needs, the old one would be freed unwiped. The live heap isn't wiped, which holds short folds of secrets, and a signal during the load may leave such tables. A prover whose card hangs wipes only its seeds, and under --halt or by hand it waits for a person. One that is killed outright wipes nothing, and its cards are cleared at the server's next start. If a card's thread works on for 10 s behind a failure or signal, the cards stay unwiped too. By our reading this can happen while a setup writes its trees, while a helper for pinning or another card's thread hangs, while large buffers on the host are wiped, and in bf16's longest requests; it was seen once, behind a lost card, and on toys of another build ([faults](../HISTORY.md#refusals-faults-and-hangs)). The prover then says so and ends with code 13, and the server halts. Exit and wipe in the middle of a batch were tried only on toys of ten bits and exact bf16, and not on long bf16. The server's and the writer's host memory aren't wiped, and vLLM runs under the account that holds the PRF keys (run/README.md, "Limits").
+diff --git a/spec/PARAMETERS.md b/spec/PARAMETERS.md
+index 928b904..fbd681f 100644
+--- a/spec/PARAMETERS.md
++++ b/spec/PARAMETERS.md
+@@ -6,15 +6,15 @@ They say how a spec is proved, and for which requests (LANGUAGES.md, section 5).
+ 
+ | constructor | fields |
+ |-|-|
+-| protocol | commitment: Commitment; work: pos; batching: whole, shared; keys: list of Key; judge_key: none, Key = none; shown: list of words; linked: none, pos = none |
++| protocol | commitment: Commitment; work: pos; batching: whole, shared, nested; keys: list of Key; judge_key: none, Key = none; shown: list of words; linked: none, pos = none |
+ | Commitment | field: prime128_binary128; code: reed_solomon; hash: blake2b; security, proofs: pos; cards: pos = 8; toy: true, false = false; circuit: search, pos[5] = search |
+ | Key | name: none, string = none; length, slots: pos; byte_price: usual, pos = usual; circuit: search, pos[5] = search; matrices: usual, pos[_, 4] = usual |
+ 
+ The canonical form begins with "protocol P {".
+ 
+-**Meaning.** A Key serves requests that fit its length together with prompt and question (without one, a spare row), in so many slots a proof, on so many cards; under batching = shared a slot holds several, and beside a Classifier requests fill half the slots. The length leaves two tokens for a text, and is a multiple of 32 within the context, but 8191 for a key that shuts the last of 8,192 rows (Lean takes one under any multiple of 32, if the programs shut that row) (ENDS.md, section 6), so a request has up to (length + 1) div 32 spans. judge_key, the judge model's, is set just beside a Judge, and is at least max_input long. linked adds a twin and a root (PROTOCOL.md, section 13), and a toy has few bits of security. All commit keys name the Commitment, so keys share commitments only if theirs are equal.
++**Meaning.** A Key serves requests that fit its length together with prompt and question (without one, a spare row), in so many slots a proof, on so many cards; under batching = shared a slot holds several, under nested, which frames of int_general without window offer and Lean doesn't know, a chat's turns there also share their history (ENDS.md, section 7), and beside a Classifier requests fill half the slots. The length leaves two tokens for a text, and is a multiple of 32 within the context, but 8191 for a key that shuts the last of 8,192 rows (Lean takes one under any multiple of 32, if the programs shut that row) (ENDS.md, section 6), so a request has up to (length + 1) div 32 spans. judge_key, the judge model's, is set just beside a Judge, and is at least max_input long. linked adds a twin and a root (PROTOCOL.md, section 13), and a toy has few bits of security. All commit keys name the Commitment, so keys share commitments only if theirs are equal.
+ 
+-Keys are built so that a client learns its own requests' scores and revealed bits, and besides what shown lists. It is under no commitment, and must name just what the keys show (renewals always), in this order: batch_count; places, its slot and with shared slots the layout; lengths, by key or to 32 tokens, at a context over 1,024 or in shared slots; program, which one proved a request under rounded_scores; pairs, which texts a judge read; renewals, the links to fresh copies; roots, if linked. It leaves out bits that are handed out without texts, time (LIMITS.md) and more (HIDING.md, section 7).
++Keys are built so that a client learns its own requests' scores and revealed bits, and besides what shown lists. It is under no commitment, and must name just what the keys show (renewals always), in this order: batch_count; places, its slot and with shared slots the layout; lengths, by key or to 32 tokens, at a context over 1,024 or in shared slots; chats, which requests are turns of one chat, and how many spans each shares, under nested; program, which one proved a request under rounded_scores; pairs, which texts a judge read; renewals, the links to fresh copies; roots, if linked. It leaves out bits that are handed out without texts, time (LIMITS.md) and more (HIDING.md, section 7).
+ 
+ field, code and hash have one value each (MACHINE.md). security is the target for each round, in bits, with its work (PROTOCOL.md, section 15). work is the proof of work ahead of a batch's queries, in bits (the chain's folded trees always have 28): each further bit doubles that search, also for a verifier that refuses a last nonce (MACHINE.md, section 1), and takes a bit off what the positions must give. The work of other rounds and proofs follows from the targets. The indexer's audit and klv keep hold a key to security, but for toys (listed files: the check of readable/, not emit). proofs bounds the uses of a commitment's copy, tries and ties included, summed over its site's keys, and linked is the smaller number beside a twin (whole hundreds, if links are added later). The indexer gives no verifier key (but for toys) if its randomness hides fewer: (T - r - 2) div t, or beside a twin (T - r) div t - 3, for T random coefficients a row, a pad of r and t opened columns (beside a twin the larger of the batch's and the twins'). The provider counts, and no verifier can. Sites on the same copy need the same number.
+ 
+diff --git a/statement/catalog.txt b/statement/catalog.txt
+index 4213a25..0f89d51 100644
+--- a/statement/catalog.txt
++++ b/statement/catalog.txt
+@@ -145,7 +145,7 @@ Scored unit_bits: nat; clip: nat; padding: nat; outlier_interval: nat; end_bound
+   sum_levels: levels; outlier_levels: levels
+ 
+ [protocol]
+-protocol commitment: Commitment; work: pos; batching: whole. shared.; keys: keys; judge_key: none. Key = none; shown: shown; linked: none. pos = none
++protocol commitment: Commitment; work: pos; batching: whole. shared. nested.; keys: keys; judge_key: none. Key = none; shown: shown; linked: none. pos = none
+ Commitment field: prime128_binary128.; code: reed_solomon.; hash: blake2b.; security: pos; proofs: pos; cards: pos = 8; toy: true. false. = false;
+   circuit: search. pos[5] = search
+ Key name: none. text = none; length: pos; slots: pos; byte_price: usual. pos = usual; circuit: search. pos[5] = search; matrices: usual. pos[_,4] = usual
+diff --git a/statement/derive.py b/statement/derive.py
+index 076141c..9e3f87d 100644
+--- a/statement/derive.py
++++ b/statement/derive.py
+@@ -225,8 +225,8 @@ def derive(s, par, host=None):
+     found |= {"safeguard": guards.settings(s), "work": get(par, "work"), "chosen": picks}
+     found |= {} if "judge" in found["safeguard"] else {"listed": spec.listed(s.blocks)}
+     far = {found["function"] == "far" or bool(chunk) and rows(x) > chunk for x in keys.values()}
+-    if any(far) and get(par, "batching") == "shared":
+-        raise Error("batching = shared isn't offered past a chunk; offered: whole")
++    if any(far) and get(par, "batching") != "whole":
++        raise Error(f"batching = {get(par, 'batching')} isn't offered past a chunk; offered: whole")
+     if host and (required(s) or "require" in found["frame"]):
+         raise Error("require: a toy class has no lines but causal_layer, nor has its host")
+     if host:  # Its steps follow the cards, and must hold all members.
+@@ -238,7 +238,8 @@ def derive(s, par, host=None):
+     if len(far) > 1:
+         raise Error(f"Key.length: keys up to {chunk} tokens aren't offered beside longer ones; offered: two sets of parameters")
+     sizes = [[name, get(x, "slots") // cards, rows(x)] for name, x in keys.items()]
+-    found["packed"] = get(par, "batching") == "shared"
++    found["packed"] = get(par, "batching") != "whole"
++    found |= {"nested": True} if get(par, "batching") == "nested" else {}
+     if found["function"] == "menu":
+         from functions.menu.host import priced
+ 
+diff --git a/statement/keys.py b/statement/keys.py
+index cffe8fa..f4f2128 100644
+--- a/statement/keys.py
++++ b/statement/keys.py
+@@ -49,7 +49,7 @@ def key_file(texts, name):
+ 
+ def of_judge(texts, name, model):
+     """The texts of this judge's key."""
+-    par = showing(spec.read(linked(texts["par"])), "places", "lengths", "program", "pairs")
++    par = showing(spec.read(linked(texts["par"])), "places", "lengths", "chats", "program", "pairs")
+     own = changed(get(par, "commitment"), **({} if model == texts["model"] else dict(circuit="search")))  # The sizes are for the served model.
+     par = changed(showing(par, "places", on=True), commitment=own, keys=("list", (get(par, "judge_key"),)), judge_key="none", batching="whole")
+     return {"model": model, "constraints": spec.canonical(spec.of_judge(spec.read(texts["constraints"]), name)), "par": spec.canonical(par)}
+@@ -164,7 +164,7 @@ def takes(program, s, par, key):
+     yield "cards", int(header["cards"]), get(own, "cards")
+     yield "toy", str(header["toy"] is True).lower(), get(own, "toy")
+     yield "work", queried(program), get(par, "work")
+-    yield "batching", "shared" if shape.spans > 1 else "whole", get(par, "batching")
++    yield "batching", "nested" if shape.nests else "shared" if shape.spans > 1 else "whole", get(par, "batching")
+     yield "length", shape.length() - header.get("shut", 0), get(key, "length")
+     yield "slots", shape.slots, get(key, "slots")
+     yield "vocab", shape.vocabulary, get(model, "vocab")
+diff --git a/statement/limits.py b/statement/limits.py
+index aa7c1a0..1050d22 100644
+--- a/statement/limits.py
++++ b/statement/limits.py
+@@ -173,7 +173,7 @@ def taken(s, function, par):
+         yield max(map(int, told)) < (n := get(s.families[0].fields, "vocab")) > len(told), "tokenizer: its tokens lie under vocab, and one at least is left out, as a control token"
+         yield str(spec.start(s)).encode() not in told, "tokenizer: start_token is a control token"
+     yield all(clearable(g, floats) for g in s.blocks), "reveal, flag: no text has all these bits 0, as a filler must"
+-    close = function == "menu" or par and get(par, "batching") == "shared"
++    close = function == "menu" or par and get(par, "batching") != "whole"
+     yield ahead or not close or added(s) <= 28, offered("Question.length", added(s), "up to 28, for fillers in two spans", "in shared slots or a frame")
+     yield type(x := get(s.families[0].fields, "used_tokens")) is str or x > 261, offered("used_tokens", x, "from 262, for all bytes and control tokens")
+     yield added(s) <= 1000, "Question.length and Classifier.prompt_length add up to at most 1,000"
+@@ -226,7 +226,8 @@ def agreed(s, function, par):
+     names, cards, judge = [get(x, "name") for x in keys], get(c, "cards"), get(par, "judge_key")
+     yield names == ["none"] or "none" not in names and len({*names}) == len(names), "Key.name: several keys have distinct names"
+     yield names != ["none"] or function != "far", "Key.name is due beside rounded_scores"
+-    yield get(par, "batching") == "whole" or function != "far", offered("batching", "shared", "whole", "beside rounded_scores")
++    yield get(par, "batching") == "whole" or function != "far", offered("batching", get(par, "batching"), "whole", "beside rounded_scores")
++    yield get(par, "batching") != "nested" or function == "menu", offered("batching", "nested", "whole or shared", "outside a frame")
+     for x in {*names} - {"none"}:
+         yield re.fullmatch(NAME, x[1], re.A), offered("Key.name", x, "up to 24 letters, digits, _ and -, no number, and no name of a key's files")
+     yield [*map(rows, keys)] == sorted({*map(rows, keys)}), "keys stand by rising length"
+@@ -280,9 +281,9 @@ def hinted(par, toy):
+ 
+ def shown(s, function, par):
+     keys = get(par, "keys")[1]
+-    lengths = get(s.families[0].fields, "context") > (rows(keys[0]) if spec.setting(par, "toy") == "true" else 1024) or get(par, "batching") == "shared" or keys[1:] or spread(s, keys[0]) or function == "far"
++    lengths = get(s.families[0].fields, "context") > (rows(keys[0]) if spec.setting(par, "toy") == "true" else 1024) or get(par, "batching") != "whole" or keys[1:] or spread(s, keys[0]) or function == "far"
+     served = not guards.judges(s)  # The word pairs covers a judge's keys.
+-    return [x for x, y in zip(spec.SHOWN, (1, 1, served and lengths, function == "far", served and items(s, "Judge"), 1, get(par, "linked") != "none")) if y]
++    return [x for x, y in zip(spec.SHOWN, (1, 1, served and lengths, get(par, "batching") == "nested", function == "far", served and items(s, "Judge"), 1, get(par, "linked") != "none")) if y]
+ 
+ 
+ def sized(s, function):
+diff --git a/statement/values.py b/statement/values.py
+index 07da068..ae58883 100644
+--- a/statement/values.py
++++ b/statement/values.py
+@@ -16,7 +16,7 @@ Field = namedtuple("Field", "types default first varies optional")
+ Language = namedtuple("Language", "name nodes words")
+ BLOCKS, FORMATS = ("Attention", "MLP", "MoE", "Mamba2", "TiledMLP"), ("int", "uint", "bytes", "range")
+ SCHEMES = "int_transformer", "int_hybrid", "int_general", "bf16"
+-SHOWN = "batch_count", "places", "lengths", "program", "pairs", "renewals", "roots"
++SHOWN = "batch_count", "places", "lengths", "chats", "program", "pairs", "renewals", "roots"
+ LACKING = dict(  # common names of what the prover doesn't take
+     softcap="soft-capped scores or logits",
+     logit_softcap="soft-capped logits",
+diff --git a/tests/formats.py b/tests/formats.py
+index 4088e55..c9c1ce4 100644
+--- a/tests/formats.py
++++ b/tests/formats.py
+@@ -48,5 +48,5 @@ assert f"generator {GENERATOR}," in Path("client/src/road/main.rs").read_text()
+ tied = "score 1 safeguard 2 ints 1 super 2 wide 1 exact 1 hybrid 3 far 1 joined 2 finer 1 dealt 3".split()
+ assert ('f"spec 3\\n' in Path("statement/spec.py").read_text()) == all(VERSIONS[x] == int(n) for x, n in zip(tied[::2], tied[1::2])), "the tag of specs rises with the rules"
+ words = " ".join(x.split("#")[0] for x in open("statement/catalog.txt")).split()
+-assert blake2b(" ".join(words).encode()).hexdigest()[:16] == "eff55f9ce81f0e54", "the tag of specs rises if words or defaults change their meaning"
++assert blake2b(" ".join(words).encode()).hexdigest()[:16] == "324e8c46657dbc70", "the tag of specs rises if words or defaults change their meaning"
+ print("ok")
+diff --git a/tests/spec.py b/tests/spec.py
+index eb1ac62..3ed842c 100644
+--- a/tests/spec.py
++++ b/tests/spec.py
+@@ -278,7 +278,7 @@ assert read <= {z for _, z in known} and axes == {*arrays.SIZES, *"_ d_model til
+ 
+ # A change of these that moves a meaning raises the number in spec.digest.
+ catalog = re.sub("#.*\n", "", (ROOT / "statement/catalog.txt").read_text())
+-assert (found := spec.hashed(catalog.encode())[:16]) == "e4fc0da273acf08b", found
++assert (found := spec.hashed(catalog.encode())[:16]) == "e3e4cd3d0aba850e", found
+ 
+ draw, words = random.Random(0), [re.findall(r'\s+|\w+|.', text) for text, good in texts if good and len(text) < 7000]
+ for _ in range(2000):  # Changed texts are read or refused, and nothing else happens.
+diff --git a/tests/takes.py b/tests/takes.py
+index 485feb6..1c95751 100644
+--- a/tests/takes.py
++++ b/tests/takes.py
+@@ -190,6 +190,8 @@ def frames():
+         ("general", r"(?s)private d_model <= 3072 step 512(.*)bias_block = private", r"d_model = 1024\1bias_block = 1", r"d_model = 1024\1bias_block = 0", "bias_block"),
+         ("general", r"(?s)private heads <= 20 step 4(.*)pair_mixing = private", r"heads = 4\1pair_mixing = 2 * [[3, 0], [0, 3]]", r"heads = 4\1pair_mixing = 4 * [[3, 1]]", "pair_mixing"),
+         ("general", "slots = 16.]", "slots = 16)]", "slots = 24)]", "Key.slots"),
++        ("general", r"(?s)shared(.*lengths)", r"shared\1", r"nested\1, chats", "window"),
++        ("hybrid", r"(?s)batching = shared(.*lengths)", r"batching = shared\1", r"batching = nested\1, chats", "int_general alone"),
+     ]:
+         found.append((*(pool.apply_async(derived, (name, old, x)).get for x in (good, bad)), word))
+     return found

@@ -1,0 +1,79 @@
+{
+  "profile_sha256": "ab934beb92a00ee54be0f860b130f2d9d430bd4a0eba456e9f5ac6ba15825c8d",
+  "model": "ds-r1-8b",
+  "interface": "OpenAI Chat Completions via vLLM",
+  "request": {
+    "req": "60fdb480765a11f3017bfb4c55d61a50",
+    "receipt": "SIGNED",
+    "started": 1798102230.340501,
+    "ended": 1798102232.344907,
+    "usage": {
+      "cached": 0,
+      "hidden_reasoning": 152,
+      "hidden_system": 22,
+      "prompt_public": 18,
+      "total": 202,
+      "visible": 10
+    },
+    "finish": "stop",
+    "cohort": null,
+    "outcome": "WAITING_WINDOW",
+    "report": null,
+    "evidence": "0937575169daa24c35d4da85e2e4efe73c7c91d8e09895bbfce7893f9360c72e",
+    "requested": {
+      "job": 1,
+      "outcome": "VERIFIED",
+      "report": {
+        "verdict": "VERIFIED",
+        "reasons": [],
+        "score": {
+          "G": 0,
+          "K": 0,
+          "E": 1,
+          "exact": true,
+          "says_nothing": false,
+          "mean_gap_nats_at_most": 0
+        },
+        "claimed_only": [
+          "cached"
+        ],
+        "blocks_by": [
+          "fl2hz",
+          "python"
+        ]
+      }
+    }
+  },
+  "job": {
+    "id": 1,
+    "made": 1798103521.6314209,
+    "roster_hash": "0937575169daa24c35d4da85e2e4efe73c7c91d8e09895bbfce7893f9360c72e",
+    "chosen": [
+      "60fdb480765a11f3017bfb4c55d61a50"
+    ],
+    "state": "FINISHED",
+    "audit_id": "aud_0311b90123b4e491ac03d3da44359289",
+    "tries": 0,
+    "due": 1798105937.525378,
+    "error": null,
+    "ended": 1798105940.696738,
+    "kind": "requested",
+    "provider": [
+      {
+        "audit_id": "aud_0311b90123b4e491ac03d3da44359289",
+        "state": "proving",
+        "observed": 1798103527.0071092
+      },
+      {
+        "audit_id": "aud_0311b90123b4e491ac03d3da44359289",
+        "state": "ready",
+        "observed": 1798105937.592312
+      }
+    ]
+  },
+  "dispatch_to_receipt_s": 2.0044,
+  "audit_elapsed_s": 2419.065,
+  "fl2_lock_wait_s": 527.75,
+  "fl2_prove_s": 100.2,
+  "independent_replay": "VERIFIED"
+}

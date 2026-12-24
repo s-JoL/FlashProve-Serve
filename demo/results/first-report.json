@@ -1,0 +1,102 @@
+{
+ "subject": "audit",
+ "verdict": "VERIFIED",
+ "reasons": [],
+ "checks": [
+  {
+   "name": "stage1",
+   "status": "passed",
+   "ms": 0.002
+  },
+  {
+   "name": "bundle",
+   "status": "passed",
+   "ms": 9.871
+  },
+  {
+   "name": "fl2_batch",
+   "status": "passed",
+   "ms": 285.286
+  },
+  {
+   "name": "fl2_public_checks",
+   "status": "passed",
+   "ms": 0.044
+  },
+  {
+   "name": "public_blocks",
+   "status": "passed",
+   "ms": 522.572
+  },
+  {
+   "name": "hidden_proof",
+   "status": "passed",
+   "ms": 349.339
+  }
+ ],
+ "not_run": [],
+ "stage1": [
+  {
+   "name": "stream",
+   "status": "passed",
+   "ms": 0.332
+  },
+  {
+   "name": "receipt_signature",
+   "status": "passed",
+   "ms": 0.745
+  },
+  {
+   "name": "handshake",
+   "status": "passed",
+   "ms": 0.025
+  },
+  {
+   "name": "prompt",
+   "status": "passed",
+   "ms": 0.001
+  },
+  {
+   "name": "framing",
+   "status": "passed",
+   "ms": 0.016
+  },
+  {
+   "name": "commitments",
+   "status": "passed",
+   "ms": 0.01
+  },
+  {
+   "name": "counts",
+   "status": "passed",
+   "ms": 0.081
+  }
+ ],
+ "blocks_by": [
+  "fl2hz",
+  "python"
+ ],
+ "req_id": "7dea585882a11388ae1e75b3848def90",
+ "usage": {
+  "cached": 0,
+  "hidden_reasoning": 80,
+  "hidden_system": 28,
+  "prompt_public": 20,
+  "total": 141,
+  "visible": 13
+ },
+ "claimed_only": [
+  "cached"
+ ],
+ "fl2": "YES: 11763490 bytes, 4 checks, 0 requests, 0.2 s",
+ "toy_key": false,
+ "score": {
+  "G": 0,
+  "K": 0,
+  "E": 1,
+  "exact": true,
+  "says_nothing": false,
+  "mean_gap_nats_at_most": 0.0
+ },
+ "shared_tokens": 0
+}

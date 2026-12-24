@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Check a real DeepSeek-R1-Distill-Llama-8B answer locally. Change one digit and replay both proofs in your browser.">
+<title>FlashProve Serve · Check an API response</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="ui.mjs"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand"><img src="mark.svg" alt="">FlashProve<span>Serve</span></div>
+<nav><a href="index.html">Receipt test ↗</a><a href="lab.html#long" hidden id="long">Long input ↗</a><a href="chat.html" id="chats">Multi-turn ↗</a><a href="#trial">Field notes</a><a href="#offline">Offline replay ↓</a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div><div class="eyebrow"><i></i> Developer preview &nbsp; / &nbsp; Recorded vLLM traffic</div>
+<h1>Did the API return <em>this</em> answer?</h1>
+<p>Verify a signed response against the pinned model. The system prompt and private reasoning stay hidden.</p></div>
+<label>Recorded request<select id="pick" disabled>
+<option>01 &nbsp; Time conversion</option><option>02 &nbsp; Addition · 39 + 38</option><option>03 &nbsp; A sentence about a garden</option><option>04 &nbsp; Addition · 35 + 26</option><option>05 &nbsp; Spanish translation</option><option>06 &nbsp; No visible answer</option>
+</select></label>
+</div>
+<div class="panel">
+<section class="call">
+<div class="row"><b class="model">DeepSeek-R1-Distill-Llama-8B</b><small id="sample">BF16</small></div>
+<div class="rule"></div>
+<div class="label">User message</div><p id="prompt"></p>
+<details id="doc" hidden><summary>Full document and question</summary><p class="lengthy" id="context"></p></details>
+<div class="row"><div class="label">Visible response</div><small id="copy"></small></div>
+<div id="reply"></div>
+<div class="bill">
+<div class="row"><b id="billing">Receipt</b><b id="total"></b></div>
+<div id="bar"></div>
+<div id="usage"></div>
+</div>
+</section>
+<section class="test">
+<div class="row"><div class="label">Local verifier</div><small>WASM · CPU</small></div>
+<div aria-live="polite">
+<h2 id="state">Loading evidence</h2>
+<p id="reason">Fetching the tokenizer and proof files from this site. No inference request is sent.</p>
+</div>
+<div id="checks"></div>
+<button disabled id="go" class="main">Verify locally</button>
+<div class="label try">Test a copy · runs again locally</div>
+<div class="controls">
+<button id="answer" disabled>552 → 553</button>
+<button id="usageEdit" disabled>+1 hidden token</button>
+<button id="missing" disabled>Drop proof</button>
+</div>
+<div id="signed" hidden>
+<div class="label try">Provider-signed test receipts</div>
+<div class="controls">
+<button id="over" disabled>Claim 448</button>
+<button id="move" disabled>Shift 1 token</button>
+<button id="sys" disabled>Wrong system</button>
+</div>
+</div>
+<noscript>Enable JavaScript or use the command-line verifier.</noscript>
+</section>
+</div>
+<details class="more"><summary>Inspect the evidence <span id="time"></span></summary>
+<p id="identity"></p><div id="trail"></div>
+<p>The five sampled records share a batch proof. The sixth is a separate length-limited run. Cached usage remains a provider claim. The score measures consistency over the complete reply, including private tokens. It does not establish factual accuracy or which machine ran inference.</p>
+</details>
+<section id="signedStory" class="below" hidden>
+<div class="eyebrow">7,791 tokens &nbsp; / &nbsp; A signed overcharge</div>
+<h2>What if the provider signs the wrong count?</h2>
+<p>In a controlled test, the operator signed a second receipt claiming 448 reasoning tokens for a 447-token trace. Both its signature and the matching bill pass. The model proof still covers the original reply. Check where the revised claim fails.</p>
+<a href="#long" id="tryLong">Open the long request ↗</a>
+</section>
+<section id="trial" class="below">
+<div class="eyebrow">Private trial &nbsp; / &nbsp; 24 Dec 2026</div>
+<h2>100 calls. Five chosen after delivery.</h2>
+<div class="stats">
+<div><b>100 / 100</b>signed, nonempty replies</div>
+<div><b>5.109 s</b>p95 to complete reply</div>
+<div><b>5 / 5</b>sampled calls verified</div>
+<div><b>13 m 50 s</b>draw to last check, with retries</div>
+</div>
+<p>The customer drew five calls uniformly. Two scored exactly and three approximately. The other 95 have receipts only. All prompts were short and synthetic. The provider stopped vLLM to prove on one RTX PRO 6000. This trial used an unkept setup key with ECC disabled. Two token IDs in the R1 vocabulary can prevent an audit from completing. <a href="README.md">Read the limits ↗</a></p>
+<a href="results/canary1.json">Request results ↗</a> &nbsp; <a href="results/prover.json">Prover log ↗</a> &nbsp; <a href="results/provider.json">Targeted audit ↗</a>
+</section>
+<section id="offline" class="below">
+<div class="eyebrow">Independent replay</div>
+<h2>Recheck the records offline.</h2>
+<p>From the demo directory, run the command with Node.js 24 or later. No GPU, model weights, account or network connection required.</p>
+<code>node replay.mjs --all</code>
+<a href="SHA256SUMS" download>SHA-256 manifest ↓</a>
+</section>
+<section class="below" id="provider">
+<div class="eyebrow">For vLLM operators</div>
+<h2>Start with one private replica.</h2>
+<p>The provider kit includes a Python wheel, gateway, sampler, local OpenAI adapter and source. A prepared FlashProve 2 proving host is required. Use the separate conversation adapter for experimental group audits.</p>
+<code>python -m pip install dist/*.whl</code>
+<p>See provider/DEPLOY.md in the source tree.</p>
+</section>
+<footer>FlashProve Serve &nbsp; / &nbsp; Independent developer preview &nbsp; / &nbsp; <a href="notices/NOTICE.txt">Built with Llama</a></footer>
+</main>
+</body></html>

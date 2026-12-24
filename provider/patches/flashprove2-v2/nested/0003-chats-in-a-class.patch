@@ -1,0 +1,377 @@
+Nested chats in FL2's frames, for the family of int_general without attention windows. Other families are refused by name.
+tests/menu_chats.py proves that each turn gets what it gets alone, and that its client refuses another history, reply or number of shared spans.
+
+diff --git a/functions/menu/broad.py b/functions/menu/broad.py
+index 5cb5bb5..d6b477f 100644
+--- a/functions/menu/broad.py
++++ b/functions/menu/broad.py
+@@ -321,6 +321,7 @@ class Broad(Wide, Integer):
+         heads = Llama.project(self, stream, w, layer)
+         heads.bound <<= more["joined"]
+         beyond = self.menu.longest - more["window"] if 0 < more["window"] < self.menu.longest else 0
++        assert not beyond or not self.menu.settings.get("nested"), "a window goes by places in the slot, which aren't a chat's"
+         lost = 2 * heads.bound + (2 << layer["exp"]["low"])
+         if self.menu.settings.get("fixed") and (most := self.menu.settings["wide"]["limits"].get("score")):
+             lost = angles.loss(most, layer["exp"]["low"])
+diff --git a/functions/menu/classes.py b/functions/menu/classes.py
+index 49da7b9..fe610d8 100644
+--- a/functions/menu/classes.py
++++ b/functions/menu/classes.py
+@@ -133,7 +133,7 @@ KINDS = dict(
+     super="layer state_space through narrow wide attention experts two_bytes three_bytes",
+     wide="block plain experts q k o down",
+ )  # The setting cut names those that a layer lacks.
+-OF_PLAN = "slots packed at_once fewer room engine safeguard".split()
++OF_PLAN = "slots packed nested at_once fewer room engine safeguard".split()
+ LEAST_M = 18  # on the flattest row of a long class
+ FINER_O = 3  # further bits of the multiplier that divides o
+ UNREAD = "FRAMES LIMITS NOT_NUMBERS VERY_LONGEST".split()  # constants that no rule of a class reads
+diff --git a/functions/menu/model.py b/functions/menu/model.py
+index aa65c65..714e2d0 100644
+--- a/functions/menu/model.py
++++ b/functions/menu/model.py
+@@ -34,7 +34,7 @@ class Call(ints.Call):
+             for role in "qkv"
+         )
+         scores = self.scores(ints.times(q, k))
+-        hidden = np.triu(np.ones((n, n), np.int64), 1) + ints.ends.unseen(self.starts(), None)[:, None, None]
++        hidden = np.triu(np.ones((n, n), np.int64), 1) + ints.ends.unseen(self.starts(), self.bufs.get("last"))[:, None, None]
+         top, (rows, columns, _) = np.where(hidden, -a["bound"], scores).max(-1, keepdims=True), tiles(n // 32)
+ 
+         def folded(x):
+diff --git a/functions/menu/rules.py b/functions/menu/rules.py
+index 849bdac..c94cea1 100644
+--- a/functions/menu/rules.py
++++ b/functions/menu/rules.py
+@@ -323,8 +323,10 @@ class Menu:
+         self.D = self.axis("d0", "width", grain), *flat(
+             axes(**{f"d{i}": 2 for i in range(1, (grain // 32).bit_length())}, d=32)
+         )
+-        self.layout = c.get("packed") and not once and Layout(F, self.T)
+-        self.listed = {"layout": self.layout.first} if self.layout else {}
++        nested = c.get("nested", False)
++        assert not nested or {*c.get("families", c["usual"])} <= {"all", "ints", "wide"} and "join" not in c, "a class with chats has attention alone, in one slot"
++        self.layout = c.get("packed") and not once and Layout(F, self.T, nested=nested)
++        self.listed = self.layout.listed if self.layout else {}
+         self.folded = Folded(F, self.span, self.pos, self.keyspan, self.key, self.layout)
+         self.deal = "chunks" in c and not once and Deal(F, c, self.slot, self.span, self.pos, self.folded.row, self.keyspan)
+ 
+diff --git a/functions/menu/takes.py b/functions/menu/takes.py
+index 40adc1f..006710b 100644
+--- a/functions/menu/takes.py
++++ b/functions/menu/takes.py
+@@ -160,6 +160,9 @@ def seated(c, model):
+     own = rooms(c)
+     keys = [(x[2], x[1]) for x in model.get("rooms", ())] or [(c["positions"], model["slots"])]
+     yield [n for n, _ in keys] == [n for n in own if n in dict(keys)], f"keys have some of the lengths {', '.join(map(str, own))}, in this order"
++    if model.get("nested"):
++        yield {*c.get("families", c["usual"])} <= {"all", "wide"} and "join" not in c, "batching = nested is offered in int_general alone"
++        yield all("window" not in own for own in c.get("written", {}).values()), "batching = nested isn't offered beside Attention.mask = window"
+     yield model.get("packed", True), "batching is shared in a frame, and past 8191 whole"
+     for n, k in keys:
+         least, most = SEATS[n][0], slots(n, own[n])
+diff --git a/kit.py b/kit.py
+index 46640e7..765a27d 100644
+--- a/kit.py
++++ b/kit.py
+@@ -178,8 +178,8 @@ def planned(model, out, toy=False, lean=None, member=None, room=None, samples=Fa
+         tokens(model, name)
+     if not (lean or member) and any(out.glob("*/*.laid")):
+         sys.exit(f"{out} was begun with --lean")
+-    if not toy and (model.get("for_tests") or model.get("nested")):
+-        sys.exit("only a toy's record may be for tests, or nest chats")
++    if not toy and (model.get("for_tests") or model.get("nested") and model["function"] != "menu"):
++        sys.exit("only a toy's record may be for tests, or nest chats outside a class")
+     if model["function"] == "menu":
+         lengths, asked = [*classes.listed(model["frame"]).get("lengths", ())], [str(x[2]) for x in model.get("rooms", ())]
+         if "positions" in model or asked != [n for n in lengths if n in asked] or lengths and ("slots" in model or not asked):
+diff --git a/record.py b/record.py
+index ca9cb32..8c880df 100644
+--- a/record.py
++++ b/record.py
+@@ -28,7 +28,7 @@ from plan.extra import extra
+ KEYS = {
+     "exact": "slots positions turns tight packed nested safeguard moves plans fixes rooms shape listed work chosen",
+     "hybrid": "slots positions turns tight packed safeguard moves plans fixes rooms shape listed work chosen",
+-    "menu": "frame settings cards slots positions packed safeguard moves plans rooms listed work chosen dealt",
++    "menu": "frame settings cards slots positions packed nested safeguard moves plans rooms listed work chosen dealt",
+     "ints": "settings cards slots positions turns packed nested spread group rows safeguard moves plans rooms listed work chosen",
+ }
+ TYPES = dict(
+diff --git a/tests/README.md b/tests/README.md
+index f6cc4b7..a8a81b5 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -74,7 +74,7 @@ These first name what the machine lacks, then build verifier/, client/, proved/
+ | narrow/cases.py, narrowed.py, narrow_steps.sh | Specs compile or are refused; members of a compiled class prove, and others fail; the steps by ./fp. |
+ | required.py | The costs behind require lines are what plans count; members at the limits prove, and are refused under less. |
+ | once.py, first.py, fixes.py, strict.py, pins.py, pins_read.py (quick) | Commit proofs fail once a weight or angle leaves its format, or in bf16 a width, router, group of heads or public value; texts give these pins or are refused. |
+-| chats.py, behind.py, run/tests/judge.sh | Nested chats; a classifier behind a prompt; a judge and a flag on it, by ./fp. |
++| chats.py, menu_chats.py, nest.py, behind.py, run/tests/judge.sh | Nested chats, in a class, and without a model; a classifier behind a prompt; a judge and a flag on it, by ./fp. |
+ | shut.py | A request may end before the shut row, and gets no yes on it. |
+ | masks.py | The audit refuses shared masks, misplaced weights on masks, early or repeated challenges, late masks of clients, blanked riders, spent pads, free signs, secrets in bare sum-checks, and tests that are missing, moved or left to the prover. |
+ | forced.py, exact_codes.py, exact_entries.py | Constraints leave each table one setting (z3, OR-Tools). |
+diff --git a/tests/broad.py b/tests/broad.py
+index 13238d8..32a07c2 100644
+--- a/tests/broad.py
++++ b/tests/broad.py
+@@ -25,6 +25,8 @@ if os.environ.get("TINY"):
+     }
+     MODELS["front"] = MODELS["broader"][0], "RR"
+     ROOMS = dict(heads=8, ranked=8, ranks=4)
++CHATS = "plainer", "nearer"  # They have no window, so chats can nest.
++MODELS["nearer"] = MODELS["broader"]
+ FIRST = ints.refine(ints.made_up_settings(MODELS["plainer"][0], 2))
+ 
+ 
+@@ -72,7 +74,7 @@ def all_layers(name):
+         router(3, mix=[0, 0, 1], total=[0, one // 2, one // 2])
+         | {"norms": head_norms(2), "together": 2, "joined": True, "frequencies": draw.random(HEAD).tolist()},
+         router(2, mix=[0, 1, 0], total=[one, 0, one], by_sigmoid=1, bonus=draw.integers(300, size=experts).tolist())
+-        | {"window": 20, "aside": 3},
++        | {"window": 20 * (name != "nearer"), "aside": 3},
+         router(2, mix=[0, 0, 1], total=[1, 0, 0], near=one) | {"norms": head_norms(heads), "together": heads},
+         {
+             "norms": {
+diff --git a/tests/menu.py b/tests/menu.py
+index 3d5dae5..41a6e51 100644
+--- a/tests/menu.py
++++ b/tests/menu.py
+@@ -28,9 +28,9 @@ import broad
+ import gained
+ import ints
+ from forced import BY_HAND, FREE
++from nest import lists_of
+ import super as quick
+-from functions.ends import safeguard
+-from functions.ends.layout import batch, layout_bytes
++from functions.ends import layout, safeguard
+ from functions.ints.cells import with_cells
+ from functions.menu import classes, model
+ from functions.menu.fill import described, fill
+@@ -186,6 +186,18 @@ ROUTER, TARGETS = FIRST["layers"][1]["router"], {
+ }
+ 
+ 
++def chats(c, draw):
++    """Turns of chats, each of which fills a slot if its turns share their history."""
++    asked, start = c["safeguard"]["question"], c["ends"]["start"]
++    tail = 32 + (asked + 31) // 32 * 32  # the most of an earlier turn that no later one sees
++    for chat, shares in enumerate([[1, 2, 1, 2, 1, 2], [2, 3, 1, 1], [1, 4, 2, 1]] * c["chats"]):
++        room = c["positions"] - tail * (len(shares) // 2 - 1) - asked - len(shares) - 1
++        ends = np.cumsum(draw.multinomial(room, np.array(shares) / sum(shares)) + 1)
++        x = [start, *draw.integers(1024, size=ends[-1]).tolist()]
++        for P, n in zip(ends[::2], ends[1::2]):
++            yield {"seed": draw.bytes(32).hex(), "temperature": 256, "prompt": x[:P], "reply": x[P:n], "chat": chat}
++
++
+ def write(c, name, out):
+     """Returns the model."""
+     draw, own, slots = np.random.default_rng(1), out / "own", c["cards"] * c["slots"]
+@@ -225,7 +237,12 @@ def write(c, name, out):
+     ]
+     if c.get("packed"):
+         short = [r | {"reply": r["reply"][: [12, 40, 70, 23][i % 4] * (1 + 20 * (c["positions"] > 1024))]} for i, r in enumerate(requests)]
+-        requests = sorted(batch(short, slots, c["positions"] // 32, 3)[:-1], key=lambda r: r["number"])
++        spans, asked = c["positions"] // 32, c["safeguard"]["question"]
++        if "chats" in c:
++            short = [*chats(c, np.random.default_rng(6))]
++            short = layout.nest(short, spans, asked) if c.get("nested") else [{key: x for key, x in r.items() if key != "chat"} for r in short]
++        placed = layout.batch(short, slots, spans, asked)[: None if "chats" in c else -1]
++        requests = sorted(layout.lines(placed), key=lambda r: r["number"])
+     if n > 1:  # The last is full, and the others end early.
+         slots //= n
+         requests = [r | {"reply": r["reply"][: len(r["reply"]) * (i + 1) // slots]} for i, r in enumerate(requests)]
+@@ -295,7 +312,7 @@ def main(task, *more):
+         later = {"without": without, "chunks": c.pop("chunks")} if without and FAR else {"without": without} if without else {}
+         c = later | broad.with_family(
+             c | ({"rooms": c["rooms"] | dict(heads=128, ranked=256, ranks=8)} if larger else {}),
+-            [x for x in broad.MODELS if x.startswith("medium") == larger],
++            [*broad.CHATS] if "chats" in c else [x for x in broad.MODELS if x.startswith("medium") == larger and x != "nearer"],
+             folder,
+         )
+     planned = []
+@@ -332,13 +349,11 @@ def main(task, *more):
+             made, requests = Menu(c, own, True, plan=False), list(map(json.loads, open(out / "requests")))
+             trace = Trace(made.F, {})
+             if made.layout:
+-                first = np.frombuffer(
+-                    layout_bytes(requests, c["cards"], c["slots"], c["positions"] // 32), "<u4"
+-                ).reshape(c["cards"], -1)
+-                trace.buffer(made.layout.first)[:], trace.buffer(made.layout.depth)[:] = (
+-                    first,
+-                    np.arange(first.shape[1]) % (c["positions"] // 32) - first,
+-                )
++                lists = made.layout.first, made.layout.depth, made.layout.parent, made.layout.last, made.listed["layout"]
++                first, depth, *more = lists_of(requests, c["cards"], c["slots"], c["positions"] // 32)
++                for own, x in zip(lists, (first, depth, *more, np.arange(first.shape[1]) % (c["positions"] // 32) - depth)):
++                    if own is not None:
++                        trace.buffer(own)[:] = x
+             trace.run(model.call, out, made.F.program.header["config"] | private | {"request_lines": requests})
+             assert not (faults := list(trace.faults())), "\n".join(faults)
+             print("All rules hold.")
+diff --git a/tests/menu_chats.py b/tests/menu_chats.py
+new file mode 100755
+index 0000000..ca5ac1b
+--- /dev/null
++++ b/tests/menu_chats.py
+@@ -0,0 +1,146 @@
++# Copyright 2026 The FlashProve-Serve authors
++# SPDX-License-Identifier: Apache-2.0
++"""Nested chats in a class (functions/menu), on a made-up model of the family wide, or the one named.
++Each turn must get the logits, score and verdict that it gets alone, and a client must refuse what the layout, the seal or the rows that ran don't say.
++
++    TINY=1 FEW=1 python3 tests/menu_chats.py DIR [TASK [MODEL [JSON]]]
++
++TASK is one of tests/menu.py: open (the usual), thin or rooms.
++"""
++
++import json
++import os
++import re
++import shutil
++import struct
++import subprocess
++import sys
++from pathlib import Path
++
++from functions.ends.model import by_row, judged, placed
++from functions.menu import model
++
++ROOT = Path(__file__).resolve().parent.parent
++OUT, TASK, NAME, MORE = Path(sys.argv[1]), *(sys.argv[2:] + ["open", "nearer", "{}"][len(sys.argv) - 2 :])[:3]
++
++
++def run(kind, **more):
++    """What each request got, by its seed."""
++    folder = OUT / kind
++    folder.mkdir(parents=True, exist_ok=True)
++    (seen := folder / "seen").write_text("")
++    os.environ["SEEN"] = str(seen)
++    menu.main(TASK, NAME, json.dumps(dict(positions=256, packed=True, chats=1, families=["all", "wide"], folder=str(folder)) | json.loads(MORE) | more))
++    receipts, own = ([*map(json.loads, open(x))] for x in (folder / NAME / "out/receipts", seen))
++    status, told = verify(folder / NAME)
++    assert status == 0, told
++    verdicts = re.findall(r": bits (\d+)", told)
++    return {r["seed"]: (dict(own)[r["seed"]], r["score"], verdicts[r["number"]]) for r in receipts}
++
++
++def verify(out, receipts=None, layout=None, made=None):
++    made, kept = made or out / "out", {"thin": ["program.thin"], "open": ["program"], "rooms": ["program.class", "--words", out / "program.words"]}[TASK]
++    done = subprocess.run(
++        [ROOT / "verifier/target/release/verifier", out / kept[0], made / "batch.proof", "--toy", "--keep", made / "keep"]
++        + ["--receipts", receipts or made / "receipts", "--openings", made / "openings", "--layout", layout or out / "layout", *kept[1:]],
++        capture_output=True,
++        text=True,
++    )
++    return done.returncode, done.stdout + done.stderr
++
++
++def refused(out):
++    """What one client is told of a turn's receipt line, or of a layout, that isn't the prover's."""
++    lines, layout = [*map(json.loads, open(out / "out/receipts"))], (out / "layout").read_bytes()
++    turn = next(r for r in lines if r.get("shared"))
++    earlier, stranger = ({r["number"]: r for r in lines}[n] for n in sorted({r["number"] for r in lines})[:: len(lines) - 1])
++    at = lambda i: turn | {"prompt": [*turn["prompt"][:i], turn["prompt"][i] ^ 1, *turn["prompt"][i + 1 :]]}
++    cases = {
++        "nothing": turn,
++        "a token of a shared span": at(9),
++        "its last shared token": at(32 * turn["shared"] - 1),
++        "its first own token": at(32 * turn["shared"]),
++        "the history of another chat": turn | {"prompt": (stranger["prompt"] + stranger["reply"])[: (n := 32 * turn["shared"])] + turn["prompt"][n:]},
++        "another turn's place": turn | {"number": earlier["number"]},
++        "a token of its reply": turn | {"reply": [turn["reply"][0] ^ 1, *turn["reply"][1:]]},
++        "its history left out": turn | {"prompt": turn["prompt"][32 * turn["shared"] :]},
++    }
++    for what, line in cases.items():
++        (out / "one").write_text(json.dumps(line) + "\n")
++        status, told = verify(out, receipts=out / "one")
++        print(f"{what}: exit {status}: {told.strip().splitlines()[-1][:200]}", flush=True)
++        assert (status == 0) == (what == "nothing"), what
++    spans = json.loads(next(x for x in open(out / "program") if '"op": "layout"' in x or '"op":"layout"' in x))["spans"]
++    entries = [*struct.iter_unpack("<HH", layout)]
++    card, (slot, first) = json.loads(next(open(out / "program")))["cards"], divmod(turn["number"], spans)
++    slots = len(entries) // spans
++    place = (slot % card * (slots // card) + slot // card) * spans + first
++    assert entries[place] == (first, turn["shared"]), entries
++    for what, entry in {
++        "one span fewer shared": (first, turn["shared"] - 1),
++        "one span more shared": (first, turn["shared"] + 1),
++        "none shared": (first, 0),
++        "more than there are": (first, first + 1),
++    }.items():
++        (out / "forged").write_bytes(b"".join(struct.pack("<HH", *x) for x in [*entries[:place], entry, *entries[place + 1 :]]))
++        for name, own in ("its", None), ("all", out / "one"):
++            (out / "one").write_text(json.dumps(turn) + "\n")
++            status, told = verify(out, receipts=own, layout=out / "forged")
++            print(f"layout, {what}, {name}: exit {status}: {told.strip().splitlines()[-1][:200]}", flush=True)
++            assert status, what
++
++
++def proved_otherwise(out, name, change, *options):
++    """A prover whose lines of some turns aren't those that a client should get. The proof holds, and only their own clients can tell."""
++    shutil.rmtree(made := out / name, ignore_errors=True)
++    shutil.copytree(out / "out/keep", made / "keep")
++    lines = [*map(json.loads, open(out / "requests"))]
++    changed = {r["number"] for r in change([r for r in lines if r.get("shared")])}
++    (made / "requests").write_text("".join(json.dumps(r) + "\n" for r in lines))
++    files = [word for kind in ("requests", "receipts", "openings", "layout") for word in (f"--{kind}", made / kind)]
++    subprocess.run([ROOT / "cpu/prove", out / "program", made / "batch.proof", "--test-keys", "--keep", made / "keep", "--weights", out, *options, *files], check=True)
++    for r in map(json.loads, open(made / "receipts")):
++        (out / "one").write_text(json.dumps(r) + "\n")
++        status, told = verify(out, receipts=out / "one", layout=made / "layout", made=made)
++        print(f"{name}, request {r['number']}: exit {status}: {told.strip().splitlines()[-1][:200]}", flush=True)
++        assert (status == 0) == (r["number"] not in changed) and (status == 0 or "the check fails" in told)
++
++
++def sealed_anew(turns):
++    """One with another history, and one with another reply, than those that ran."""
++    turns[0]["prompt"][9] ^= 1
++    turns[1]["reply"][0] ^= 1
++    return turns[:2]
++
++
++def shared_more(turns):
++    """Both run behind one span more of the earlier turn than nest() gives, which leaves out what a public length can't show.
++    It is in the text of one, and not in the other's."""
++    for turn in turns[:2]:
++        turn["shared"] += 1
++    turns[1]["prompt"][32 * turns[1]["shared"] - 1] ^= 1
++    return turns[1:2]
++
++
++def call(name, args, bufs, config):
++    model.call(name, args, bufs, config)
++    if name == "ends_noise":
++        asked = config["safeguard"]["question"] if "safeguard" in config else 3
++        with open(os.environ["SEEN"], "a") as file:
++            for card, slot, rows, r in placed(args, config, len(bufs["rows"])):
++                own = by_row(args, bufs["rows"])[:, card, slot, rows][:, judged(r)[0] :][:, : len(r["reply"]) + asked + 1]
++                print(json.dumps([r["seed"], own.tolist()]), file=file)
++
++
++if __name__ == "__main__":
++    import menu
++
++    menu.model.__file__ = __file__  # The prover's calls go through call().
++    nested = run("nested", nested=True)
++    refused(OUT / "nested" / NAME)
++    proved_otherwise(own := OUT / "nested" / NAME, "sealed_anew", sealed_anew, "--replay", own / "replay/batch")
++    (own / "replay/more").mkdir(exist_ok=True)
++    proved_otherwise(own, "shared_more", shared_more, "--replay", own / "replay/more", "--model", __file__)
++    alone = run("alone")
++    assert nested == alone and nested, [seed for seed in nested if nested[seed] != alone.get(seed)]
++    print(f"All {len(alone)} turns get what they get alone.")
+diff --git a/tests/slow.sh b/tests/slow.sh
+index 132a82b..bdc8636 100755
+--- a/tests/slow.sh
++++ b/tests/slow.sh
+@@ -75,7 +75,7 @@ python3 tests/class_lengths.py $D thick | says ok
+ alone python3 tests/class_lengths.py $D thin llama | says ok
+ DEALT=1 LONG=0 CELLS=1 python3 tests/menu.py rooms narrow '{"once": false, "layers": 2, "packed": true, "folder": "'$D'"}'
+ python3 tests/pad.py
+-python3 tests/chats.py $D
++python3 tests/chats.py $D; TINY=1 FEW=1 python3 tests/menu_chats.py $D/chats
+ python3 tests/behind.py $D; mkdir $D/a; APART=9 python3 tests/behind.py $D/a
+ python3 tests/behind.py $D exact
+ for f in super llama-5120 others-5376 $TEN; do python3 tests/forced.py $f; done

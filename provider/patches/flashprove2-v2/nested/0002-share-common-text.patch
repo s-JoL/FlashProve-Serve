@@ -1,0 +1,147 @@
+nest() shares the longest common beginning of two turns in whole spans, also where a chat form drops earlier reasoning, and no more than the earlier turn's "common" says.
+FL2 shared only if the later prompt began with the whole earlier text. A client that hides a part of a turn differently from turn to turn sets "common" to the end of what stays the same.
+
+diff --git a/batches.py b/batches.py
+index 0747735..7be4351 100644
+--- a/batches.py
++++ b/batches.py
+@@ -6,6 +6,7 @@
+ 
+ writes FOLDER/0, FOLDER/1 and so on, in a new folder. No request waits for a later one, but later ones may fill a batch's gaps.
+ If the program nests, requests with the same key "chat" share their history. One chat's requests must be one client's.
++A request's key "common" says how many of its first tokens the chat's next one may share, if not all.
+ A request that can't be proved still meets the safeguard, in pieces. If even that can't be, it is refused and the exit code is 1.
+ PROMPT has the tokens of a classifier's prompt as a JSON list. The batches then show it.
+ For a judge (spec/ENDS.md, section 11) REQUESTS is a batch of the program that stands in place of PROMPT, and FOLDER also gets the pairs.
+@@ -91,7 +92,7 @@ def main(program, requests, folder, prompt=None):
+                 key: r.get(key)
+                 for key in ["prompt", "reply", "seed", "temperature"]
+                 + ["stops"] * ("stops" in r)
+-                + ["chat"] * batches.nests
++                + ["chat", "common"] * batches.nests
+             }
+             for r in pieces
+         ]
+diff --git a/functions/ends/layout.py b/functions/ends/layout.py
+index 5bb6cd1..9787f09 100644
+--- a/functions/ends/layout.py
++++ b/functions/ends/layout.py
+@@ -172,15 +172,24 @@ def turns(item):
+     return item.get("turns", [item])
+ 
+ 
++def agreed(tokens, prompt):
++    """The spans in which a later prompt has the same tokens. Its last token is its own."""
++    n = min(len(tokens), len(prompt) - 1)
++    return next((i for i in range(n) if tokens[i] != prompt[i]), n) // 32
++
++
+ def nest(requests, longest, extra):
+-    """Makes one item {"turns": [...]} of a chat's turns, as far as each goes on from the one before and all fit so many spans."""
++    """Makes one item {"turns": [...]} of a chat's turns, as far as each goes on from the one before, or parts from it behind a span, and all fit so many spans."""
+     items, latest = [], {}
+     for request in map(dict, reversed(requests)):
+-        chat, tokens, own = request.pop("chat", None), request["prompt"] + request["reply"], spans_of(request, extra)
++        chat, most, own = request.pop("chat", None), request.pop("common", None), spans_of(request, extra)
++        tokens = (request["prompt"] + request["reply"])[:most]
+         later, shared = latest.get(chat), max(
+             own - 1 - (extra + 31) // 32, 0
+         )  # These spans are full in any text that takes so many.
+-        follows = chat is not None and later and later[0]["prompt"][: len(tokens)] == tokens
++        follows = most is None and chat is not None and later and later[0]["prompt"][: len(tokens)] == tokens
++        if chat is not None and later and not follows:  # A chat form may drop a part of its replies, and a question may be asked anew.
++            follows = shared = min(shared, agreed(tokens, later[0]["prompt"]))
+         if follows and own - shared + sum(spans_of(r, extra) for r in later) <= longest:
+             later[:1] = request, later[0] | {"shared": shared}
+         else:
+diff --git a/tests/nest.py b/tests/nest.py
+new file mode 100644
+index 0000000..d7e0782
+--- /dev/null
++++ b/tests/nest.py
+@@ -0,0 +1,85 @@
++# Copyright 2026 The FlashProve-Serve authors
++# SPDX-License-Identifier: Apache-2.0
++"""Nested chats without a model: each request's rows see its own text and no other (spec/ENDS.md, section 7).
++
++    python3 tests/nest.py
++"""
++
++import sys
++from pathlib import Path
++
++import numpy as np
++
++sys.path[:0] = [str(Path(__file__).resolve().parent.parent)]
++from functions.ends import layout
++
++
++def lists_of(requests, cards, slots, spans):
++    """first, depth, parent and last on (card, slot of all spans), as the verifier makes them."""
++    first, depth = np.tile(np.arange(spans), (slots * cards, 1)), np.zeros((slots * cards, spans), int)
++    for r in requests:
++        (slot, s), shared, own = divmod(r["number"], spans), r.get("shared", 0), layout.spans_of(r, r["extra"])
++        assert (first[slot, s : s + own] == np.arange(s, s + own)).all() and not depth[slot, s : s + own].any(), "two requests take a span"
++        assert shared <= (depth[slot, s - 1] + 1 if s else 0) and 32 * shared < len(r["prompt"]), "a request shares too much"
++        first[slot, s : s + own], depth[slot, s : s + own] = s, range(shared, shared + own)
++    parent, last = np.tile(np.arange(spans), (len(first), 1)), np.full_like(first, spans - 1)
++    for own, x, y in zip(depth, parent, last):
++        for s in range(spans):
++            x[s] = max((k for k in range(s) if own[k] < own[s]), default=s)
++            y[s] = min((k - 1 for k in range(s + 1, spans) if own[k] <= own[s]), default=spans - 1)
++    return [x.reshape(slots, cards, spans).swapaxes(0, 1).reshape(cards, -1) for x in (first, depth, parent, last)]
++
++
++def seen(requests, slots, spans):
++    """Holds the text on the path to each request's last span against its own."""
++    first, depth, parent, last = (x.reshape(slots, spans) for x in lists_of(requests, 1, slots, spans))
++    rows, taken = np.full((slots, spans * 32), -1), 0
++    for r in requests:
++        (slot, s), text = divmod(r["number"], spans), (r["prompt"] + r["reply"])[32 * r.get("shared", 0) :]
++        assert 32 * s + len(text) + r["extra"] <= 32 * spans, "a request has no room"
++        rows[slot, 32 * s : 32 * s + len(text)], taken = text, taken + layout.spans_of(r, r["extra"])
++    for r in requests:
++        slot, s = divmod(r["number"], spans)
++        end = s + layout.spans_of(r, r["extra"]) - 1
++        path = [k for k in range(end + 1) if end <= last[slot, k]]
++        assert [*depth[slot, path]] == [*range(len(path))], "a path has a span of each depth"
++        assert all(parent[slot, b] == a for a, b in zip(path, path[1:])), "a span's parent is the one before on its path"
++        text = r["prompt"] + r["reply"]
++        assert [x for k in path for x in rows[slot, 32 * k : 32 * k + 32]][: len(text)] == text, "a request sees another text"
++    return taken
++
++
++def common():
++    """The key "common" bounds the tokens that the next turn shares. Both texts have the first 300, or as many as said."""
++    for most, same, due in (None, 300, 8), (None, 70, 2), (0, 300, 0), (31, 300, 0), (100, 300, 3), (250, 300, 7), (250, 70, 2):
++        earlier = {"prompt": [1] * 300, "reply": [2] * 9, "chat": 1, "common": most}
++        items = layout.nest([earlier, {"prompt": [1] * same + [3] * 99, "reply": [2], "chat": 1}], 64, 3)
++        assert [r.get("shared", 0) for item in items for r in layout.turns(item)] == [0, due], (most, same)
++
++
++def chat(draw, number, turns, most):
++    """Later prompts keep the earlier text, drop a part of the last reply, or ask anew."""
++    past = draw.integers(9, size=draw.integers(1, 99)).tolist()
++    for _ in range(turns):
++        prompt, reply = past + draw.integers(9, size=draw.integers(1, 40)).tolist(), draw.integers(9, size=draw.integers(1, 90)).tolist()
++        if len(prompt + reply) > most:
++            return
++        yield {"prompt": prompt, "reply": reply, "chat": number}
++        past = [prompt + reply, prompt + reply[len(reply) // 2 :], past][draw.choice(3, p=[0.6, 0.3, 0.1])]
++
++
++if __name__ == "__main__":
++    draw, gains = np.random.default_rng(0), []
++    for _ in range(300):
++        spans, extra = int(draw.choice([4, 8, 16, 32])), int(draw.choice([0, 3, 28, 40]))
++        requests = [r for i in range(4) for r in chat(draw, i, 9, 32 * spans - extra)] or [{"prompt": [1], "reply": [1]}]
++        draw.random() < 0.3 and draw.shuffle(requests)
++        items = layout.nest(requests, spans, extra)
++        slots = next(n for n in range(1, 99) if layout.place(items, n, spans, extra))
++        placed = [*layout.lines(layout.place(items, slots, spans, extra))]
++        assert len(placed) == len(requests)
++        gains.append((sum(layout.spans_of(r, extra) for r in requests), seen(placed, slots, spans)))
++    common()
++    alone, nested = map(sum, zip(*gains))
++    assert nested < alone
++    print(f"ok: {alone} spans alone, {nested} nested")

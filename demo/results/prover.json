@@ -1,0 +1,162 @@
+[
+  {
+    "utc": "2026-12-24T08:51:54Z",
+    "requests": 5,
+    "tokens": 1664,
+    "proof_bytes": 11751010,
+    "seconds": {
+      "waited": 1.51,
+      "prove": 100.87,
+      "verify and export": 0.17
+    },
+    "toy": false,
+    "room": "to1K",
+    "ecc": false,
+    "fl2_meter": {
+      "energy_wh": 8.7855,
+      "wall_s": 100.87,
+      "vram": {
+        "card, peak": 102524649472,
+        "card, ahead of the command": 667877376,
+        "command, peak": 101848186880,
+        "other processes, peak": 673185792
+      },
+      "ram": {
+        "cgroup anon + shmem, peak": 22833684480,
+        "cgroup anon + shmem, ahead of the command": 12851306496,
+        "cgroup memory.current with the page cache, peak": 78488530944
+      },
+      "mean_gpu_util": 82.3,
+      "cgroup_cpu_s": 1518.88
+    },
+    "gateway_result": "fl2_shares_too_much"
+  },
+  {
+    "utc": "2026-12-24T08:53:37Z",
+    "requests": 5,
+    "tokens": 1664,
+    "proof_bytes": 11761442,
+    "seconds": {
+      "waited": 0.0,
+      "prove": 98.61,
+      "verify and export": 0.16
+    },
+    "toy": false,
+    "room": "to1K",
+    "ecc": false,
+    "fl2_meter": {
+      "energy_wh": 8.7631,
+      "wall_s": 98.606,
+      "vram": {
+        "card, peak": 102534479872,
+        "card, ahead of the command": 1351811072,
+        "command, peak": 101177098240,
+        "other processes, peak": 673185792
+      },
+      "ram": {
+        "cgroup anon + shmem, peak": 31321464832,
+        "cgroup anon + shmem, ahead of the command": 14535839744,
+        "cgroup memory.current with the page cache, peak": 87035240448
+      },
+      "mean_gpu_util": 83.9,
+      "cgroup_cpu_s": 1099.3
+    },
+    "gateway_result": "fl2_shares_too_much"
+  },
+  {
+    "utc": "2026-12-24T08:55:18Z",
+    "requests": 5,
+    "tokens": 1664,
+    "proof_bytes": 11759522,
+    "seconds": {
+      "waited": 0.0,
+      "prove": 99.87,
+      "verify and export": 0.16
+    },
+    "toy": false,
+    "room": "to1K",
+    "ecc": false,
+    "fl2_meter": {
+      "energy_wh": 8.7763,
+      "wall_s": 99.874,
+      "vram": {
+        "card, peak": 102534479872,
+        "card, ahead of the command": 1351811072,
+        "command, peak": 101177098240,
+        "other processes, peak": 673185792
+      },
+      "ram": {
+        "cgroup anon + shmem, peak": 17150922752,
+        "cgroup anon + shmem, ahead of the command": 11966574592,
+        "cgroup memory.current with the page cache, peak": 73510907904
+      },
+      "mean_gpu_util": 82.7,
+      "cgroup_cpu_s": 944.06
+    },
+    "gateway_result": "hidden_zk_failed"
+  },
+  {
+    "utc": "2026-12-24T08:59:20Z",
+    "requests": 5,
+    "tokens": 1664,
+    "proof_bytes": 11761762,
+    "seconds": {
+      "waited": 0.0,
+      "prove": 100.5,
+      "verify and export": 0.16
+    },
+    "toy": false,
+    "room": "to1K",
+    "ecc": false,
+    "fl2_meter": {
+      "energy_wh": 8.7439,
+      "wall_s": 100.505,
+      "vram": {
+        "card, peak": 102534479872,
+        "card, ahead of the command": 1351811072,
+        "command, peak": 101177098240,
+        "other processes, peak": 673185792
+      },
+      "ram": {
+        "cgroup anon + shmem, peak": 29542371328,
+        "cgroup anon + shmem, ahead of the command": 29486460928,
+        "cgroup memory.current with the page cache, peak": 85965316096
+      },
+      "mean_gpu_util": 82.2,
+      "cgroup_cpu_s": 1109.91
+    },
+    "gateway_result": "released"
+  },
+  {
+    "utc": "2026-12-24T09:05:52Z",
+    "requests": 1,
+    "tokens": 267,
+    "proof_bytes": 11754402,
+    "seconds": {
+      "waited": 0.0,
+      "prove": 101.73,
+      "verify and export": 0.14
+    },
+    "toy": false,
+    "room": "to1K",
+    "ecc": false,
+    "fl2_meter": {
+      "energy_wh": 8.7067,
+      "wall_s": 101.73,
+      "vram": {
+        "card, peak": 102524649472,
+        "card, ahead of the command": 667877376,
+        "command, peak": 101848186880,
+        "other processes, peak": 0
+      },
+      "ram": {
+        "cgroup anon + shmem, peak": 34002530304,
+        "cgroup anon + shmem, ahead of the command": 17663496192,
+        "cgroup memory.current with the page cache, peak": 76297961472
+      },
+      "mean_gpu_util": 81.9,
+      "cgroup_cpu_s": 1225.94
+    },
+    "gateway_result": "released"
+  }
+]

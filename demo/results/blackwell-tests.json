@@ -1,0 +1,2220 @@
+{
+ "what": "Toys of FL2's tests/row.py for one card. Both provers wrote the same bytes if all of 'same' is true. 'yes' are the verdicts on the GPU prover's files, 'flipped' those on its proofs with one bit changed at each of these bytes. 'ms' are the prover's own times.",
+ "card": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 580.95.05, Disabled",
+ "compiler": "CUDA release 12.8, ARCH=120",
+ "GPU prover sha256": "4c913f85da8da8d66d400d5b41bc946b9a3a43804bbb83727d05339ba0b62901",
+ "CPU prover sha256": "64d44f335c07405c36f40027b94a2ed4ee3cefacc8e35bb3e876574f79381d16",
+ "verifier": {
+  "sha256": "d7c08a79691a83c9341c73d357cea71649191910cbb04fed505e16112269aec5",
+  "in FL2's own SUMS as": "x86_64-v4/verifier"
+ },
+ "WebAssembly": {
+  "verifier.wasm sha256": "fb5e2a5c2ab4312134be2010d7c14dafef9f4cd69cd4b60fd0c45d53e697b7b2",
+  "node": "v24.24.0"
+ },
+ "counts": {
+  "verifier": {
+   "toys": 12,
+   "with the CPU prover's bytes throughout": 12,
+   "with YES to every file": 12,
+   "flipped bits": 396,
+   "flipped bits with NO": 396
+  },
+  "WebAssembly": {
+   "toys": 6,
+   "with YES to every file": 6,
+   "flipped bits": 198,
+   "flipped bits with NO": 198
+  },
+  "FL2's tests": {
+   "run": 23,
+   "that ended with 0": 23
+  }
+ },
+ "toys": [
+  {
+   "kind": "bare",
+   "own": 0,
+   "function": "ints",
+   "bytes": {
+    "batch.cards.proof": 2119426,
+    "safeguard.cards.proof": 626842,
+    "weights.cards.proof": 986618
+   },
+   "ms": {
+    "safeguard.cards.proof": 78.439,
+    "weights.cards.proof": 113.638,
+    "batch.cards.proof": 598.741
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      78355,
+      156710,
+      235065,
+      313421,
+      391776,
+      470131,
+      548486,
+      625842,
+      626841
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      123327,
+      246654,
+      369981,
+      493309,
+      616636,
+      739963,
+      863290,
+      985618,
+      986617
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      264928,
+      529856,
+      794784,
+      1059713,
+      1324641,
+      1589569,
+      1854497,
+      2118426,
+      2119425
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "class",
+   "own": 0,
+   "function": "menu",
+   "bytes": {
+    "batch.cards.proof": 2255682,
+    "safeguard.cards.proof": 617634,
+    "weights.cards.proof": 1611178
+   },
+   "ms": {
+    "safeguard.cards.proof": 47.45,
+    "weights.cards.proof": 172.531,
+    "batch.cards.proof": 793.422
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      77204,
+      154408,
+      231612,
+      308817,
+      386021,
+      463225,
+      540429,
+      616634,
+      617633
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      201397,
+      402794,
+      604191,
+      805589,
+      1006986,
+      1208383,
+      1409780,
+      1610178,
+      1611177
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      281960,
+      563920,
+      845880,
+      1127841,
+      1409801,
+      1691761,
+      1973721,
+      2254682,
+      2255681
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "class",
+   "own": 1,
+   "function": "menu",
+   "bytes": {
+    "batch.cards.proof": 2255906,
+    "safeguard.cards.proof": 617970,
+    "weights.cards.proof": 1612106
+   },
+   "ms": {
+    "safeguard.cards.proof": 46.218,
+    "weights.cards.proof": 155.217,
+    "batch.cards.proof": 787.927
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      77246,
+      154492,
+      231738,
+      308985,
+      386231,
+      463477,
+      540723,
+      616970,
+      617969
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      201513,
+      403026,
+      604539,
+      806053,
+      1007566,
+      1209079,
+      1410592,
+      1611106,
+      1612105
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      281988,
+      563976,
+      845964,
+      1127953,
+      1409941,
+      1691929,
+      1973917,
+      2254906,
+      2255905
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "turns",
+   "own": 0,
+   "function": "exact",
+   "bytes": {
+    "batch.cards.proof": 2328618,
+    "safeguard.cards.proof": 618066,
+    "weights.cards.proof": 1051866
+   },
+   "ms": {
+    "safeguard.cards.proof": 45.65,
+    "weights.cards.proof": 80.786,
+    "batch.cards.proof": 933.45
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      77258,
+      154516,
+      231774,
+      309033,
+      386291,
+      463549,
+      540807,
+      617066,
+      618065
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      131483,
+      262966,
+      394449,
+      525933,
+      657416,
+      788899,
+      920382,
+      1050866,
+      1051865
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      291077,
+      582154,
+      873231,
+      1164309,
+      1455386,
+      1746463,
+      2037540,
+      2327618,
+      2328617
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "exact",
+   "own": 0,
+   "function": "exact",
+   "bytes": {
+    "batch.cards.proof": 1675058,
+    "safeguard.cards.proof": 617762,
+    "weights.cards.proof": 1037314
+   },
+   "ms": {
+    "safeguard.cards.proof": 46.603,
+    "weights.cards.proof": 79.298,
+    "batch.cards.proof": 686.081
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      77220,
+      154440,
+      231660,
+      308881,
+      386101,
+      463321,
+      540541,
+      616762,
+      617761
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      129664,
+      259328,
+      388992,
+      518657,
+      648321,
+      777985,
+      907649,
+      1036314,
+      1037313
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      209382,
+      418764,
+      628146,
+      837529,
+      1046911,
+      1256293,
+      1465675,
+      1674058,
+      1675057
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "whole",
+   "own": 0,
+   "function": "hybrid",
+   "bytes": {
+    "batch.cards.proof": 3126370,
+    "safeguard.cards.proof": 617410,
+    "weights.cards.proof": 1397330
+   },
+   "ms": {
+    "safeguard.cards.proof": 44.041,
+    "weights.cards.proof": 124.281,
+    "batch.cards.proof": 842.826
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      77176,
+      154352,
+      231528,
+      308705,
+      385881,
+      463057,
+      540233,
+      616410,
+      617409
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      174666,
+      349332,
+      523998,
+      698665,
+      873331,
+      1047997,
+      1222663,
+      1396330,
+      1397329
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      390796,
+      781592,
+      1172388,
+      1563185,
+      1953981,
+      2344777,
+      2735573,
+      3125370,
+      3126369
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "whole",
+   "own": 1,
+   "function": "hybrid",
+   "bytes": {
+    "batch.cards.proof": 3127522,
+    "safeguard.cards.proof": 618690,
+    "weights.cards.proof": 1395506
+   },
+   "ms": {
+    "safeguard.cards.proof": 45.105,
+    "weights.cards.proof": 121.853,
+    "batch.cards.proof": 968.743
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      77336,
+      154672,
+      232008,
+      309345,
+      386681,
+      464017,
+      541353,
+      617690,
+      618689
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      174438,
+      348876,
+      523314,
+      697753,
+      872191,
+      1046629,
+      1221067,
+      1394506,
+      1395505
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      390940,
+      781880,
+      1172820,
+      1563761,
+      1954701,
+      2345641,
+      2736581,
+      3126522,
+      3127521
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "judge",
+   "own": 0,
+   "function": "ints",
+   "bytes": {
+    "batch.cards.proof": 3157250,
+    "safeguard.cards.proof": 517186,
+    "weights.cards.proof": 986618
+   },
+   "ms": {
+    "safeguard.cards.proof": 81.736,
+    "weights.cards.proof": 97.719,
+    "batch.cards.proof": 609.703
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      64648,
+      129296,
+      193944,
+      258593,
+      323241,
+      387889,
+      452537,
+      516186,
+      517185
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      123327,
+      246654,
+      369981,
+      493309,
+      616636,
+      739963,
+      863290,
+      985618,
+      986617
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      394656,
+      789312,
+      1183968,
+      1578625,
+      1973281,
+      2367937,
+      2762593,
+      3156250,
+      3157249
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "chats",
+   "own": 0,
+   "function": "ints",
+   "bytes": {
+    "batch.cards.proof": 2120866,
+    "safeguard.cards.proof": 626106,
+    "weights.cards.proof": 986618
+   },
+   "ms": {
+    "safeguard.cards.proof": 42.745,
+    "weights.cards.proof": 103.121,
+    "batch.cards.proof": 593.003
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      78263,
+      156526,
+      234789,
+      313053,
+      391316,
+      469579,
+      547842,
+      625106,
+      626105
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      123327,
+      246654,
+      369981,
+      493309,
+      616636,
+      739963,
+      863290,
+      985618,
+      986617
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      265108,
+      530216,
+      795324,
+      1060433,
+      1325541,
+      1590649,
+      1855757,
+      2119866,
+      2120865
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "none",
+   "own": 0,
+   "function": "ints",
+   "bytes": {
+    "batch.cards.proof": 2116082,
+    "safeguard.cards.proof": 515194,
+    "weights.cards.proof": 986618
+   },
+   "ms": {
+    "safeguard.cards.proof": 47.025,
+    "weights.cards.proof": 98.384,
+    "batch.cards.proof": 650.491
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      64399,
+      128798,
+      193197,
+      257597,
+      321996,
+      386395,
+      450794,
+      514194,
+      515193
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      123327,
+      246654,
+      369981,
+      493309,
+      616636,
+      739963,
+      863290,
+      985618,
+      986617
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      264510,
+      529020,
+      793530,
+      1058041,
+      1322551,
+      1587061,
+      1851571,
+      2115082,
+      2116081
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "stated",
+   "own": 0,
+   "function": "ints",
+   "bytes": {
+    "batch.cards.proof": 2156290,
+    "safeguard.cards.proof": 624194,
+    "weights.cards.proof": 986618
+   },
+   "ms": {
+    "safeguard.cards.proof": 43.272,
+    "weights.cards.proof": 101.601,
+    "batch.cards.proof": 637.891
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      78024,
+      156048,
+      234072,
+      312097,
+      390121,
+      468145,
+      546169,
+      623194,
+      624193
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      123327,
+      246654,
+      369981,
+      493309,
+      616636,
+      739963,
+      863290,
+      985618,
+      986617
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      269536,
+      539072,
+      808608,
+      1078145,
+      1347681,
+      1617217,
+      1886753,
+      2155290,
+      2156289
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "ten",
+   "own": 0,
+   "function": "ints",
+   "bytes": {
+    "batch.cards.proof": 2128010,
+    "safeguard.cards.proof": 625434,
+    "weights.cards.proof": 986618
+   },
+   "ms": {
+    "safeguard.cards.proof": 45.696,
+    "weights.cards.proof": 96.076,
+    "batch.cards.proof": 587.001
+   },
+   "same": {
+    "batch.proof": true,
+    "layout": true,
+    "openings": true,
+    "receipts": true,
+    "safeguard.proof": true,
+    "weights.proof": true,
+    "keep/guard.index/index.seal": true,
+    "keep/guard.index.seal": true,
+    "keep/index/index.seal": true,
+    "keep/index.seal": true,
+    "keep/public/safeguard.names": true,
+    "keep/public/weights.names": true,
+    "keep/ranges.index/index.seal": true,
+    "keep/ranges.index.seal": true
+   },
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      78179,
+      156358,
+      234537,
+      312717,
+      390896,
+      469075,
+      547254,
+      624434,
+      625433
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      123327,
+      246654,
+      369981,
+      493309,
+      616636,
+      739963,
+      863290,
+      985618,
+      986617
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      266001,
+      532002,
+      798003,
+      1064005,
+      1330006,
+      1596007,
+      1862008,
+      2127010,
+      2128009
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  }
+ ],
+ "toys by WebAssembly": [
+  {
+   "kind": "bare",
+   "own": 0,
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      78355,
+      156710,
+      235065,
+      313421,
+      391776,
+      470131,
+      548486,
+      625842,
+      626841
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      123327,
+      246654,
+      369981,
+      493309,
+      616636,
+      739963,
+      863290,
+      985618,
+      986617
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      264928,
+      529856,
+      794784,
+      1059713,
+      1324641,
+      1589569,
+      1854497,
+      2118426,
+      2119425
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "class",
+   "own": 0,
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      77204,
+      154408,
+      231612,
+      308817,
+      386021,
+      463225,
+      540429,
+      616634,
+      617633
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      201397,
+      402794,
+      604191,
+      805589,
+      1006986,
+      1208383,
+      1409780,
+      1610178,
+      1611177
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      281960,
+      563920,
+      845880,
+      1127841,
+      1409801,
+      1691761,
+      1973721,
+      2254682,
+      2255681
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "class",
+   "own": 1,
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      77246,
+      154492,
+      231738,
+      308985,
+      386231,
+      463477,
+      540723,
+      616970,
+      617969
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      201513,
+      403026,
+      604539,
+      806053,
+      1007566,
+      1209079,
+      1410592,
+      1611106,
+      1612105
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      281988,
+      563976,
+      845964,
+      1127953,
+      1409941,
+      1691929,
+      1973917,
+      2254906,
+      2255905
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "turns",
+   "own": 0,
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      77258,
+      154516,
+      231774,
+      309033,
+      386291,
+      463549,
+      540807,
+      617066,
+      618065
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      131483,
+      262966,
+      394449,
+      525933,
+      657416,
+      788899,
+      920382,
+      1050866,
+      1051865
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      291077,
+      582154,
+      873231,
+      1164309,
+      1455386,
+      1746463,
+      2037540,
+      2327618,
+      2328617
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "exact",
+   "own": 0,
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      77220,
+      154440,
+      231660,
+      308881,
+      386101,
+      463321,
+      540541,
+      616762,
+      617761
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      129664,
+      259328,
+      388992,
+      518657,
+      648321,
+      777985,
+      907649,
+      1036314,
+      1037313
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      209382,
+      418764,
+      628146,
+      837529,
+      1046911,
+      1256293,
+      1465675,
+      1674058,
+      1675057
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  },
+  {
+   "kind": "chats",
+   "own": 0,
+   "yes": {
+    "cards/index.seal": true,
+    "cards/guard.index.seal": true,
+    "safeguard.cards.proof": true,
+    "cards/ranges.index.seal": true,
+    "weights.cards.proof": true,
+    "batch.cards.proof": true
+   },
+   "flipped": {
+    "safeguard.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      78263,
+      156526,
+      234789,
+      313053,
+      391316,
+      469579,
+      547842,
+      625106,
+      626105
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "weights.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      123327,
+      246654,
+      369981,
+      493309,
+      616636,
+      739963,
+      863290,
+      985618,
+      986617
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    },
+    "batch.cards.proof": {
+     "bytes": [
+      7,
+      1000,
+      265108,
+      530216,
+      795324,
+      1060433,
+      1325541,
+      1590649,
+      1855757,
+      2119866,
+      2120865
+     ],
+     "verdicts": [
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO",
+      "NO"
+     ]
+    }
+   }
+  }
+ ],
+ "FL2's tests": {
+  "field": {
+   "exit": 0,
+   "last line": "wrong: 0 on the host, 0 on the card"
+  },
+  "carryless": {
+   "exit": 0,
+   "last line": "in G: 49 billion products a second"
+  },
+  "exact_product": {
+   "exit": 0,
+   "last line": "930816 sums equal, 223679 of them long"
+  },
+  "hybrid_product": {
+   "exit": 0,
+   "last line": "1396224 sums equal, 275559 of them long"
+  },
+  "instructions": {
+   "exit": 0,
+   "last line": "ok"
+  },
+  "health": {
+   "exit": 0,
+   "last line": "tested in 0.4 s"
+  },
+  "ops": {
+   "exit": 0,
+   "last line": "seals.1: ok"
+  },
+  "binary": {
+   "exit": 0,
+   "last line": "1.1: ok"
+  },
+  "packed": {
+   "exit": 0,
+   "last line": "equal"
+  },
+  "places": {
+   "exit": 0,
+   "last line": "chunks-1: equal"
+  },
+  "entries": {
+   "exit": 0,
+   "last line": "35 of 35 buffers are right"
+  },
+  "parts": {
+   "exit": 0,
+   "last line": "the same proof with padding skipped and with plain rounds"
+  },
+  "exact_ends": {
+   "exit": 0,
+   "last line": "zero is right, with 0.0000 boxed"
+  },
+  "exact_attend": {
+   "exit": 0,
+   "last line": "wild equal"
+  },
+  "exact_attend_long": {
+   "exit": 0,
+   "last line": "ordinary equal"
+  },
+  "exact_linear": {
+   "exit": 0,
+   "last line": "usual equal; rare equal; steep equal; wild equal; sparse equal; tiny equal; least equal; huge equal; ties equal; aligned equal; zero equal"
+  },
+  "hybrid_linear": {
+   "exit": 0,
+   "last line": "usual equal; rare equal; steep equal; wild equal; sparse equal; tiny equal; least equal; huge equal; ties equal; aligned equal; zero equal"
+  },
+  "scan_calls": {
+   "exit": 0,
+   "last line": "usual equal; rare equal; dead equal; steep equal; wild equal; sparse equal; least equal; small equal; huge equal; ties equal; aligned equal; zero equal"
+  },
+  "exact_partsums": {
+   "exit": 0,
+   "last line": "39 sums; wrong: []"
+  },
+  "limbs_mixed": {
+   "exit": 0,
+   "last line": "the CPU prover's bytes"
+  },
+  "limbs_largest": {
+   "exit": 0,
+   "last line": "the CPU prover's bytes"
+  },
+  "counts": {
+   "exit": 0,
+   "last line": "1: the GPU prover writes the same 3215122 bytes"
+  },
+  "care": {
+   "exit": 0,
+   "last line": "passed"
+  }
+ }
+}
