@@ -1,41 +1,46 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One extra token · FlashProve Serve</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlashProve Serve · Verify a signed answer</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="compare.css">
-<script type="module" src="compare.mjs"></script>
-</head>
+<link rel="stylesheet" href="live/page.css"><script type="module" src="live/page.mjs"></script></head>
 <body>
-<header><a class="brand" href="./"><img src="mark.svg" alt="">FlashProve <b>Serve</b></a>
-<nav><a href="split.html">Two-host trial</a><a class="edit" href="lab.html">Edit an answer</a><a href="chat.html">Multi-turn</a></nav></header>
+<header>FlashProve Serve <span><a href="comparison/index.html">Compare two checks ↗</a></span></header>
 <main>
-<div class="kicker"><span></span>Offline replay &nbsp; / &nbsp; DeepSeek-R1-Distill-Llama-8B</div>
-<h1>Which receipt holds up?</h1>
-<p class="lead">One API response. The operator signed the original receipt, then signed a test copy claiming one more private reasoning token.</p>
-<div class="pair">
-<article id="a">
-<div class="label">A &nbsp; / &nbsp; Original receipt</div>
-<div class="num"><strong>447</strong><span>hidden reasoning<br>tokens</span></div>
-<div class="check"><span>Provider signature</span><b id="a-sig">Unchecked</b></div>
-<div class="check"><span>Bill vs. receipt</span><b id="a-bill">Unchecked</b></div>
-<div class="proof"><span>Proof check</span><b id="a-result">Unchecked</b></div>
-</article>
-<article id="b">
-<div class="label">B &nbsp; / &nbsp; Signed test receipt</div>
-<div class="num"><strong>448</strong><span>hidden reasoning<br>tokens</span></div>
-<div class="check"><span>Provider signature</span><b id="b-sig">Unchecked</b></div>
-<div class="check"><span>Bill vs. receipt</span><b id="b-bill">Unchecked</b></div>
-<div class="proof"><span>Proof check</span><b id="b-result">Unchecked</b></div>
-</article>
+<section id="experiment">
+<div class="cap">01 &nbsp; / &nbsp; Controlled test &nbsp; · &nbsp; DeepSeek-R1-Distill-Llama-8B</div>
+<h1>Did your LLM provider serve the model you paid for?</h1>
+<p class="intro">We changed one digit before signing a test reply. The customer saw “3 plus 4 equals 8.” Verify the evidence to see which digit the committed model would have chosen at that position.</p>
+<div id="launch">
+<div class="flow">
+<div><b>256</b> signed streams</div><i>→</i><div><b>60</b> selected calls</div><i>→</i><div><b>3</b> proof batches</div>
 </div>
-<div class="action"><button id="go" disabled>Loading evidence…</button><p id="why" role="status">Loading two signed receipts and the original proofs.</p></div>
-<details><summary>Inspect the request, answer and verification steps</summary><section>
-<h2>Customer record</h2><p id="question"></p><p id="answer"></p><p id="pin"></p>
-<div id="steps"></div>
-</section></details>
-<p class="fine">Recorded vLLM call · 7,791 tokens · 8K profile · approximate whole-reply score [2516, 0, 1]. The proof checks consistency with the pinned reference computation. It cannot establish the answer’s factual accuracy or the price charged. Experimental unkept key, ECC off. <a href="README.md">Evidence notes</a></p>
-<footer>FlashProve Serve &nbsp; / &nbsp; Independent developer preview &nbsp; / &nbsp; <a href="notices/NOTICE.txt">Built with Llama</a></footer>
-</main></body></html>
+<div class="actions"><button disabled id="run">Verify locally &nbsp; ↗</button><div><div id="state" role="status">Check all receipts and open the edited reply.</div><small>Runs on this device. No GPU or API key. Allow a minute.</small></div></div>
+</div>
+<p id="error" role="alert"></p>
+</section>
+<section id="outcome" hidden>
+<div class="cap">02 &nbsp; / &nbsp; Verified results</div>
+<div id="numbers"></div>
+<div class="fields">
+<label>Filter<select id="filter"><option value="all">All receipts</option><option value="alert">Mismatch · alert</option><option value="review">Mismatch · review</option><option value="exact">Exact</option><option value="unresolved">Unresolved</option><option value="skip">Not sampled</option></select></label>
+<label>Signed request<select id="response"></select></label>
+</div>
+<article>
+<div class="bar"><strong id="decision"></strong><code id="receipt"></code></div>
+<div class="label">Customer prompt</div><h2 id="prompt"></h2>
+<div class="label">Returned text</div><p id="answer"></p>
+<div id="split" hidden>
+<div class="label" id="pos"></div><div id="prefix"></div>
+<div class="compare"><div><span>Delivered</span><code id="served"></code></div><div><span id="alternative">Committed choice</span><code id="reference"></code></div></div>
+</div>
+<p id="explain"></p><small id="info"></small>
+</article>
+</section>
+<section class="scope">
+<div class="cap">How to read the evidence</div>
+<p>One different, exactly certified token suffices for a mismatch. A second bound decides whether to alert or leave it for review. Exact covers the full ordinary visible body. An unresolved or unsampled answer gets no assurance.</p>
+<p>The target is a pinned integer model at temperature zero. Honest serving can differ numerically. The proofs identify neither the original hardware nor the cause of a difference. They do not judge factual accuracy.</p>
+<details><summary>What needs independent trust?</summary><p>Verify the release, verifier code, setup and model commitments independently. The sample log and intervention labels describe this experiment. Signatures and proofs alone cannot attest to random sampling or routing. The example uses DeepSeek-R1-Distill-Llama-8B. Built with Llama.</p><div class="label">Profile SHA-256</div><code id="pin"></code></details>
+</section></main>
+<footer>FlashProve Serve · Local WebAssembly Verifier · Apache 2.0</footer>
+</body></html>

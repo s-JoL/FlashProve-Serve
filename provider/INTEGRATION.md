@@ -1,4 +1,4 @@
-# FlashProve Serve · vLLM provider pilot
+# FlashProve Serve · vLLM Integration Guide
 
 Serve a normal Chat Completions request, return a signed receipt, then prove a sample chosen on the customer's machine. The customer can also request a proof for one earlier response. The provider must participate. A customer cannot add this to an arbitrary API after the fact.
 
@@ -10,13 +10,13 @@ existing OpenAI SDK → customer adapter (127.0.0.1:8181) → provider gateway �
                         └ native verification ← bundles ←───┴ FL2 + HiddenZK proving pool
 ```
 
-Keep production vLLM on its own inference hosts. Run the gateway and proving pool on a separate provider host with an authenticated private connection to vLLM. The example assumes a private tunnel to vLLM at 127.0.0.1:8000. It keeps the gateway private too. Expose neither port to the public. This is a single-account pilot.
+Keep production vLLM on its own inference hosts. Run the gateway and proving pool on a separate provider host with an authenticated private connection to vLLM. The example assumes a private tunnel to vLLM at 127.0.0.1:8000. It keeps the gateway private too. Expose neither port to the public. This guide covers a single-account deployment.
 
 ## Provider setup
 
 Use the full DeepSeek-R1-Distill-Llama-8B BF16 model. The gateway needs the model's matching tokenizer and template. Use the gateway, sampler, client and engine from the same source revision, with the token mapping described below. The gateway gives each independent request its own chat id so a nesting-capable prover cannot merge separate customers' prompts into one chat. Use this archive in a fresh environment. Do not combine its wheel with a different install of fl2serve-client, fl2serve-gateway or fl2-noise.
 
-1. On the inference host, install the sampler in the **vLLM environment**. Keep the service's ordinary production launch flags and add the flags below on a canary replica. The sampler operates on requests carrying FL2 parameters. A service with no logits processor cannot serve this profile's nonzero temperatures.
+1. On the inference host, install the sampler in the **vLLM environment**. Keep the service's ordinary production launch flags and add the flags below on a dedicated replica. The sampler operates on requests carrying FL2 parameters. A service with no logits processor cannot serve this profile's nonzero temperatures.
 
 ```bash
 python -m pip install ./gateway/vllm_noise
@@ -26,30 +26,30 @@ vllm serve "$MODEL" --host 127.0.0.1 --port 8000 --served-model-name ds-r1-8b \
   --logits-processors fl2_noise.processor:FL2Sampler
 ```
 
-2. On the proof host, use a prepared FlashProve Serve installation. This requires a committed site matching the actual model, its public verifier kit, the GPU prover, SP1 artifacts, the pinned HiddenZK guest and both verifiers. The integration archive does not contain weights, proving keys, site state, CUDA builds or credentials. The layout below follows `engine/live/live.sh`. The FL2 site must support 16 slots and up to 996 tokens per slot. The example template passes `--without-ecc` for the experimental GPU. Review that option for your hardware.
+2. On the proof host, use a prepared FlashProve Serve installation. This requires a committed site matching the actual model, its public verifier kit, the GPU prover, SP1 artifacts, the pinned HiddenZK guest and both verifiers. The integration archive does not contain weights, proving keys, site state, CUDA builds or credentials. The layout below follows `engine/live/live.sh`. The FL2 site must support 16 batch slots and up to 996 tokens per slot. The example template passes `--without-ecc` for the experimental GPU. Review that option for your hardware.
 
 ```bash
 set -eu
 umask 077
-export B=/path/to/prepared/fp-serve
-export FP_BASE="$B" LIVE="$B/v2/provider-pilot" SYSTEM=/private/provider/instruction.txt
+export BASE=/srv/flashprove-serve
+export FP_BASE="$BASE" LIVE="$BASE/service" SYSTEM=/private/provider/instruction.txt
 export PORT=8122 ID=deepseek-r1-distill-llama-8b@provider1
-export XDG_STATE_HOME="$B/v2/state" TMPDIR="$B/tmp"
+export XDG_STATE_HOME="$BASE/state" TMPDIR="$BASE/tmp"
 export PYTHONPATH="$PWD/gateway:$PWD/client:$PWD/gateway/vllm_noise"
 export RAYON_NUM_THREADS=32 GOMAXPROCS=32
-PY="$B/vllm-uv/bin/python"
+PY="$BASE/vllm-uv/bin/python"
 "$PY" -m pip install dist/*.whl nvidia-ml-py
 P="$LIVE/private/online"
 # If the private upstream requires authentication, supply VLLM_API_KEY via your secret manager.
-"$B/vllm-uv/bin/flashprove-serve" preflight --vllm http://127.0.0.1:8000
+"$BASE/vllm-uv/bin/flashprove-serve" preflight --vllm http://127.0.0.1:8000
 bash engine/live/live.sh online pin
-"$B/vllm-uv/bin/flashprove-serve" configure --template "$P/gateway.toml" --config "$P/provider.toml" \
-  --lock "$B/locks/gpu.lock" --vllm http://127.0.0.1:8000
+"$BASE/vllm-uv/bin/flashprove-serve" configure --template "$P/gateway.toml" --config "$P/provider.toml" \
+  --lock "$BASE/locks/gpu.lock" --vllm http://127.0.0.1:8000
 "$PY" -m fl2serve profile "$P/provider.toml" | head -c -1 | sha256sum
-"$B/vllm-uv/bin/flashprove-serve" start --config "$P/provider.toml"
+"$BASE/vllm-uv/bin/flashprove-serve" start --config "$P/provider.toml"
 ```
 
-Use the original weights at $B/models/DeepSeek-R1-Distill-Llama-8B. The pin step runs engine/numbered.py. Check that $LIVE/online/swap reads 2822,3775 and the generated model directory contains numbers.json. The gateway and sampler translate between these IDs and the original checkpoint. The proof command must have --numbered. Give the client only tokenizer.json and tokenizer_config.json copied from $LIVE/online/model, dereferencing links. Never distribute the directory itself. The SHA-256 of the new tokenizer.json must be 7d2e3d8f7aec4b3f7d8ef32d819adae213474f27087c534d18b324c0fd59a658. Re-pin the profile before collecting new traffic. The old profile is for historical replay only.
+Use the original weights at `$BASE/models/DeepSeek-R1-Distill-Llama-8B`. The pin step runs `engine/numbered.py`. Check that `$LIVE/online/swap` reads `2822,3775` and the generated model directory contains `numbers.json`. The gateway and sampler translate between these IDs and the original checkpoint. The proof command must have `--numbered`. Give the client only `tokenizer.json` and `tokenizer_config.json` copied from `$LIVE/online/model`, dereferencing links. Never distribute the directory itself. The SHA-256 of the new `tokenizer.json` must be `7d2e3d8f7aec4b3f7d8ef32d819adae213474f27087c534d18b324c0fd59a658`. Re-pin the profile before collecting new traffic.
 
 Run pin and configure once for a fresh directory. Use only the last line to restart with the same environment. The operator checks a malformed temperature and 32 public test tokens using the sampler's reference rule before serving. This catches common setup errors. It does not establish the identity of the weights. Provision the final profile digest, public kit from `$LIVE/online/pins/kit`, model identity and gateway credential from `$P/gateway.token` separately to the customer. Confirm the expected weight and safeguard commitments independently. Keep the provider's signing key, private prompts, witnesses and generated config private.
 
@@ -65,7 +65,7 @@ python -m pip install dist/*.whl
 mkdir -p private
 fl2serve pin --url "$GATEWAY" --model "$MODEL" --fl2-key "$KIT" --sha256 "$PIN" private/profile
 test -s private/local.token || openssl rand -hex 32 > private/local.token
-export PILOT_TOKEN="$(cat private/local.token)"
+export FL2SERVE_LOCAL_TOKEN="$(cat private/local.token)"
 flashprove-serve client --gateway "$GATEWAY" --profile private/profile --pin "$PIN" \
   --state private/state --fl2 "$VERIFIER" --fl2hz "$FL2HZ" \
   --window 100 --draws 1 --allow-requested
@@ -77,7 +77,7 @@ Keep the same state across restarts. Changing the pin or draw policy requires a 
 from openai import OpenAI
 import os
 
-sdk = OpenAI(base_url="http://127.0.0.1:8181/v1", api_key=os.environ["PILOT_TOKEN"], max_retries=0)
+sdk = OpenAI(base_url="http://127.0.0.1:8181/v1", api_key=os.environ["FL2SERVE_LOCAL_TOKEN"], max_retries=0)
 answer = sdk.chat.completions.create(
     model="ds-r1-8b", messages=[{"role": "user", "content": "What is 17 + 25?"}],
     temperature=0.7, max_tokens=650,
@@ -85,7 +85,7 @@ answer = sdk.chat.completions.create(
 print(answer.id, answer.choices[0].message.content, answer.usage)
 ```
 
-Save `answer.id` as ID in a separate terminal with the same environment for a later audit. Each command below reads `PILOT_TOKEN`. An explicit audit can consume provider compute and budget.
+Save `answer.id` as `ID` in a separate terminal with the same environment for a later audit. Each command below reads `FL2SERVE_LOCAL_TOKEN` (legacy `PILOT_TOKEN` is also accepted). An explicit audit can consume provider compute and budget.
 
 ```bash
 flashprove-serve query --id "$ID"
@@ -106,7 +106,7 @@ All local API routes require the local bearer credential. The console assets are
 * A complete window includes successful signed requests in local completion order. Sampling uses the OS random source without replacement. The transaction persists the exact draw and a digest of the roster before contacting the provider. This is a private client decision, with no publicly verifiable randomness claim.
 * The adapter never substitutes a new receipt for a failed selection. Unfinished windows stay open across restarts. A slow account may need a targeted audit before provider retention expires. The sample rate counts requests, so token coverage varies. A refused challenge can leave a selected request unresolved.
 * `SIGNED` means a valid receipt. `VERIFIED` in an audit requires real-key FL2 and any required HiddenZK checks. A nonzero score can pass. This is a model-consistency and count check, with no claim about answer correctness, exact execution, wall time or price. `REJECTED` and `FAULT_OR_UNSETTLED` stay separate. Never extrapolate five verdicts to the other 95.
-* The supported surface is single-turn plain text Chat Completions with a fixed profile, temperatures 0, 0.7 or 1, and streaming or non-streaming output. The 996-token ceiling includes hidden system, prompt and reply. Tool calls, multimodal messages, customer isolation across tenants, automatic rotation, cluster failover and public ingress are outside the pilot.
+* The supported surface is single-turn plain text Chat Completions with a fixed profile, temperatures 0, 0.7 or 1, and streaming or non-streaming output. The 996-token ceiling includes hidden system, prompt and reply. Tool calls, multimodal messages, customer isolation across tenants, automatic rotation, cluster failover and public ingress are outside the current scope.
 
 ## Reproducing the workload
 

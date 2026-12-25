@@ -1,4 +1,4 @@
-import {PIN,NAMES} from "./pin.mjs";
+import {NAMES} from "./pin.mjs";
 import {readStream,sha256,check,FIELDS} from "../js/check.mjs";
 import {canonical,utf8} from "../js/wire.mjs";
 import {start} from "../js/verifiers.mjs";
@@ -21,9 +21,9 @@ function sameStream(record,profile,receipt){
     u.total_tokens===counts.total && u.completion_tokens_details?.reasoning_tokens===counts.hidden_reasoning &&
     u.prompt_tokens_details?.cached_tokens===counts.cached;
 }
-export async function init(read) {
+export async function initPinned(read,profilePin,temperature) {
   const files=Object.fromEntries(await Promise.all(NAMES.map(async n=>["profile/"+n,await read("profile/"+n)])));
-  insist(await sha256(files["profile/profile.json"])===PIN,"Wrong profile");
+  insist(await sha256(files["profile/profile.json"])===profilePin,"Wrong profile");
   const profile=json(files["profile/profile.json"]);
   insist(profile.fl2.toy===false&&profile.tokenizer.sha256==="7d2e3d8f7aec4b3f7d8ef32d819adae213474f27087c534d18b324c0fd59a658","Wrong model");
   insist(await sha256(files["profile/tokenizer.json"])===profile.tokenizer.sha256,"Tokenizer differs");
@@ -34,8 +34,8 @@ export async function init(read) {
   async function verify(record,bundle=null){
     const {asked,body,stream}=record;
     const input=utf8(body), sse=utf8(stream), r=readStream(sse),req=JSON.parse(body);
-    insist(asked.profile_sha256===PIN&&await sha256(input)===asked.request_sha256,"Changed request");
-    insist(req.model===profile.served_model && req.messages.length===1&&req.messages[0].role==="user"&&req.stream===true&&req.temperature===0.7,"Unexpected request");
+    insist(asked.profile_sha256===profilePin&&await sha256(input)===asked.request_sha256,"Changed request");
+    insist(req.model===profile.served_model && req.messages.length===1&&req.messages[0].role==="user"&&req.stream===true&&req.temperature===temperature,"Unexpected request");
     insist(r.receipt.req_id===record.id && /^[a-f0-9]{32}$/.test(record.id),"Mismatched response");
     const consistent=sameStream(record,profile,r.receipt);
     const parts={...files,"record/asked.json":bytes(asked),"record/request.body":input,"record/stream.sse":sse,"bill.json":bytes(r.receipt.usage)};

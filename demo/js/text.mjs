@@ -81,6 +81,25 @@ export function tokenizer(raw) {
     require(offset===bytes.length,"Reply length differs from the recorded frames");
     return ids;
   }
-  cached={raw,prompt,rebuild};
+  let dictionary;
+  function render(ids) {
+    if(!dictionary){
+      dictionary=[];
+      for(const [piece,id] of Object.entries(vocab))dictionary[id]=piece;
+    }
+    const bytes=[];
+    for(const id of ids){
+      if(!Number.isSafeInteger(id)||dictionary[id]===undefined)throw Error("Unrecognized ordinary token");
+      for(const symbol of dictionary[id]){
+        const value=alphabet.indexOf(symbol);
+        if(value===-1)throw Error("Unrecognized vocabulary byte");
+        bytes.push(value);
+      }
+    }
+    const rawBytes=new Uint8Array(bytes);
+    try{return new TextDecoder("utf-8",{fatal:true}).decode(rawBytes);}
+    catch{return "bytes "+bytes.map(x=>x.toString(16).padStart(2,"0")).join(" ");}
+  }
+  cached={raw,prompt,rebuild,render};
   return cached;
 }

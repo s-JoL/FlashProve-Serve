@@ -1,269 +1,278 @@
-\documentclass[11pt,letterpaper]{article}
-\usepackage[margin=1.16in,top=1.08in,bottom=1.04in,headheight=15pt,headsep=15pt]{geometry}
+% SPDX-License-Identifier: Apache-2.0
+\documentclass[10pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,newtxtext,newtxmath}
-\usepackage{fontspec}
-\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,Scale=0.94]
-\usepackage{microtype,booktabs,tabularx,array,xcolor,fancyhdr}
-\usepackage{hyperref}
-\definecolor{link}{HTML}{164EB0}
-\definecolor{quiet}{HTML}{515358}
-\hypersetup{colorlinks=true,urlcolor=link,linkcolor=black,pdftitle={FlashProve Serve: auditing a language model API after delivery},pdfauthor={FlashProve Serve contributors}}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\sffamily\small\color{quiet}FlashProve Serve \quad Auditing a language model API after delivery}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{.3pt}
-\setlength{\parindent}{0pt}\setlength{\parskip}{4.25pt}
-\setlength{\emergencystretch}{1.5em}
-\newcommand{\sect}[2]{\phantomsection\label{#1}\pdfbookmark[1]{#2}{bookmark#1}{\sffamily\bfseries\Large #2\par}\smallskip}
-\newcommand{\sub}[1]{\par\medskip{\sffamily\bfseries\large #1\par}\smallskip}
-\newcommand{\tocrow}[2]{\hyperref[#1]{#2\dotfill\pageref{#1}}\par}
-\newcommand{\file}[2]{\href{https://github.com/s-JoL/FlashProve-Serve/blob/main/#1}{#2}}
-\newcommand{\hr}{\par\noindent{\color{quiet}\rule{\linewidth}{.45pt}}\par}
-\newcommand{\note}[1]{{\small\color{quiet}#1\par}}
-\newcommand{\mono}[1]{{\small\texttt{#1}}}
-\renewcommand{\arraystretch}{1.11}
-\raggedbottom\frenchspacing
+\usepackage{mathpazo}
+\usepackage[scaled=0.90]{helvet}
+\usepackage[scaled=0.88]{inconsolata}
+\usepackage{microtype}
+\usepackage[margin=0.92in,top=0.95in,bottom=0.95in,headheight=20pt,headsep=10pt,footskip=24pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,array,xcolor,fancyhdr,titlesec}
+\usepackage[font=small,labelfont={bf,sf},textfont=rm,skip=6pt]{caption}
+\usepackage{url}
+
+\definecolor{pine}{HTML}{106452}
+\definecolor{coal}{HTML}{183933}
+\definecolor{muted}{HTML}{52645F}
+\definecolor{rulecol}{HTML}{D0D8D2}
+\definecolor{tint}{HTML}{F7F6EF}
+
+\usepackage[colorlinks=true,linkcolor=pine,citecolor=pine,urlcolor=pine]{hyperref}
+\hypersetup{
+  pdftitle={FlashProve Serve: Where a Signed LLM Reply Differs},
+  pdfauthor={Liang Song}
+}
+\urlstyle{same}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\_\do\-}\makeatother
+
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\intextsep}{10pt}
+\renewcommand{\arraystretch}{1.24}
+
+% Section typography
+\titleformat{\section}
+  {\large\sffamily\bfseries\color{coal}}
+  {\color{pine}\thesection\enspace}
+  {0pt}
+  {}
+  [\vspace{2pt}{\color{rulecol}\titlerule[0.6pt]}]
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+
+% Running headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{muted}FlashProve Serve}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}Where a Signed LLM Reply Differs}
+\fancyfoot[C]{\footnotesize\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecol}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\sffamily\color{muted}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\newcommand{\head}[1]{\par\vspace{3.5pt}\textbf{#1.}\enspace}
+\newcommand{\parttitle}[1]{\section{#1}}
+\newcommand{\pic}[2]{%
+  \begin{figure}[htbp]
+    \centering
+    \setlength{\fboxsep}{0pt}%
+    \setlength{\fboxrule}{0.5pt}%
+    \fcolorbox{rulecol}{white}{\includegraphics[width=0.98\linewidth]{figures/#1.pdf}}%
+    \caption{#2}
+  \end{figure}%
+}
+\newtheorem{prop}{Proposition}
+
 \begin{document}
 \thispagestyle{plain}
-{\sffamily\bfseries\fontsize{23}{26}\selectfont FlashProve Serve: auditing a language\\model API after delivery\par}
-{\sffamily FlashProve Serve contributors \quad\textcolor{quiet}{December 2026}\par}
-\hr
-{\sffamily\bfseries\large Contents\par}
-{\sffamily\small\setlength{\parskip}{3.4pt}
-\tocrow{record}{1. What can a customer verify?}
-\tocrow{split}{2. Checking a reply with private tokens}
-\tocrow{turns}{3. Shared prefixes in a conversation}
-\tocrow{sample}{4. Selecting requests after delivery}
-\tocrow{hosts}{5. Serving during proof generation}
-\tocrow{limits}{6. Limitations and open questions}
-\tocrow{replay}{Appendix. Reproducing the experiments and references}
+
+% Editorial title header
+{\color{pine}\rule{\linewidth}{1.6pt}}
+\vspace{10pt}
+\begin{center}
+{\sffamily\footnotesize\bfseries\color{pine} TECHNICAL REPORT \quad$\cdot$\quad DECEMBER 2026}\\[6pt]
+{\LARGE\bfseries\color{coal} FlashProve Serve: Where a Signed LLM Reply Differs}\\[10pt]
+{\large Liang Song}\\[3pt]
+{\small\sffamily\color{muted} Independent Researcher \quad$\cdot$\quad \href{https://github.com/s-JoL/FlashProve-Serve}{github.com/s-JoL/FlashProve-Serve}}
+\end{center}
+\vspace{4pt}
+
+% Subtle tinted abstract panel
+\begin{center}
+\colorbox{tint}{%
+  \parbox{0.96\linewidth}{%
+    \vspace{7pt}\hspace{6pt}%
+    \parbox{0.96\linewidth}{%
+      {\small\sffamily\bfseries\color{pine} ABSTRACT}\\[3pt]
+      \small A whole-reply consistency score leaves open which visible token, if any, disagrees with a committed model. FlashProve Serve turns one streamed API response into an auditable record. After delivery, a customer can select the record for a check of the visible body or of two token choices at one fixed prefix. We apply the FlashProve~2 (FL2) per-reply rule and our local checks to the same signed inputs. Of 13 controlled changes, 11 received the FL2 per-reply verdict \emph{consistent}. We certify a different token in all 11 and escalate 10. When a 3B backend generates 40 entire replies under an 8B commitment, 34 have a certified visible disagreement and 31 trigger alerts. A retrospective screen on an existing FL2 grade field flags all 40. Our local evidence identifies an incompatible token choice without identifying the backend. All results concern a pinned greedy integer reference and the provider's committed private prefix.%
+    }%
+    \vspace{7pt}%
+  }%
 }
-\hr
-{\itshape This report describes an independent serving layer for \href{https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69}{FlashProve 2}. The \file{README.md}{release} includes a vLLM gateway, a customer adapter and recorded proofs that run in a browser.\par}
-
-A provider sends a short answer and bills 447 tokens of private reasoning. The customer can count the words on the screen. How can the customer check a count for text that never crossed the network?
-
-In a controlled test we signed a second receipt for that answer. We kept the output and proof fixed, raised the count to 448 and adjusted the usage record to agree. Both signatures verify. Both counts add up. Only the first claim survives the audit. The second claims a length incompatible with the score in the original proof.
-
-There are two parts to this result. The customer records the question and response as they pass through an ordinary application. Later, after choosing which answers to check, the customer verifies a proof of a model score and a second proof that accounts for the tokens withheld from the stream. The second proof binds these tokens to the same computation. The operator retains their contents.
-
-We report what happened when we put this arrangement around an 8B reasoning model. In one experiment a customer selected five of a hundred signed answers. In another we kept inference running on a separate machine. A four-turn experiment reused rows across questions. The selected answers in the first experiment all verified. Two had exact scores, three approximate. In a second hundred-call window with a shorter generation budget, 27 answers contained no visible text. A bill can be consistent with a model computation even when the service has failed its user.
-
-The distinction matters when interpreting the results below. The downloadable proofs let readers repeat the checks on saved answers. Latency, energy and placement come from measurements on the serving machines. We identify the evidence for each claim in the appendix.
-\newpage
-\sect{record}{1. What can a customer verify?}
-
-Consider the token sequence behind the two receipts on the first page. The model was DeepSeek-R1-Distill-Llama-8B, served in BF16 by vLLM. A prompt of 7,290 tokens led to a reply of 501 tokens. Only 54 reply tokens were public, including control tokens. The counts below use the agreed tokenizer and chat template.
-
-\begin{center}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}\toprule
- & Original & Signed control & Evidence for the count\\\midrule
-Public prompt & 7,207 & 7,207 & Request and template\\
-Private system text & 83 & 83 & Opening checked in the guest\\
-Private reasoning & 447 & 448 & Opening checked in the guest\\
-Public reply & 54 & 54 & Recorded response frames\\\midrule
-Total & 7,791 & 7,792 & Sum of the four spans\\\bottomrule
-\end{tabular*}
 \end{center}
-\note{Table 1. Controlled comparison. The operator deliberately signed the second claim. A cached-token count is a signed subset of the prompt and does not enter the sum.}
+\vspace{4pt}
 
-\sub{Before a request}
-The customer fixes a profile digest through a trusted channel. The profile identifies the model and safeguard commitments, the verification material, the receipt verification key, the template, the tokenizer, the allowed sampling parameters and the commitments to the available system texts. Mapping a public model name to those commitments requires an independent source of trust.
+\pic{token}{One digit changed before signing. The verifier reuses the same prefix at the eighth visible token. It checks the model's choice without doing arithmetic. The two aggregate upper bounds are rounded separately.}
 
-The provider first commits to a random contribution. The customer supplies a fresh nonce with the question. The client checks the opening and derives the sampling seed from both contributions. A provider can still abandon an exchange. The ledger must keep incomplete calls visible.
-
-\sub{What arrives over the wire}
-Re-tokenizing the final string is insufficient. Two different sequences of token IDs can decode to the same text. The gateway sends byte lengths and identifies control tokens with no displayed text. The adapter slices the recorded bytes, looks up the corresponding IDs and checks the ordering of the frames. A standard Chat Completions application can use the local adapter without learning this format.
-
-An Ed25519 signature binds the provider to its receipt. The client compares that receipt with the saved request, the visible tokens, the seed, the private commitments and the usage fields. The customer can now show what the provider claimed. At this point no model proof is required.
-
-\sub{What the score says}
-FlashProve 2 gives a score for the entire generated sequence under the committed reference and sampling rule. A zero gap is exact under that rule. A positive gap permits deviations. An accepted score may give no useful bound. The client must preserve that distinction even when every count agrees. A hidden system prompt is part of the input. Private reasoning is part of the scored output.
+\head{A question a customer can ask}
+A weaker answer by itself gives a customer little evidence of a silent downgrade. Consider an API that explicitly commits to a model. A user received the digit 8. Could the promised model have chosen it at that position? The signature authenticates the bytes. The whole-reply proof allows some deviation. A proof of the distinct greedy choice 7 settles this particular question. It cannot establish how the provider produced the signed bytes.
 
 \newpage
-\sect{split}{2. Checking a reply with private tokens}
+\parttitle{What a customer can conclude}
 
-The ordinary FlashProve client has a sequence of token IDs. It checks a path to a batch root and evaluates an equation from that sequence and the verifier's public outputs. Withholding a span prevents both checks. Our change is to separate the terms the customer can compute from the terms that depend on a hidden ID.
+\head{Contract}
+Before the request the customer pins a provider identity, model and safeguard commitments, token mapping, template, reference implementation, verifier and opening program. The customer keeps the exact request and signed response, including token boundaries, hidden lengths, commitments and sampling inputs. A deployment must authenticate these pins outside the response channel. A provider's model label cannot establish the identity of the committed weights.
 
-\sub{Which terms depend on the hidden token?}
-Write the prompt length as $P$, the reply length as $R$ and the token at position $t$ as $x_t$, with positions starting at zero. The start token is public. For a single request, let $r_t$ be the row weight after its slot offset, $w_u$ the vocabulary weight of token $u$, and $k_i$ the verifier's coefficients. Write $N(j,u)$ for the sampling noise at row $j$ and token $u$. The arithmetic is over the reference field.
+Write the tape as $P\,H\,d\,Y$, where $P$ contains the system and user input, $H$ is private reasoning, $d$ ends reasoning, and $Y=(y_0,\ldots,y_{m-1})$ is the ordinary visible body. We exclude the terminal control token. At index $j$ the prefix is $C_j=P\,H\,d\,Y_{<j}$. The absolute position is $|P|+|H|+1+j$. Private spans remain committed at their original offsets, including when the scored interval starts after them. Re-encoding the rendered text could change both the tokens and their positions.
 
-For a judged row $j=t-1$ whose next token is $v=x_t$, the noise and tie-breaking term is
+\head{Reference semantics}
+Let $f(C_j)$ be the first maximum for the pinned integer computation at temperature zero. The FlashProve~2 (FL2) scoring contract uses nonnegative gaps in units of $2^{-10}$ nats with $g(C,x)=0$ exactly when $x=f(C)$ \cite{FL2policy,KRR25}. For an interval $I$ the verified grade $(G,K,E)$ includes the bound
 \[
- \sum_u w_u\big(N(j,u)-N(j,v)+[u<v]\big)
- = \underbrace{\sum_u w_u N(j,u)}_{\text{known to the customer}}
-   +\sum_{u<v}w_u-N(j,v)\sum_u w_u .
+  \sum_{j\in I}\min\{g(C_j,x_j),L\}\leq G,\qquad L=2816.
 \]
-The first sum needs the seed and the position alone. The customer can perform the full vocabulary scan even when the next token is private. Including the two occurrences of $v$ in adjacent rows gives the contribution
+We use the $G$ component. $K$ and $E$ constrain over-clip counts and the last token. $G$ is an upper bound rounded to a listed grade. For a single token, $G=L$ makes this inequality vacuous. Even a small positive upper bound does not establish a positive gap.
+
+\begin{prop}[A local certificate]
+Assume the signed prefix, position and decoding inputs are the same and both verification systems are sound. A certified zero bound on a candidate $z\ne y_j$ at $C_j$ implies $y_j\ne f(C_j)$. A zero bound on the complete delivered body implies $y_j=f(C_j)$ at every ordinary visible position.
+\end{prop}
+\begin{proof}
+Each summand is nonnegative and the clip is positive. A zero upper bound forces every covered gap to be zero. The first-maximum convention selects exactly one token at the common prefix. Causality removes dependence on subsequent tokens.
+\end{proof}
+
+\head{Choosing the interval}
+A single whole-reply upper bound can hide which portion of an answer incurred a gap. We move the scoring boundary while retaining the prefix. At a disputed position we construct two one-token statements, $C_jz$ and $C_jy_j$. A provider cannot substitute a more helpful prefix without changing what the client reconstructs. No claim is made about how $P$ or $H$ was chosen or whether the reasoning itself follows the model. A prefix selected to steer an answer is a material limitation.
+
+\head{A boundary case}
+The released receipt beginning \texttt{bb42c6} illustrates why token identity matters. After the words \emph{Final Answer}, the delivered piece contains a Markdown closing marker and one newline. The certified piece contains the same marker and two newlines. Rendering can hide this distinction. We count it as a mismatch even though a reader might assign the same value to both answers.
+
+\parttitle{From a completion to a check}
+
+\head{Post-selection}
+An OpenAI-compatible adapter streams a normal response. It checks the record, then makes one local random draw with configured probability $q$. The persisted decision supports recovery without redrawing on restart. A customer can also challenge by request ID after delivery. Reference searches run asynchronously. The proof worker groups prepared jobs separately from the serving queue. Neither the application nor the customer must issue a second completion. A trustworthy deployment places the sampling and record log under customer control. Our test co-locates both roles.
+
+\head{Search}
+The provider sees the full private tape. It sends the recorded token IDs through one causal prefill, requests the top token and the log probability of the delivered token at each prompt position, and discards one generated token. Among ordinary top tokens $z_j$, it nominates the earliest position maximizing a strictly positive
 \[
- h_t(v)=(k_2r_t+k_3r_{t-1})v
-    +[t\ge P]\,k_6r_{t-1}
-      \left(\sum_{u<v} w_u-N(t-1,v)\sum_u w_u\right).
+   \Delta_j=\log p_{\rm BF16}(z_j\mid C_j)-\log p_{\rm BF16}(y_j\mid C_j).
 \]
-An absent final row has weight zero. The last term drops out for a system token. Let $C$ collect the public terms, including the score, boundary terms, public tokens and the public scans. For hidden positions $I$, the guest checks
-\[
-             C+\sum_{t\in I} h_t(x_t)+m=V ,
-\]
-where $m$ is the private mask from the seal and $V$ is the exported value for this request. This is a regrouping of the client equation. The \file{provider/lean/FlashProveServe/LinearSplitEquivalence.lean}{Lean development} checks the algebra.
+The procedure checks the returned prefix IDs and maps the two exchanged vocabulary entries between serving and proving. Special top tokens are excluded. The selected index can follow the original divergence because the search always conditions on the \emph{delivered} prefix. The search is a heuristic. The verifier never accepts a log probability as evidence.
 
-\sub{How the checks meet}
-An equality alone would leave the choice of tape open. The SP1 guest, a program whose execution the prover attests to, checks span lengths, allowed IDs and salted openings, reconstructs the seal for the complete tape and checks its path at the specified batch index. The public request block includes a digest of the receipt. The guest commits to the ordered list of request digests, so multiple requests can share a PLONK proof.
+\head{Proof and binding}
+With no candidate, we request a single statement over $Y$. A positive bound leaves the body unresolved. Otherwise, both one-token statements share the signed inputs. The provider commits the private spans and retains their openings. The client checks the FL2 batch and both setup proofs, verifies the expected commitments, and reconstructs the public contribution of each statement. A nested SP1 proof wrapped in PLONK links the hidden contributions to the recorded commitments and ordered statements. The customer checks its pinned guest identity, slot membership, grade and public inputs. Any missing or inconsistent pair prevents acceptance. The checks use the actual received token at $j$.
 
-The customer runs the batch verifier, reconstructs the public block from the local record, checks its digest at the expected index and verifies the guest proof. Accepting a provider-supplied public block without that reconstruction would leave the customer's question out of the check.
-\newpage
-\sect{turns}{3. Shared prefixes in a conversation}
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{.24\linewidth}p{.70\linewidth}@{}}
+\toprule
+\sffamily\bfseries Outcome & \sffamily\bfseries Required evidence after verification\\
+\midrule
+Exact & The complete nonempty body has $G_Y=0$.\\
+Mismatch, review & $z\ne y_j$, $G_z=0$, and $0<G_{y_j}<L$.\\
+Mismatch, alert & $z\ne y_j$, $G_z=0$, and $G_{y_j}=L$.\\
+Unresolved & No body, no usable zero bound, or missing evidence.\\
+\bottomrule
+\end{tabular}
+\caption{The paired rule. Two distinct zero-bound tokens at one prefix would be contradictory. The verifier stops in that case. An unsampled receipt has no body verdict.}
+\end{table}
 
-A user asks four questions about a document. Each call resends most of the prompt. Counting each occurrence is correct for a ledger of requests, but a prover that laid out every copy in a separate row would repeat work. FlashProve can instead share whole spans of 32 tokens. This changes the client equation at the boundary between old and new rows.
+\head{Operational choice}
+The alert criterion was fixed in the decision code before this trial. The second grade can suppress escalation. It cannot show that a gap is large or that substitution occurred. An operator can withhold evidence, offer an unhelpful candidate or obtain a loose bound. Track unresolved checks and missed deadlines separately.
 
-\sub{One boundary term}
-Let $H$ be the number of shared positions and $o$ the first row owned by this turn. For a token at logical position $t$ use
-\[
-  \rho(t)=
-  \begin{cases}
-  t & t<H,\\
-  o+t-H & t\ge H.
-  \end{cases}
-\]
-The verifier requires $H\le o$, $H<P$ and aligned offsets. Shared rows do not contribute their next-token term. Thus the coefficient of the hidden ID at position $t$ becomes
-\[
-          k_2 r_{\rho(t)} + [t>H]\, k_3 r_{\rho(t-1)} .
-\]
-In particular, the first new token at $t=H$ has no predecessor contribution. The noise term uses the mapped row weight and the turn's own logical position and seed. Since $H<P$, every judged row belongs to the new part. The \file{provider/lean/FlashProveServe/NestedSplitEquivalence.lean}{nested identity} covers hidden spans that cross the boundary.
+\head{Work per check}
+With $b$ eligible bodies and $d$ nominated positions, the automatic procedure asks for $b+d$ statements. Statements have different prefix lengths and share proof batches. This count measures neither elapsed time nor a fixed cost per token. The experiment additionally scores the whole reply and any missing complete body for comparison.
 
-\sub{A document conversation}
-The customer fixed the corrected profile before asking any of the four questions. The template discarded previous private reasoning. Each new request contained the public conversation, the document and the private system span. We checked all four receipts against a single batch proof and a single hidden-span proof.
+\parttitle{Design of the comparison}
 
-\begin{center}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}\toprule
-Turn & Public input & System & Reasoning & Public reply & Shared & Score $G$\\\midrule
-1 & 4,190 & 83 & 357 & 60 & 0 & 2,180\\
-2 & 4,266 & 83 & 426 & 59 & 4,256 & 2,452\\
-3 & 4,343 & 83 & 489 & 68 & 4,320 & 2,740\\
-4 & 4,424 & 83 & 301 & 48 & 4,416 & 1,908\\\bottomrule
-\end{tabular*}\end{center}
-\note{Table 2. All four scores are approximate. The 19,363 tokens summed over calls count repeated history. The largest single call was 4,983 tokens.}
+\head{Evidence first}
+We keep the original SDK request, stream, receipt and profile. A public verifier checks the signatures, reconstructs the statement for each interval, and checks the model and opening proofs. Only then do we join the operator's record of interventions, timings and assignments. We replay the public statements with native and WebAssembly verifiers. Both clients check the same protocol. Their agreement tests interoperability.
 
-The proof shared 12,992 positions. The provider reported 12,928 cached tokens. These measure different things. Reuse in a proof says nothing about a cache discount. Replacing a character of the first question in the fourth recorded request caused that check to fail.
+\head{Whole-reply comparator}
+We score the full signed reply, including private reasoning and any control tokens. We call the unmodified Rust \texttt{rule::reply} from FL2~0.20.0 at revision \texttt{c0b9013} \cite{FL2rule}. The wrapper supplies verified grades, lengths, budget, greedy temperature and finish type. It treats the delimiter and stop as recognized controls, sets the external cut flag to false, and uses placeholder arrays for the lengths. This projects our receipt onto the per-reply rule. We do not run its pooled alarm procedure or claim a stock client accepted a private transcript.
 
-A prior conversation could not be proved because the checkpoint and key disagreed about IDs 2822 and 3775. We retained that outcome. The corrected mapping was used for a new conversation. Reinterpreting an existing transcript under a new tokenizer would change the claim being audited.
-\newpage
-\sect{sample}{4. Selecting requests after delivery}
+We separate four outcomes in these data. \emph{Exact} and \emph{consistent} pass. An over-limit grade does not pass. \emph{Too short to tell} also does not pass, for a different reason. Neither outcome accuses the provider. We report two retrospective screening rules, $G>0$ and $K>0$, because either can be computed from an existing grade. A positive upper bound supplies no witness of a deviation.
 
-Proof generation takes longer than serving a short answer. If the provider knew in advance which requests required a proof, a successful sample would describe a class of traffic that the provider could identify and treat differently. The customer selects only after the provider signs.
+\head{Matched receipts}
+We issued 256 SDK calls in waves of eight. Of 160 signing-only calls, 40 used a shorter budget. Among 80 calls with a 5\% draw, four were selected. We selected all 40 calls in a further untreated arm and all 16 intervention attempts. We obtain 60 selected receipts, two without an ordinary body. The remaining 58 include 43 untreated answers, seven digit edits and eight continuations. Two continuations left the answer unchanged. Thus the changed-body denominator is 13. For the edit we increment the last single-digit token modulo ten. For the continuation we retain the 8B private prefix and the first half of the visible token sequence, then ask the 3B backend to finish. Both interventions take place before signing. One of eight attempted edits had no body. This is an enriched intervention study.
 
-\sub{What enters a draw}
-The adapter first checks a receipt against its own record. It collects a window of $n$ distinct signed responses in completion order, then draws $k$ different request IDs uniformly. One SQLite transaction stores the ordered roster digest, the chosen IDs and each row's selection status. The network challenge follows that transaction. A restart resumes the existing job. An explicit request for an audit has separate state.
+\head{Full routing}
+We held out 40 new prompts, 30 in English and ten in Chinese. Each goes once to the advertised 8B and once to a 3B backend \cite{R1release,smallrelease}. Each wave has four calls per route, with complementary assignments in the next wave. We use seed 261133741, a 640-token budget and a 100\% draw. The smaller backend generates from its first token, including its own reasoning. It uses its own chat template. We map its separator and stop to the advertised wire format and check the re-encoded text on either side. The 3B path buffers before streaming. The 8B search runs after signing. We measure the combined route and template change. The operator supplies the route log.
 
-Each signed response has inclusion probability $k/n$. Suppose $b$ records in this fixed window would fail a complete check. Conditional on an unbiased draw and on obtaining the evidence, the probability of selecting at least one of them is
-\[
-      1-\frac{\binom{n-b}{k}}{\binom{n}{k}} .
-\]
-With a single such record in a hundred, five draws find it with probability $0.05$. This is weak protection for one high-value transaction. Its customer can select it directly. A random sample serves a different purpose.
+\parttitle{A changed digit can pass a whole-reply check}
 
-Unsigned calls, interrupted streams and incomplete windows need separate denominators. A provider can refuse a proof. We preserve that outcome as unresolved and do not replace its selection. Otherwise a provider could affect the observed sample after seeing it.
+On 58 matched receipts the FL2 per-reply rule returned 14 exact, 42 consistent and two over limit. All seven digit edits and four of six changed continuations were consistent. For each of those eleven, Serve certified a different token at a specific prefix. Ten crossed the escalation threshold. Both over-limit replies also triggered alerts.
 
-\sub{Two windows of a hundred calls}
-Hardware and generation limits differed between runs. The difference in elapsed time cannot be attributed to sample size alone.
+\pic{matched}{Counts with separate denominators. The two unchanged continuations are excluded here. A mismatch is a certified conditional disagreement. A review is a mismatch below the alert threshold.}
 
-\begin{center}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
- & One host & Separate hosts\\\midrule
-Generation limit per call & 650 & 256\\
-Concurrent requests per wave & 8 & 4\\
-Signed responses / sent & 100 / 100 & 100 / 100\\
-Responses with nonblank text & 100 & 73\\
-Selected / verified & 5 / 5 & 1 / 1\\
-Exact / approximate & 2 / 3 & 0 / 1\\
-Selected tokens / all tokens & 1,664 / 39,686 & 248 / 24,037\\
-Selection to final verdict (seconds) & 829.943 & 476.491\\\bottomrule
-\end{tabular*}
-\end{center}
-\note{Table 3. The single-host deployment stopped vLLM for proving. Three failed attempts preceded the successful batch. The separate-host experiment contributes aggregate measurements only.}
+\head{What a baseline can already do}
+The $K>0$ screen and the alert rule flag exactly the same twelve changed receipts and none of the 43 untreated controls. With $G>0$, all 13 changes enter review, along with 29 untreated controls. Relative to the over-limit category alone, automatic escalation covers ten additional changed answers, a 76.9 percentage point difference. The categories have different meanings. There is no alert-count advantage over the $K$ screen in this cohort.
 
-Of the 34 calls that reached the 256-token limit, 27 had no visible text. A receipt can account for every generated token while the user receives no answer.
+\head{What the new statements add}
+For 39 bodies, including both unchanged continuations, we establish exactness. Twenty-five have a positive whole-reply grade. This follows from narrowing the question. Of the other 19 bodies, 16 have a certified disagreement and three remain unresolved. Three untreated disagreements stay in review. For nine of 13 changes we recover the first changed position and the original token. In the other four cases, a divergence at the nominated prefix does not establish where the edit began.
 
-\newpage
-\sect{hosts}{5. Serving during proof generation}
+\parttitle{Routing a request from its first token}
 
-We placed the model on an RTX 4070 Ti SUPER with 16 GiB of device memory and about 4 GiB of CPU offload. A separate RTX PRO 6000 Blackwell with 96 GiB ran the model prover and the GPU stages of the hidden proof. The PLONK wrapper ran on the CPU. A third machine retained the customer's records. All prompts were synthetic.
+The 8B and 3B arms produced 40 signed replies each. We tested no commercial API. Among 3B replies, FL2 reported 30 over limit and ten too short to tell. Of the latter ten, eight have a certified visible disagreement and six trigger an alert. The union of over-limit and alert covers 36 of 40. A retrospective $K>0$ screen alone covers all 40, with zero flags in the 8B arm. For routing triage this simple baseline is the stronger result here.
 
-\sub{What did the customer wait for?}
-The SDK user asked how many seconds are in three minutes. A browser user asked what follows 41. Both users explicitly selected their responses after delivery. These calls are separate from the random draws in Table 3.
+\pic{routing}{Both rows include every assignment. Of the 37 nonblank 3B replies, 34 have a certified different choice, including 31 alerts. The 8B arm has one review, six inconclusive bodies and two blank replies. Blocks are ordered by outcome.}
 
-\begin{center}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
- & SDK & Browser\\\midrule
-Answer, abridged & 180 seconds & 42\\
-Tokens, total (private reasoning) & 141 (80) & 320 (271)\\
-Request to signed receipt, s & 31.685 & $\approx94$\\
-Model proof process, s & 101.891 & 106.172\\
-Hidden proof phases, s & 248.979 & 254.516\\
-Challenge to observed verdict, s & 1,668.761 & $\approx1,702$\\
-GPU energy in proof intervals, Wh & 15.039 & 15.202\\
-Model proof, bytes & 11,763,490 & 11,751,714\\
-PLONK proof, bytes & 964 & 964\\
-Whole-reply score $(G,K,E)$ & $(0,0,1)$ & $(1612,0,1)$\\\bottomrule
-\end{tabular*}
-\end{center}
-\note{Table 4. Model times include self-checks. GPU counters exclude host energy, inference, network costs and time outside the measured intervals. The second audit waited behind the first.}
+\head{Why the remaining six matter}
+Three 3B replies stopped without ordinary visible text. Three others have exact bodies under the committed 8B reference given the supplied prefix. Two blank 3B replies had no separator and one ended immediately after it. The two blank 8B replies exhausted the token budget. Conditional exactness cannot rule out substitution. Conversely, a different backend can deliver a valid body under this contract.
 
-The first proof phases sum to 350.870 seconds. Subtracting them from customer wait time leaves 1,317.891 seconds for contention, setup, transfer and other work. We cannot attribute the residual entirely to a queue. Improving a kernel alone would leave most of this observed delay untouched.
-
-\sub{Did inference actually overlap the proof?}
-Of 22 additional SDK calls made while the first audit was outstanding, all returned signed, nonempty replies. With conservative clock margins, one began and ended inside the model proof process. A second partly overlapped it. Counting all 22 as concurrent with GPU proving would overstate the observation.
-
-In a separate eight-pair experiment, we alternated direct and signed requests at temperature zero on the same replica. Three signed calls completed during the first hidden-proof interval. Median wall times were 32.919 and 31.677 seconds for direct and signed calls respectively. Both paths had the sampler installed. Six pairs reached the generation limit. This small comparison cannot establish a speedup, an overhead bound or sustained service capacity.
+\head{A test of the contract}
+Both arms returned text for 35 prompts. Of those, 29 alerted only on the 3B route, and none on the 8B route. In three pairs the visible bytes were identical. The 3B member of every such pair still has a certified local disagreement, and two trigger alerts. For instance, both replies to the sequence question end in 48, but their private prefixes contain 58 and 501 tokens. Conversely, two distinct Chinese reminders about an umbrella both have exact bodies at their respective prefixes. A buyer concerned only with final text equality would need a different contract.
 
 \newpage
-\sect{limits}{6. Limitations and open questions}
+\parttitle{Serving cost and time to evidence}
 
-\sub{What has a proof established?}
-A successful audit ties the customer's recorded request, visible response and hidden lengths to a statement about a pinned reference computation. It does not identify the code path, precision or hardware that produced the stream. The reference itself is a rounded computation. A trusted party must establish the correspondence between a checkpoint and its commitment. An operator who supplies both an untrusted verifier and a digest of that verifier has supplied no independent assurance.
+\head{Direct baseline}
+We warmed both paths on 40 prompts, then repeated each twice per path in alternating eight-call waves. Direct vLLM consumed the same input token IDs over the completions endpoint. The signed path included a chat SDK, gateway, recording and customer verification with selection off. Requests/s fell from 0.933 to 0.868 ($-7.0\%$). Output tokens/s fell from 216.3 to 210.5 ($-2.7\%$). Median latency rose from 3.61 to 3.74 seconds and p95 from 9.68 to 9.89. The signed path took longer in five of ten paired waves. Only 46 of 80 output lengths matched. Total generation was 18,557 versus 19,408 tokens. This measures two paths end to end, with different client work and realized lengths.
 
-There is one score for the reply. A long private span and a short public answer participate in the same bound. Even a small average deviation leaves open where the deviations occurred. An exact score still says nothing about factual accuracy. A useful extension would report separate evidence for the public suffix while preserving a private prefix. The current implementation cannot do that.
+\head{Sampling while serving}
+In the 256-call study, signing only and 5\% selection used 80 calls each with the same prompts and budget. Throughput was 0.889 and 0.859 requests per second ($-3.4\%$). The corresponding p95 completion times were 9.03 and 9.18 seconds. The p95 times to first nonblank text were 8.56 and 7.97 seconds among 78 and 77 nonblank replies. Waves waited for candidate search before continuing. We cannot infer a causal speedup or a production overhead ceiling from this run.
 
-\sub{Who learns what?}
-The provider sees the prompt and retains private witness data for later challenges. Customers learn lengths, timing, commitments, the score and the public answer. The hidden proof uses SP1 with a PLONK wrapper configured for statistical zero knowledge. It avoids sending private token IDs to the customer. It cannot prevent the model from repeating a system instruction in its answer, or an observer from inferring text using other information.
+\head{Batch costs on one RTX PRO 6000}
+We stopped generation for proving on the shared card. Times below sum the recorded model proving and private opening stages. The additional matched rows reuse previously verified statements. The routing batches carry all comparison scopes together.
 
-This also creates a retention problem. A proof requested tomorrow needs information the provider might prefer to delete today. A deployment needs an explicit audit window, access controls, a deletion policy and a way for the customer to distinguish expiry from completed verification.
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\sffamily\bfseries Run & \sffamily\bfseries Statements & \sffamily\bfseries Batches & \sffamily\bfseries FL2 (s) & \sffamily\bfseries Opening (s) \\
+\midrule
+Automatic checks, matched & 74 & 3 & 295.6 & 744.8 \\
+Additional matched scopes & 74 & 2 & 196.4 & 495.1 \\
+All routing scopes & 225 & 4 & 397.0 & 977.2 \\
+\bottomrule
+\end{tabular}
+\caption{Stage totals exclude queues, loading and verification. The automatic policy alone uses 110 statements on the 75 nonblank routing replies. The table cannot isolate the wall time of any individual scope in shared batches.}
+\end{table}
 
-\sub{Which software is trusted?}
-The experimental model keys did not go through the upstream Lean key-checking process. ECC was disabled. The model verifier includes client exports and support for nested layouts. The additional proof depends on the SP1 implementation, its setup, the guest verification key and PLONK over BN254. The security estimates for a model key do not describe the combined system.
+\head{Latency and failure accounting}
+For the 58 automatic checks the median time from receipt to verification was 1,019 seconds and p95 was 1,375 seconds. This includes other experimental work and recovery from a 51-receipt packing failure before proving. We split and resubmitted the same records. The median sum of proving stages per routing batch was 342 seconds. Neither number is a service-level guarantee.
 
-The accompanying Lean audit checks 120 theorems, including the two split identities, byte framing and billing relations. It does not prove equivalence of the running Python, Rust or GPU code to those statements. A numerical ID can be correct in the algebra yet denote the wrong string in the application, as the vocabulary mismatch illustrated.
+\head{Search is cheap relative to proof}
+On the 58 recordings, teacher-forced search took 2.07 seconds summed over calls, versus 44.60 for regeneration. They nominated different choices on nine calls. These timings concern proposals only. They do not measure a faster proof.
 
-\sub{What would a deployment need to measure?}
-A shared proving service must make progress under concurrent customers, bounded retention and refusals. A useful evaluation would fix arrival times, hardware, model and generation budgets, then report nonempty answers, tail latency, proof backlog and the fraction of original selections settled before a deadline. The two targeted audits establish overlap on a private deployment. They provide no multi-tenant service guarantee.
+\parttitle{Interpretation and limits}
 
-\newpage
-\sect{replay}{Appendix. Reproducing the experiments}
+\head{The quantity a provider should report}
+At full selection, 31 of 40 routed calls triggered an alert (77.5\%). On nonblank calls the fraction was 31 of 37 (83.8\%). For one independently selected call, multiplying 0.775 by a 5\% draw gives 3.875\% under this workload and complete proof delivery. This is a projection. A withheld proof should have an explicit deadline and a distinct outcome. Unselected calls receive no assurance.
 
-The \file{REPRODUCE.md}{reproduction guide} gives the profile digests, native build procedure and expected results. The browser and command-line replays consume saved proofs. They make no model call. Run the following from the repository root with Node.js 24 or later.
+\head{Uncertainty}
+The 95\% Wilson interval for 31 of 40 is 62.5--87.7\%. A zero alert count leaves upper endpoints of 8.8\% for the 40 routing controls and 8.2\% for the 43 matched untreated answers. Intervals are descriptive. Handwritten prompts, repeated inputs, shared batches and operator labels limit a binomial interpretation. Counting every local mismatch as a routing accusation would incorrectly implicate one 8B and three untreated replies in the two studies.
 
-\sub{A. Signed alternatives and conversations}
-\begin{flushleft}\small\ttfamily
-node demo/replay.mjs --case long\\
-node demo/replay.mjs --chat dialog\\
-node demo/replay.mjs --all
-\end{flushleft}
+\head{Trust}
+The deployment uses a non-toy, unkept 1K FL2 key (a single-GPU parameter schedule not verified by upstream FL2's Lean~4 checker) with ECC disabled. Its setup audit reports 121.28 combined bits and 100.05 without proof of work for the FL2 client dependencies. These figures exclude SP1, PLONK and the serving implementation. The accompanying Lean results concern specified protocol properties. They do not certify the GPU code or this key. The customer must authenticate the distribution and model commitments independently. Proofs bind hidden inputs supplied by the operator. They cannot determine whether a different private prefix would have yielded the same text.
 
-For the first command, check the signature result on each record. The original has score $(2516,0,1)$. The additional token fails the allowed score check for the new length. A second control changes the split between public and private tokens and fails against the recorded frames. A third changes the private system commitment. These are three deliberate controls with the same model proof.
+\head{Workload}
+The tests use BF16 serving, eager execution, Triton attention, a 1,024-token vLLM context, eight concurrent sequences and a proof capacity of 996 tokens including private spans. We test one open 8B commitment and short single-turn interactions. The integer reference and deployed numerical path can differ. Neither numerical disagreement nor a poor answer establishes misconduct.
 
-The second command verifies the four turns in Table 2 and rejects the altered history. The full replay also includes a conversation for which the original profile lacked a model key. Its retrospective match under later pins is weaker than verification under a profile fixed before inference.
+\head{Relation to prior work}
+zkLLM studies proofs of model inference \cite{SLZ24}. TOPLOC uses locality-sensitive commitments \cite{ODP25}. Seal, Then Sample studies sampled layers \cite{LY26}. DiFR characterizes numerical deviation \cite{KRR25}. We inherit FL2's scoring contract and proof engine \cite{FL2policy}. Our contribution is the customer-side selection, construction and evaluation of narrower statements against one signed receipt.
 
-\sub{B. What can be reproduced offline?}
-The \file{demo/results/README.md}{single-host measurements} identify the five selected records. The \file{demo/results/window-100.json}{separate-host window} reports aggregate counts and timings without releasing the live customer ledger. The latter cannot be independently replayed from the summary. Neither record proves that a provider will meet a latency target on different traffic.
+\parttitle{Reproducing the results}
 
-For Table 4, run \mono{node demo/serve.mjs} and open the two-host page. The saved SDK and browser records can also be checked with \file{demo/split/offline.mjs}{the command-line verifier}. The \file{demo/results/first-timeline.json}{overlap timeline} separates proof execution from the broader interval in which a challenge was pending. Wall times and energy are measurements by the experimenters.
+\head{Public evidence}
+The \href{https://github.com/s-JoL/FlashProve-Serve}{FlashProve Serve repository} contains both cohorts and their proof bundles. With Node.js 24 and Python 3.12, run \texttt{python -B online/compare\_study.py} from the repository root. Its standard output should reproduce \texttt{online/comparison.json}. Pass \texttt{--upstream} with a FlashProve checkout containing the pinned commit to compile the actual Rust rule. The optional native replay uses \texttt{online/study\_native.py}. The sampling trial has its own verifier, \texttt{online/reproduce.py}. The serving timing report is computed with \texttt{python -B online/serving\_cost.py report}.
 
-\sub{References}
-{\small
-[1] R. Rinberg, A. Allain, A. Chiesa, M. Christ, R. Dalal, G. Fenzi, B. Mayer and G. Weissenberg. \href{https://www.anthropic.com/document/flashprove-technical-report}{\emph{FlashProve: an open-source library for provable inference.}} Technical report, November 2026.
+\head{Provenance}
+The public record authenticates the delivered side. Pre-signing edits, route selection, raw timing and random sampling remain experimental observations. The release excludes private openings, original reasoning, server credentials and model weights. Repeating inference requires model access and new keys. A fresh draw need not reproduce the selected roster.
 
-[2] Anthropic. \href{https://www.anthropic.com/research/progress-on-flashprove}{\emph{Progress on FlashProve: New features and improved efficiency.}} December 2026. See also \href{https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69}{FlashProve 2 v0.20.0}, the reference source used here.
+\head{Deployment implication}
+A provider can expose a cheap triage decision from the existing grade and reserve paired evidence for a disputed position. Our data show that such a distinction matters. We have yet to measure this adaptive policy on an independently operated service. A useful next test would publish missed deadlines and cost per completed audit under concurrent proving and serving.
 
-[3] Succinct Labs. \href{https://github.com/succinctlabs/sp1/releases/tag/v6.10.0}{SP1 v6.10.0}. See \file{provider/hidden-zk/prover/README.md}{prover configuration} and the \file{provider/hidden-zk/PROTOCOL.md}{guest inputs and public values} for this implementation.
-
-[4] DeepSeek AI. \href{https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-8B}{DeepSeek-R1-Distill-Llama-8B model card}. We used \href{https://github.com/vllm-project/vllm}{vLLM} for serving. Built with Llama.
-}
+\vspace{6pt}
+\begingroup
+\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
 \end{document}

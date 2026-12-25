@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlashProve Serve · Compare two checks</title>
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="../live/page.css"><script type="module" src="page.mjs"></script>
+<style>
+#launch{padding-bottom:4px}.actions{margin-top:1.4rem}
+h1{max-width:860px}button+button{background:#465b56}
+.actions button{flex:1}#state{margin:1rem 0 .1rem}#grades{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:1.3rem;border-bottom:1px solid var(--line)}
+#grades>div{min-width:0}#grades strong,#grades small{display:block}
+#grades strong{font-size:18px;margin:.4rem 0}#grades small{font-variant-numeric:tabular-nums}
+.compare code{font-size:20px}#answer{font-size:21px}#prefix:empty{display:none}
+#answer{max-height:14rem;overflow:auto}a{color:inherit}#role{font-size:16px}
+@media(max-width:680px){#grades{grid-template-columns:1fr;gap:0}#grades .label{margin-top:.8rem}.intro{margin-bottom:1rem}#numbers{grid-template-columns:repeat(3,1fr)}.actions{margin-top:0}#numbers b{font-size:27px}}
+</style></head>
+<body>
+<header>FlashProve Serve <span><a href="../index.html">Sampling trial ↗</a></span></header>
+<main><section id="experiment">
+<div class="cap">Local verification &nbsp; / &nbsp; DeepSeek-R1-Distill-Llama-8B</div>
+<h1>Can a consistent reply contain a different token?</h1>
+<p class="intro">Check a signed answer at three scales. Start with the whole reply, isolate the text the customer saw, then inspect a single decision at the same prefix.</p>
+<div id="launch">
+<div class="actions"><button disabled id="matched">58 matched receipts</button><button disabled id="routing">40 paired prompts · 80 calls</button></div>
+<p role="status" id="state">Choose a study to verify its proofs.</p><small>Runs in your browser. Allow a minute and up to 200 MB of local data per study. No GPU or API key required.</small></div>
+<p id="error" role="alert"></p></section>
+<section id="outcome" hidden>
+<div class="cap" id="heading"></div>
+<div id="numbers"></div>
+<div class="fields"><label>Filter<select id="filter"></select></label><label>Signed reply<select id="response"></select></label></div>
+<article>
+<div class="bar"><strong id="role"></strong><code id="receipt"></code></div>
+<div id="grades">
+<div><div class="label">FL2 · full reply</div><strong id="full"></strong><small id="grade"></small></div>
+<div><div class="label">Body alone</div><strong id="body"></strong><small id="bound"></small></div>
+<div><div class="label">Serve · automatic</div><strong id="decision"></strong><small id="action"></small></div>
+</div>
+<div class="label">Customer prompt</div><h2 id="question"></h2>
+<div class="label">Returned text</div><p id="answer"></p>
+<div id="split" hidden><div class="label" id="pos"></div><div id="prefix"></div>
+<div class="compare"><div><span>Delivered</span><code id="served"></code><small id="got"></small></div><div><span id="other"></span><code id="reference"></code><small id="ref"></small></div></div></div>
+<p id="explain"></p><small id="info"></small></article></section>
+<section class="scope"><div class="cap">What the checks mean</div>
+<p>The FL2 column applies the per-reply rule to the entire graded reply, including private reasoning. “Consistent” allows deviations. A non-pass alone makes no accusation. The body check asks a narrower question about ordinary visible tokens given that private prefix.</p>
+<p>A different certified greedy choice at one position proves a mismatch. The delivered token’s upper bound controls escalation. A missing body or an inconclusive bound gives no assurance. Token fragments can split a character. Use the IDs for comparison.</p>
+<details><summary>Trust and scope</summary><p>Verify the distribution, setup, keys and model commitment independently. This release uses an experimental single-GPU (unkept) integer FL2 key at zero temperature with ECC disabled. Signed records and proofs are checked locally in WebAssembly. Route, sampling and edit labels are supplied by the operator. A mismatch does not identify which backend ran or whether the answer is factually true. Built with Llama.</p></details></section></main>
+<footer>FlashProve Serve · Local WebAssembly Verifier · Apache 2.0</footer></body></html>

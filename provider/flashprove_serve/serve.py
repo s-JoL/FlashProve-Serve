@@ -27,6 +27,9 @@ from fl2serve_client import (
 from fl2serve_client.billing import read_invoice, reconcile
 from fl2serve_client.profile import folder_digest
 from fl2serve_client.receipt import USAGE
+
+from flashprove_serve.local_auth import local_token
+
 from .ledger import Ledger, step
 
 
@@ -40,7 +43,7 @@ def application(
     client, ledger, tools, secret, *, concurrency=16, poll=5, allow_requested=False, session_file=None
 ):
     if not secret:
-        raise ValueError("Set PILOT_TOKEN for the local application")
+        raise ValueError("Set FL2SERVE_LOCAL_TOKEN for the local application")
     slots = asyncio.Semaphore(concurrency)
 
     @web.middleware
@@ -365,7 +368,7 @@ def main():
             client,
             ledger,
             tools,
-            os.environ["PILOT_TOKEN"],
+            local_token(),
             allow_requested=args.allow_requested,
             session_file=args.state / "browser.token",
         )

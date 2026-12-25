@@ -1,84 +1,123 @@
-# FlashProve Serve
+# Did your LLM provider serve the model you paid for?
 
-**Your API provider signed a receipt for 448 private reasoning tokens. How would you know if there were only 447?**
+**FlashProve Serve makes a single LLM API response independently checkable, down to one token.**
 
-We tried it. We served a real DeepSeek-R1-Distill-Llama-8B response through vLLM and deliberately signed two receipts for the same answer. Both signatures validate. Only the original count of 447 fits the proof. You can check this on a laptop without seeing the private reasoning.
+Yesterday the model got your task right. Today it missed an obvious step. Did the provider quietly switch you to a cheaper model? A worse answer alone can’t tell you. Neither can the model name in the response.
 
-[Technical report](paper/main.pdf) · [Watch the 20-second replay](media/one-extra-token.mp4) · [Run a private vLLM pilot](provider/DEPLOY.md) · [Read the measurements](MEASUREMENTS.md) · [中文](README.zh-CN.md)
+With a participating provider, you can ask a question the evidence can settle. **Would the promised model have chosen this token here?**
 
-[![A local verification of two signed receipts. Both signatures are valid. The original 447-token claim verifies and the 448-token control is rejected.](media/receipts.png)](media/one-extra-token.mp4)
+[**Verify the receipt in your browser ↗**](https://s-jol.github.io/FlashProve-Serve/demo/index.html#verify) · [Website](https://s-jol.github.io/FlashProve-Serve/) · [Paper](paper/main.pdf) · [Research post](https://s-jol.github.io/FlashProve-Serve/blog.html) · [中文](https://s-jol.github.io/FlashProve-Serve/blog-zh.html) · [Run a provider](online/README.md)
 
-## Try the signed receipts
+![A controlled pre-signing edit. The customer got 8. The committed model would choose 7. The full reply still passes the FL2 per-reply rule.](blog/assets/token.png)
 
-From the repository root, with Node.js 24 or newer, run
+We deliberately changed **7** to **8** before our test gateway signed the reply. The signature was valid. The 140-token reply passed [FlashProve 2’s per-reply rule](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs) as *consistent*. At the disputed position, the proof established **7** without revealing the 129 private reasoning tokens. The verifier never does arithmetic.
+
+The experiment uses open models on our own infrastructure. We didn’t test OpenAI, Anthropic or any commercial API. A proof checks the committed model’s choice at the supplied prefix. It cannot identify the backend that generated the original reply.
+
+## Try it locally
+
+**No account, API key or GPU required.** [Start in desktop Chrome](https://s-jol.github.io/FlashProve-Serve/demo/index.html#verify) or download [verify.html](https://github.com/s-JoL/FlashProve-Serve/releases/download/v1.0.0/verify.html), open it locally and click **Verify locally**. It replays 256 signed calls, checks the selected proofs and opens the edited answer first.
+
+Compare [58 matched receipts](https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched) or [40 paired prompts](https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#routing) online. To run your own copy, use Node.js 24+ from the repository root.
 
 ```sh
-node demo/serve.mjs
+node demo/serve.mjs 18745
 ```
 
-Open [127.0.0.1:18745](http://127.0.0.1:18745/) and click **Verify both receipts**. Expand the details to see the prompt, the exact answer and each check. The page runs two WebAssembly verifiers on your CPU. Once loaded, you can disconnect from the network. No account, GPU, model weights or package install is needed.
+1. Open [58 matched receipts](http://127.0.0.1:18745/comparison/index.html#matched). Inspect `877ae415`, then filter by **Whole positive + body exact**.
+2. Choose **40 paired prompts · 80 calls**. Each question went to the advertised 8B model and to a smaller 3B backend from the first token.
+3. Run `node demo/standalone.mjs verify.html` to build the offline sampling verifier. To keep both comparisons offline, run `node demo/standalone.mjs compare.html --comparison` and open the resulting file in Chrome.
 
-The test uses a recorded 7,791-token request. We changed the private count, updated the usage fields and had the operator sign again. The visible answer and original proof stayed fixed. The score encoded in that proof is invalid for the newly claimed length. The test demonstrates a discrepancy we introduced ourselves. It makes no allegation about any API vendor.
+### Recompute the results
 
-Three more experiments run on the same local server.
+Use Python 3.12 and Node.js 24+. The verifier checks the signed responses and proofs. The harness supplies routing, edits, sampling logs and wall times.
 
-| Open | What to try |
+```sh
+python3 -B online/compare_study.py > report.json && diff -u online/comparison.json report.json
+python3 -B online/reproduce.py > trial.json      && diff -u online/metrics.json trial.json
+python3 -B online/serving_cost.py report
+node demo/live/controls.mjs
+```
+
+See [the study guide](online/STUDIES.md) for a native cross-check and replay with the original Rust rule.
+
+## How it works
+
+```text
+Your app          Customer adapter          Provider gateway          vLLM
+    │                     │                       │                    │
+    ├── one API call ────►├──────────────────────►├──── generate ─────►│
+    │◄── stream ──────────┤◄── signed receipt ────┤◄───────────────────┘
+                          │                       │
+                    Save and select               │
+                          ├── challenge by ID ───►├── search and prove
+                    Verify locally ◄──────────────┘
+```
+
+1. **Save the receipt.** The provider signs the completed stream and commits to the private context. The customer adapter verifies and stores it, then selects receipts randomly or accepts a later challenge by ID.
+2. **Look for a disagreement.** A teacher-forced prefill pass nominates a visible position. This search took 2.07 seconds over 58 recordings versus 44.60 seconds for regeneration. The search supplies a candidate. Only a verified proof can settle the question.
+3. **Check the evidence.** With no candidate, Serve checks the full visible body. A zero bound certifies every ordinary visible token. A positive bound leaves the result unresolved. With a candidate, Serve checks two different tokens at the same signed prefix. A zero bound on the alternative proves a mismatch. The bound on the delivered token determines whether to alert or leave it for review.
+
+In these studies, **9 of 82** body checks without a nominated dispute were unresolved. A receipt without visible text also receives no body assurance.
+
+## Evaluation Against FlashProve 2
+
+We compare against the unmodified FL2 0.20.0 per-reply function (`rule::reply` at commit `c0b9013`) on identical signed receipts using `DeepSeek-R1-Distill-Llama-8B` at `temperature = 0`:
+
+| Study & Cohort | FL2 Over Limit | FL2 Too Short | Whole `K > 0` *(baseline)* | Serve Mismatch | Serve Alert |
+|---|---:|---:|---:|---:|---:|
+| **Matched receipts** — Changed body (`13`) | 2 | 0 | 12 | **13** | **12** |
+| **Matched receipts** — Untreated control (`43`) | 0 | 0 | 0 | 3 | **0** |
+| **Matched receipts** — Unchanged continuation (`2`) | 0 | 0 | 0 | 0 | **0** |
+| **Full routing** — Routed to 3B (`40`) | 30 | 10 | 40 | **34** | **31** |
+| **Full routing** — Advertised 8B control (`40`) | 0 | 0 | 0 | 1 | **0** |
+
+*Two separate controlled studies (no commercial API was tested; edit and routing labels are supplied by our test harness):*
+
+- **Edits that passed FL2.** Eleven of 13 changed replies — including all seven single-digit edits — passed FL2's per-reply rule as *consistent*. Serve certified a different model choice on all 11 and escalated 10.
+- **Short routed replies.** Ten 3B-routed replies were too short for FL2's per-reply rule. Serve certified a visible disagreement on 8 of those 10 and alerted on 6.
+- **A useful baseline.** Retrospectively screening FL2's existing `K` upper-bound field matched all 12 alerts on changed answers and flagged all 40 routed calls with zero control flags. A positive upper bound cannot prove a deviation occurred or show which token the committed model would have chosen.
+- **Control mismatches.** BF16 output can differ from the integer reference. The proof cannot assign a cause (`3 / 43` untreated controls and `1 / 40` 8B routing controls had certified local mismatches, all held in review with `0` alerts; the 95% Wilson upper bound for `0 / 40` is `8.8%`).
+
+FL2’s over-limit and too-short outcomes make no accusation. The whole-reply rule already provides useful triage. The additional statement can establish a specific incompatible token choice.
+
+![Counts for 13 changed replies and 43 untreated controls across five checks.](blog/assets/matched.png)
+
+![Outcomes for 40 full-request 3B routes and 40 advertised 8B controls.](blog/assets/routing.png)
+
+---
+
+## Serving Overhead & Proving Time
+
+Measured on a single **NVIDIA RTX PRO 6000 (96 GiB)** where generation and proving run in separate phases:
+
+- **Direct vLLM vs. signed SDK (`80 + 80` paired calls):** `0.933 → 0.868` req/s (`−7.0%`), `216.3 → 210.5` generated tok/s (`−2.7%`), p95 latency `9.68 → 9.89 s` (`+2.1%`; `46 / 80` pairs matched output length).
+- **Enabling 5% post-selection (`80 + 80` calls):** Observed throughput changed by `−3.4%` (`0.889 → 0.859` req/s) relative to signing alone.
+- **Proof latency:** In the sampling study, median time from signed receipt to completed verification was **~17 minutes** (`1,019 s`), including deferred single-GPU proving and recovery from a 51-receipt packing failure. These measurements cannot be added into a production SLA; concurrent proving on a dedicated pool remains future work.
+
+---
+
+## Repository Structure
+
+| Path | Contents |
 |---|---|
-| [Edit an answer](http://127.0.0.1:18745/lab.html) | Change 552 to 553. The signature still validates, but the response no longer matches its committed tokens. Remove a proof to see an unresolved audit. |
-| [Two-host trial](http://127.0.0.1:18745/split.html) | Verify two responses selected after delivery. One scored exactly and one approximately. The inference server kept serving during proof generation. |
-| [Multi-turn](http://127.0.0.1:18745/chat.html) | Choose **Long history**. Change a character of an earlier question in the final request. Check which of the four turns fails. |
+| [`paper/`](paper/) | 7-page technical report (`main.pdf`, `main.tex`, `references.bib`, vector figures) |
+| [`blog/`](blog/) | Illustrated research posts in [English](blog/README.md) and [Chinese](blog/zh.md) |
+| [`demo/`](demo/) | Browser & Node WebAssembly verifiers (`comparison/` and `live/`), proof bundles, and standalone builder |
+| [`online/`](online/) | Reproduction scripts (`compare_study.py`, `reproduce.py`, `serving_cost.py`), live answer-audit adapter/worker, and study guide |
+| [`provider/`](provider/) | Full provider toolkit: vLLM gateway & sampler, customer adapter wheel (`1.0.0`), single-GPU Blackwell `sm_120` & Qwen3 QK-Norm FL2 patches, 964-byte SP1 PLONK `hidden-zk` (flat + multi-turn nested), and 120-theorem Lean 4 proof suite (`provider/lean/`) |
 
-Prefer a terminal? Run `node demo/replay.mjs --case long` to check the original and three signed controls. [Reproduction instructions](REPRODUCE.md) cover the other runs, profile hashes, source builds and tests.
+---
 
-## How an API call becomes auditable
+## Trust Model & Limitations
 
-FlashProve Serve is an independent serving layer built on [Anthropic’s FlashProve 2](https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69). A cooperating provider runs a gateway, a vLLM replica and a proof service. The customer controls which signed responses to audit.
+- **What is proved:** Conditional consistency of the visible tokens with a pinned greedy (`temperature = 0`) integer reference for `DeepSeek-R1-Distill-Llama-8B`, given the private system prompt and reasoning prefix committed by the provider.
+- **What is *not* proved:** Backend or hardware identity, factual accuracy, reasoning quality, cache discounts, billing fairness, or any unsampled/unresolved request. Identical visible text can yield different verdicts under different private prefixes.
+- **Experimental key status:** The single-GPU 1K FL2 key used here is **`unkept`** — meaning its parameter schedule has not been certified by upstream FL2's Lean 4 checker — and GPU ECC was disabled during proving. The included Lean 4 suite checks our protocol split and accounting properties under stated assumptions, not the GPU binary or key.
+- **Provider cooperation:** Fresh proofs require an opt-in provider ([provider/INTEGRATION.md](provider/INTEGRATION.md)), independently authenticated model commitments, and retained private openings. Read [SECURITY.md](SECURITY.md) before deploying.
 
-1. **Before inference**, the customer pins the reference model profile, including commitments, tokenizer and keys. The provider commits to its share of the sampling seed before the customer supplies a random nonce.
-2. **During inference**, the customer sends an OpenAI-compatible Chat Completions request. The local adapter saves the exact request and stream, then checks the signed receipt. The provider retains the private tokens needed to produce proofs.
-3. **After delivery**, the customer can request a proof for a specific response or let the adapter draw a random sample of signed responses. The two policies are tracked separately.
-4. **On the customer’s device**, the client checks the recorded bytes and counts, runs the FL2 verifier and uses a second proof, HiddenZK, to bind the private spans to the same computation. The customer learns their lengths without receiving their contents.
+---
 
-The [technical report and LaTeX source](paper/) give the construction, measurements and limitations. The [protocol](provider/hidden-zk/PROTOCOL.md) describes the statements and byte formats. The [patches](provider/patches/flashprove2-v2/README.md) cover the single-card Blackwell prover, shared chat history and model support. The original FL2 repository stays separate.
+## License & Attribution
 
-## Connect an existing application
-
-This developer preview supports a private, single-account canary. The [operator guide](provider/DEPLOY.md) starts from a prepared FL2 site. The [integration guide](provider/INTEGRATION.md) provisions the customer profile, gateway credentials and local adapter. Once running, an application can use the ordinary OpenAI Python SDK.
-
-```python
-import os
-from openai import OpenAI
-
-client = OpenAI(base_url="http://127.0.0.1:8181/v1",
-                api_key=os.environ["PILOT_TOKEN"], max_retries=0)
-reply = client.chat.completions.create(
-    model="ds-r1-8b",
-    messages=[{"role": "user", "content": "How many seconds are in three minutes?"}],
-    temperature=0.7,
-    max_tokens=650,
-)
-print(reply.id, reply.choices[0].message.content, reply.usage)
-```
-
-Later, from a terminal with the same local credential, use the returned ID to request a proof.
-
-```sh
-flashprove-serve query --id "$ID" --audit --wait 3600
-```
-
-The [customer adapter](provider/flashprove_serve/) keeps a local ledger across restarts. Its default draw is one receipt in each complete window of 100 signed requests. A missed or refused proof remains unresolved. Protect the ledger and exported files as customer data. The included replays use test prompts.
-
-## What passed, and what remains open
-
-- In a **100-call pilot**, the customer drew five receipts after delivery. All five verified, with two exact scores and three approximate scores. The remaining 95 had signatures only. That deployment stopped vLLM to reuse its GPU for proving.
-- In a **separate two-host pilot**, the customer got a signed answer while the FL2 process was running. The two targeted audits took about 28 minutes each, including queueing. Their measured proof phases took about six minutes each. Browser replay uses precomputed proofs.
-- In a **second 100-call window** on separate hosts, all 100 responses had signed receipts. Only 73 had nonblank text with a 256-token generation limit. The one randomly selected audit verified with an approximate score in 476.491 seconds. See the [aggregate results](demo/results/window-100.json).
-- In a **four-turn conversation**, one FL2 proof and one HiddenZK proof covered 19,363 tokens summed across calls, including repeated history. This was an 8K profile. The [first failed conversation](demo/results/chat-not-provable.json) is retained alongside the corrected run.
-
-A signature authenticates a claim. A successful audit checks consistency with a pinned reference computation and sampling rule across the whole reply, including private reasoning. A nonzero score allows deviations. Even an exact score cannot establish the real execution path, factual accuracy, reasoning quality, cache use or price. A provider can decline a proof. It sees the customer's prompt.
-
-These experiments used unkept model keys and disabled ECC. The replay trusts the supplied profile and verifier files. Real customers must obtain trusted commitments independently before calling the service. Review [limitations and security assumptions](SECURITY.md) before using it.
-
-## License
-
-Original FlashProve Serve code is licensed under [Apache-2.0](LICENSE). [Notices](NOTICE) and [third-party terms](THIRD_PARTY.md) apply to bundled components. **Built with Llama.** No model weights or private signing keys are distributed. This project is independent of Anthropic, DeepSeek and Meta.
+Original code is licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) and [THIRD_PARTY.md](THIRD_PARTY.md) for upstream FlashProve 2, Rust, and model attributions. Built with Llama.

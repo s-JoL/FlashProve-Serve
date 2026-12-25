@@ -28,6 +28,8 @@ from fl2serve_client import (
 from fl2serve_client.profile import folder_digest
 from fl2serve_client.stream import read_stream
 
+from flashprove_serve.local_auth import local_token
+
 from .serve import error
 
 NAME = re.compile(r"[a-zA-Z0-9_-]{1,64}")
@@ -55,7 +57,7 @@ def history(client, name):
 
 def application(client, tools, secret, state, poll=3):
     if not secret:
-        raise ValueError("Set PILOT_TOKEN")
+        raise ValueError("Set FL2SERVE_LOCAL_TOKEN")
     client.records.mkdir(mode=0o700, parents=True, exist_ok=True)
     db = sqlite3.connect(state / "dialogue.db", isolation_level=None)
     db.row_factory = sqlite3.Row
@@ -403,7 +405,7 @@ def main():
         ) as client,
     ):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        app = application(client, tools, os.environ["PILOT_TOKEN"], args.state)
+        app = application(client, tools, local_token(), args.state)
         web.run_app(app, host="127.0.0.1", port=args.port, access_log=None)
 
 

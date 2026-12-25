@@ -1,1 +1,0 @@
-{"model":"ds-r1-8b","messages":[{"role":"user","content":"Write a seven-word sentence with the word garden."}],"temperature":0.7,"max_tokens":650,"stream":true,"fp":{"hand_id":"9d8ea11b137c3de2f2c08db27d9fa2e6006b2cdf6bf76f12cf15d4d783f1be4e0bc618287f","client_nonce":"4140ac7cd9351c33c486998850feb972e7fa5c84d2423c8ef7e3dd6e930472b5"}}

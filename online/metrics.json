@@ -1,0 +1,310 @@
+{
+  "batches": 3,
+  "changed": {
+    "alerts": 12,
+    "calls": 13,
+    "eligible": 13,
+    "first_position": 9,
+    "nominations": 13,
+    "restored_original": 9,
+    "selected": 13,
+    "verdicts": {
+      "MISMATCH": 13
+    },
+    "visible": 13
+  },
+  "interventions": {
+    "digit": {
+      "alerts": 7,
+      "calls": 7,
+      "eligible": 7,
+      "first_position": 7,
+      "nominations": 7,
+      "restored_original": 7,
+      "selected": 7,
+      "verdicts": {
+        "MISMATCH": 7
+      },
+      "visible": 7
+    },
+    "suffix": {
+      "alerts": 5,
+      "calls": 6,
+      "eligible": 6,
+      "first_position": 2,
+      "nominations": 6,
+      "restored_original": 2,
+      "selected": 6,
+      "verdicts": {
+        "MISMATCH": 6
+      },
+      "visible": 6
+    }
+  },
+  "receipt_to_verification_s": {
+    "maximum": 1416.5562629699707,
+    "n": 58,
+    "p50": 1019.3022261857986,
+    "p95": 1374.7660030841828
+  },
+  "relative_rps": -0.034018736880808254,
+  "retried": 51,
+  "search": {
+    "decode": {
+      "maximum": 3.607470817863941,
+      "n": 58,
+      "nominated": 17,
+      "p50": 0.23221041448414326,
+      "p95": 2.372735219076276,
+      "seconds": 44.60389966890216
+    },
+    "different_between_searches": 9,
+    "different_from_live_prefill": 1,
+    "prefill": {
+      "maximum": 0.055029768496751785,
+      "n": 58,
+      "nominated": 15,
+      "p50": 0.034120772033929825,
+      "p95": 0.04655112288892269,
+      "seconds": 2.0682417452335358
+    },
+    "ratio": 21.566095825933395
+  },
+  "serving": {
+    "all": {
+      "alerts": 0,
+      "calls": 40,
+      "eligible": 39,
+      "first_text_s": {
+        "maximum": 9.808911852538586,
+        "n": 39,
+        "p50": 3.191244252026081,
+        "p95": 9.041538520902396
+      },
+      "latency_s": {
+        "maximum": 12.410882398486137,
+        "n": 40,
+        "p50": 3.8831976167857647,
+        "p95": 9.638004978373646
+      },
+      "nominations": 3,
+      "rps": 0.8176869178082928,
+      "seconds": 48.9184786118567,
+      "selected": 40,
+      "tokens": 9432,
+      "verdicts": {
+        "EXACT": 34,
+        "MISMATCH": 3,
+        "UNRESOLVED": 3
+      },
+      "visible": 39,
+      "with_drain": 49.455101154744625
+    },
+    "digit": {
+      "alerts": 7,
+      "calls": 8,
+      "eligible": 7,
+      "first_text_s": {
+        "maximum": 5.5389323234558105,
+        "n": 7,
+        "p50": 3.0045230835676193,
+        "p95": 4.992849604040383
+      },
+      "latency_s": {
+        "maximum": 12.430278532207012,
+        "n": 8,
+        "p50": 3.0457205064594746,
+        "p95": 10.025255493074653
+      },
+      "nominations": 7,
+      "rps": 0.6435668513300834,
+      "seconds": 12.430721040815115,
+      "selected": 8,
+      "tokens": 1795,
+      "verdicts": {
+        "MISMATCH": 7,
+        "UNRESOLVED": 1
+      },
+      "visible": 7,
+      "with_drain": 12.456358153373003
+    },
+    "long": {
+      "alerts": 0,
+      "calls": 40,
+      "eligible": 0,
+      "first_text_s": {
+        "maximum": 9.10872545465827,
+        "n": 39,
+        "p50": 3.7993176989257336,
+        "p95": 8.835342201963067
+      },
+      "latency_s": {
+        "maximum": 13.257986973971128,
+        "n": 40,
+        "p50": 4.441264476627111,
+        "p95": 9.033182544633746
+      },
+      "nominations": 0,
+      "rps": 0.88704329840993,
+      "seconds": 45.09362741559744,
+      "selected": 0,
+      "tokens": 9970,
+      "verdicts": {
+        "NOT_SAMPLED": 40
+      },
+      "visible": 39,
+      "with_drain": 45.0937930457294
+    },
+    "sampled": {
+      "alerts": 0,
+      "calls": 80,
+      "eligible": 4,
+      "first_text_s": {
+        "maximum": 9.927582871168852,
+        "n": 77,
+        "p50": 3.5689019933342934,
+        "p95": 7.96712426841259
+      },
+      "latency_s": {
+        "maximum": 12.526071403175592,
+        "n": 80,
+        "p50": 3.972293548285961,
+        "p95": 9.176524232141668
+      },
+      "nominations": 0,
+      "rps": 0.8585603542052043,
+      "seconds": 93.17923848703504,
+      "selected": 4,
+      "tokens": 19100,
+      "verdicts": {
+        "EXACT": 3,
+        "NOT_SAMPLED": 76,
+        "UNRESOLVED": 1
+      },
+      "visible": 77,
+      "with_drain": 93.18002907559276
+    },
+    "short": {
+      "alerts": 0,
+      "calls": 40,
+      "eligible": 0,
+      "first_text_s": {
+        "maximum": 4.006016124039888,
+        "n": 27,
+        "p50": 2.351877249777317,
+        "p95": 3.9790950428694485
+      },
+      "latency_s": {
+        "maximum": 5.141740184277296,
+        "n": 40,
+        "p50": 3.748064562678337,
+        "p95": 5.1394425990059975
+      },
+      "nominations": 0,
+      "rps": 1.5803221585052998,
+      "seconds": 25.31129477918148,
+      "selected": 0,
+      "tokens": 7537,
+      "verdicts": {
+        "NOT_SAMPLED": 40
+      },
+      "visible": 27,
+      "with_drain": 25.311381455510855
+    },
+    "signed": {
+      "alerts": 0,
+      "calls": 80,
+      "eligible": 0,
+      "first_text_s": {
+        "maximum": 11.03191477060318,
+        "n": 78,
+        "p50": 3.78288272023201,
+        "p95": 8.556336450763045
+      },
+      "latency_s": {
+        "maximum": 13.257986973971128,
+        "n": 80,
+        "p50": 4.179625680670142,
+        "p95": 9.033182544633746
+      },
+      "nominations": 0,
+      "rps": 0.8887960739868586,
+      "seconds": 90.0093984901905,
+      "selected": 0,
+      "tokens": 19595,
+      "verdicts": {
+        "NOT_SAMPLED": 80
+      },
+      "visible": 78,
+      "with_drain": 90.00969192013144
+    },
+    "suffix": {
+      "alerts": 5,
+      "calls": 8,
+      "eligible": 8,
+      "first_text_s": {
+        "maximum": 9.779798660427332,
+        "n": 8,
+        "p50": 4.341917414218187,
+        "p95": 8.844105046242474
+      },
+      "latency_s": {
+        "maximum": 9.787411019206047,
+        "n": 8,
+        "p50": 4.3494466077536345,
+        "p95": 8.851010620966552
+      },
+      "nominations": 6,
+      "rps": 0.8173500051020346,
+      "seconds": 9.787728574126959,
+      "selected": 8,
+      "tokens": 1671,
+      "verdicts": {
+        "EXACT": 2,
+        "MISMATCH": 6
+      },
+      "visible": 8,
+      "with_drain": 9.915227971971035
+    }
+  },
+  "statements": 74,
+  "total": {
+    "alerts": 12,
+    "calls": 256,
+    "eligible": 58,
+    "nominations": 16,
+    "selected": 60,
+    "verdicts": {
+      "EXACT": 39,
+      "MISMATCH": 16,
+      "NOT_SAMPLED": 196,
+      "UNRESOLVED": 5
+    },
+    "visible": 236
+  },
+  "unchanged_intervention": {
+    "alerts": 0,
+    "calls": 3,
+    "eligible": 2,
+    "nominations": 0,
+    "selected": 3,
+    "verdicts": {
+      "EXACT": 2,
+      "UNRESOLVED": 1
+    },
+    "visible": 2
+  },
+  "untreated_selected": {
+    "alerts": 0,
+    "calls": 44,
+    "eligible": 43,
+    "nominations": 3,
+    "selected": 44,
+    "verdicts": {
+      "EXACT": 37,
+      "MISMATCH": 3,
+      "UNRESOLVED": 4
+    },
+    "visible": 43
+  }
+}

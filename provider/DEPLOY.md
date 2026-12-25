@@ -1,6 +1,6 @@
-# Split-host vLLM canary
+# Split-Host vLLM Deployment Guide
 
-This recipe runs a single-account pilot on two Linux hosts. Keep both endpoints on loopback and use private authenticated transport between hosts. Serve only synthetic prompts during evaluation. The operator has access to requests, hidden tokens and the signing key. See INTEGRATION.md for client setup, trust assumptions and offline verification.
+This recipe runs a single-account deployment on two Linux hosts. Keep both endpoints on loopback and use private authenticated transport between hosts. Serve only synthetic prompts during evaluation. The operator has access to requests, hidden tokens and the signing key. See [INTEGRATION.md](INTEGRATION.md) for client setup, trust assumptions and offline verification.
 
 ## Inference host
 
@@ -13,15 +13,15 @@ env/bin/python -m pip install 'vllm==0.35.0' 'tokenizers==0.23.3' ./provider/gat
 bash provider/inference.sh serve
 ```
 
-The example uses BF16, eager mode, a 1,024-token context, up to four simultaneous sequences and CPU offload on a 16 GiB card. Set OFFLOAD_GB=0 on a sufficiently large card. The extra CPU traffic can dominate latency. Record those settings in comparisons. To run the separate native control in a scheduled maintenance window, use the same script with baseline and the same flags. This omits the sampler. Never switch the live canary to baseline while taking traffic.
+The example uses BF16, eager mode, a 1,024-token context, up to four simultaneous sequences and CPU offload on a 16 GiB card. Set OFFLOAD_GB=0 on a sufficiently large card. The extra CPU traffic can dominate latency. Record those settings in comparisons. To run the separate native control in a scheduled maintenance window, use the same script with baseline and the same flags. This omits the sampler. Never switch the live replica to baseline while taking traffic.
 
 ## Proof host
 
-Prepare the committed R1 site, GPU prover, SP1 node, program keys and native verifiers as described in INTEGRATION.md. Set PROVER_BIN to the directory containing the proof tools if they are outside /usr/local/bin. Confirm access to the global locks, the correct state directory and the original checkpoint. The kit excludes these assets. The test site uses an experimental unkept key with ECC disabled. Review both choices before deploying. Forward the authenticated inference service privately to 127.0.0.1:18911 on this host. In the extracted kit run the following with absolute paths.
+Prepare the committed R1 site, GPU prover, SP1 node, program keys and native verifiers as described in INTEGRATION.md. Set PROVER_BIN to the directory containing the proof tools if they are outside /usr/local/bin. Confirm access to the global locks, the correct state directory and the original checkpoint. The kit excludes these assets. The test site uses an experimental unkept key (a single-GPU key whose schedule is not verified by FL2's Lean 4 checker) with ECC disabled. Review both choices before deploying. Forward the authenticated inference service privately to 127.0.0.1:18911 on this host. In the extracted kit run the following with absolute paths.
 
 ```sh
 umask 077
-export FP_BASE=/path/to/prepared/fp-serve LIVE=/private/new-pilot
+export FP_BASE=/srv/flashprove-serve LIVE=/private/service
 export SYSTEM=/private/test-system.txt SERVE_PY=/private/proof-env/bin/python
 python3.12 -m venv /private/proof-env
 "$SERVE_PY" -m pip install dist/*.whl nvidia-ml-py

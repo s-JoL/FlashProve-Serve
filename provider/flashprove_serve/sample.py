@@ -2,11 +2,12 @@
 
 import argparse
 import json
-import os
 import time
 
 import httpx
 from openai import OpenAI
+
+from flashprove_serve.local_auth import local_token
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("question", nargs="?")
@@ -18,7 +19,7 @@ p.add_argument("--wait", type=int, default=0, help="Seconds to wait for a select
 args = p.parse_args()
 if bool(args.id) == bool(args.question):
     p.error("provide a question or --id")
-token = os.environ["PILOT_TOKEN"]
+token = local_token()
 base = f"http://127.0.0.1:{args.port}/v1"
 with httpx.Client(base_url=base, headers={"Authorization": "Bearer " + token}, trust_env=False) as http:
     req = args.id

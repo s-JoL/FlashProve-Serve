@@ -2,12 +2,13 @@
 
 import argparse
 import json
-import os
 import secrets
 import time
 
 import httpx
 from openai import OpenAI
+
+from flashprove_serve.local_auth import local_token
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("questions", nargs="*", help="One complete user message per argument")
@@ -27,7 +28,7 @@ if bool(args.questions) == bool(args.chat):
     p.error("Give questions for a new chat or --chat NAME for a recorded chat")
 base = "http://127.0.0.1:8183/v1"
 name = args.chat or secrets.token_hex(12)
-key = os.environ["PILOT_TOKEN"]
+key = local_token()
 print("Conversation", name, flush=True)
 if args.questions:
     messages = []

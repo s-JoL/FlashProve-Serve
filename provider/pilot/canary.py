@@ -11,6 +11,8 @@ from pathlib import Path
 import httpx
 from openai import AsyncOpenAI, __version__
 
+from flashprove_serve.local_auth import local_token
+
 
 def workload():
     subjects = ["train", "coffee", "book", "desk", "bridge", "cat", "bell", "river", "garden", "boat"]
@@ -63,7 +65,7 @@ async def run(base, folder, phase):
     if hashlib.sha256(data).hexdigest() != (folder / "plan.sha256").read_text().strip():
         raise ValueError("Plan changed")
     p = json.loads(data)
-    token = os.environ["PILOT_TOKEN"]
+    token = local_token()
     async with (
         AsyncOpenAI(base_url=base, api_key=token, max_retries=0, timeout=600) as sdk,
         httpx.AsyncClient(headers={"Authorization": "Bearer " + token}, timeout=15) as client,

@@ -1,1 +1,0 @@
-{"model":"ds-r1-8b","messages":[{"role":"user","content":"Translate this to Spanish. I can see a river."}],"temperature":0.7,"max_tokens":650,"stream":true,"fp":{"hand_id":"b2794b1aada758132f807c58504a7799006b2cdf612b2dcb252146bac89ec1e513add5c46e","client_nonce":"89d75f6841877adaccbd943610c90a46b16b152ea209e16b4fc459abedd583d2"}}

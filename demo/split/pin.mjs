@@ -1,1 +1,1 @@
-export const PIN="05eabf8a3ac5cc435cb0abf957680792bfecdb376d78d900b3c48d1b05184643", NAMES=["profile.json", "tokenizer.json", "tokenizer_config.json", "kit/guard.thin", "kit/guard.seal", "kit/guard.bound", "kit/proof.thin", "kit/proof.seal", "kit/ranges.thin", "kit/ranges.seal", "kit/ranges.bound"];
+export const NAMES=["profile.json", "tokenizer.json", "tokenizer_config.json", "kit/guard.thin", "kit/guard.seal", "kit/guard.bound", "kit/proof.thin", "kit/proof.seal", "kit/ranges.thin", "kit/ranges.seal", "kit/ranges.bound"];

@@ -95,7 +95,8 @@ async def test_canary_and_invoice(start, tmp_path, monkeypatch):  # noqa: F811
     (pinned / "profile.json").write_bytes(gateway.service.profile)
     profile = Profile.load(pinned)
     ledger = Ledger(tmp_path / "ledger.db", profile.sha256, 100, 5)
-    monkeypatch.setenv("PILOT_TOKEN", "pilot")
+    monkeypatch.delenv("PILOT_TOKEN", raising=False)
+    monkeypatch.setenv("FL2SERVE_LOCAL_TOKEN", "pilot")
     with Client(gateway.url, profile, tmp_path / "records") as upstream:
         runner = web.AppRunner(application(upstream, ledger, None, "pilot", poll=0.1, allow_requested=True))
         await runner.setup()
@@ -131,3 +132,18 @@ async def test_canary_and_invoice(start, tmp_path, monkeypatch):  # noqa: F811
                 assert wrong["findings"][0]["reason"] == "tokens_moved_between_fields"
         finally:
             await runner.cleanup()
+
+def test_local_token_selection(monkeypatch):
+    from flashprove_serve.local_auth import local_token
+
+    for key in ("PILOT_TOKEN", "FL2SERVE_LOCAL_TOKEN"):
+        monkeypatch.delenv(key, raising=False)
+    with pytest.raises(ValueError, match="FL2SERVE_LOCAL_TOKEN"):
+        local_token()
+    monkeypatch.setenv("PILOT_TOKEN", "legacy")
+    assert local_token() == "legacy"
+    monkeypatch.setenv("FL2SERVE_LOCAL_TOKEN", "current")
+    assert local_token() == "current"
+    monkeypatch.setenv("FL2SERVE_LOCAL_TOKEN", "")
+    with pytest.raises(ValueError, match="FL2SERVE_LOCAL_TOKEN"):
+        local_token()

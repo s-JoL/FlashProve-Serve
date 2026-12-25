@@ -6,7 +6,7 @@ A logits processor for vLLM 0.35 that picks each token exactly as FlashProve 2 s
     PYTHONPATH=gateway/vllm_noise vllm serve MODEL --logits-processors fl2_noise.processor:FL2Sampler
     curl .../v1/completions -d '{..., "temperature": 0, "vllm_xargs": {"fl2_seed": "<64 hex digits>", "fl2_temperature256": 179}}'
 
-    FLASHPROVE=~/workspace/FlashProve pytest tests/test_noise.py                    # CPU reference against FlashProve's own code
+    FLASHPROVE=/path/to/FlashProve pytest tests/test_noise.py                    # CPU reference against FlashProve's own code
     FL2_NOISE_GPU=1 pytest tests/test_noise.py                                      # the kernel against the reference, all 128,256 entries
     FL2_NOISE_URL=http://127.0.0.1:8000 pytest tests/test_live.py                   # a running server
     python bench_kernel.py                                                          # the kernel's own time

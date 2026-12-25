@@ -1,1 +1,0 @@
-{"model":"ds-r1-8b","messages":[{"role":"user","content":"Convert 9 hours and 12 minutes to minutes. Reply with the number."}],"temperature":0.7,"max_tokens":650,"stream":true,"fp":{"hand_id":"3a89763d152695a1f16e398c9d5328f7006b2cdf66c7f1645cf20719e8686bda1e914d8375","client_nonce":"78c7ad310dbd3f173eb9e6a29d76e1fca4efb393dc90007d11c4f07b1df70e5c"}}

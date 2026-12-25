@@ -1,0 +1,53 @@
+\begin{thebibliography}{1}
+
+\bibitem{FL2rule}
+{Anthropic}.
+\newblock {FlashProve 2} client, per-reply and group decision rules.
+\newblock Release 0.20.0, commit c0b9013,
+  \url{https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs},
+  2026.
+
+\bibitem{FL2policy}
+{Anthropic}.
+\newblock {FlashProve 2}: Ends, section 3, reply scores.
+\newblock Release 0.20.0, commit c0b9013,
+  \url{https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/spec/ENDS.md},
+  2026.
+
+\bibitem{R1release}
+{DeepSeek-AI}.
+\newblock {DeepSeek-R1-Distill-Llama-8B}.
+\newblock
+  \url{https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-8B}, 2025.
+
+\bibitem{KRR25}
+A.~Karvonen, D.~Reuter, R.~Rinberg, L.~Marks, A.~Garriga-Alonso, and K.~Warr.
+\newblock {DiFR}: Inference verification despite nondeterminism.
+\newblock arXiv:2511.20621, 2025.
+
+\bibitem{LY26}
+Y.~Lim and S.~Yong.
+\newblock Seal, then sample: Sampled layerwise proofs for verifiable {LLM}
+  inference from {GPT-2} to {70B}.
+\newblock arXiv:2609.27367, 2026.
+
+\bibitem{ODP25}
+J.~M. Ong, M.~Di~Ferrante, A.~Pazdera, R.~Garner, S.~Jaghouar, M.~Basra,
+  M.~Ryabinin, and J.~Hagemann.
+\newblock {TOPLOC}: A locality sensitive hashing scheme for trustless
+  verifiable inference.
+\newblock In {\em International Conference on Machine Learning (ICML)}, 2025.
+
+\bibitem{smallrelease}
+{suayptalha}.
+\newblock {DeepSeek-R1-Distill-Llama-3B}.
+\newblock \url{https://huggingface.co/suayptalha/DeepSeek-R1-Distill-Llama-3B},
+  2025.
+
+\bibitem{SLZ24}
+Haochen Sun, Jason Li, and Hongyang Zhang.
+\newblock {zkLLM}: Zero knowledge proofs for large language models.
+\newblock In {\em ACM Conference on Computer and Communications Security
+  (CCS)}, 2024.
+
+\end{thebibliography}
