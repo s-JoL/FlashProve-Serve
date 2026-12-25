@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Did your LLM provider serve the model you paid for? · FlashProve Serve</title>
+<meta name="description" content="A signed reply said 8. The model would have picked 7. Open the receipt and verify the evidence in your browser.">
+<meta property="og:title" content="Did your LLM provider serve the model you paid for?">
+<meta property="og:description" content="A valid signature. A consistent reply. One incompatible digit. Check the public evidence yourself.">
+<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/receipt.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--ink:#132f29;--sub:#475f58;--green:#01604c;--rust:#a33419;--line:#ccd4c9;--paper:#f8f8f1}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:17px/1.57 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+body{max-width:1290px;margin:0 auto;padding:0 clamp(20px,5vw,72px)}
+a{color:var(--green);text-underline-offset:5px;text-decoration-thickness:1px}
+a:hover,summary:hover{color:var(--rust)}
+a:focus-visible,summary:focus-visible{outline:3px solid #c56643;outline-offset:6px}
+header,footer,nav,.line,.buttons{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid var(--ink)}
+.logo{font-weight:680;display:flex;align-items:center;gap:11px;font-size:21px;letter-spacing:-.045em}
+.logo svg{width:29px;height:29px}
+nav{font-size:15px;gap:22px}
+nav a{text-decoration:none}
+main{display:block}
+.hero{display:grid;grid-template-columns:1.18fr 1fr;gap:clamp(30px,5vw,80px);align-items:center;padding:clamp(45px,7vw,100px) 0}
+h1,h2,.equation{font-family:Georgia,"Times New Roman",serif;font-weight:400;margin:0;text-wrap:balance;letter-spacing:-.048em}
+h1{font-size:clamp(50px,5.3vw,76px);line-height:1.015}
+h2{font-size:clamp(33px,3.3vw,50px);line-height:1.1;margin:18px 0 20px}
+p{color:var(--sub)}
+.lead{font-size:clamp(18px,1.55vw,21px);line-height:1.55;margin:24px 0}
+.buttons{justify-content:flex-start;margin:28px 0 12px;gap:22px}
+.primary{background:var(--green);color:white;font-weight:600;padding:14px 21px;border-radius:6px;text-decoration:none}
+.primary:hover{background:var(--ink);color:white}
+small,footer{font-size:14px;color:var(--sub)}
+small{display:block}
+.case{background:#fffef9;border:1px solid #c5cfc3;box-shadow:0 12px 38px #193a2b0b;border-radius:10px;overflow:hidden}
+.slip{padding:clamp(19px,2.5vw,32px)}
+.eyebrow,.line,.flag{font:600 12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.065em;text-transform:uppercase;color:var(--green)}
+.line{gap:7px;border-bottom:1px dashed #b0beb5;padding-bottom:17px}
+.line span+span{color:var(--sub);font-weight:400}
+.equation{font-size:clamp(30px,3.1vw,45px);margin:25px 0 22px;line-height:1.24}
+mark{background:#fbe3d4;color:var(--rust);padding:0 .12em;border-radius:.1em}
+dl,dd{margin:0}
+dl>div{display:flex;gap:10px;justify-content:space-between;align-items:baseline;border-top:1px solid #e4e7dc;padding:11px 0;font-size:15px}
+dt{color:var(--sub)}dd{font-weight:600;text-align:right}
+.flag{font-size:11px;letter-spacing:.04em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pair div{background:#fae9df;border-radius:5px;padding:14px;color:var(--rust)}
+.pair div+div{background:#e4f1e7;color:var(--green)}
+.pair div:first-child .flag{color:var(--rust)}
+.pair b{display:block;font:normal 62px/1.12 Georgia;margin-top:3px}
+.case details{border-top:1px dashed #b0beb5;padding:15px clamp(19px,2.5vw,32px);font-size:14px}
+summary{cursor:pointer;color:var(--green);font-weight:550}details p{margin:10px 0}
+.copy{padding:45px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.18fr;gap:clamp(28px,6vw,100px)}
+.copy p:first-child{margin-top:0}.copy p:last-child{margin-bottom:0}
+strong{color:var(--ink)}.copy h2:last-child{margin-bottom:0}
+footer{padding:25px 0 40px;border-top:1px solid var(--ink)}
+@media(max-width:880px){.hero,.copy{grid-template-columns:1fr;gap:32px}h1{font-size:clamp(45px,9vw,64px)}.case{max-width:600px}.copy{gap:20px}.hero{padding:44px 0}nav{gap:15px}header{gap:15px}}
+@media(max-width:440px){header{padding:17px 0}.buttons{gap:14px;font-size:15px}.primary{padding:12px 14px}.hero{padding:33px 0}.pair div{padding:12px}.line,.eyebrow{font-size:11px}.flag{font-size:10px}dl>div{font-size:14px}.lead{font-size:17px}.copy{padding:32px 0}}
+</style>
+<link rel="icon" href="demo/mark.svg"></head>
+<body>
+<header><div class="logo"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="7" fill="#01604c"/><path d="M8 8H24M8 15H16M8 22H12M16 21L19 24L25 16" stroke="white" stroke-width="2.5"/></svg>FlashProve Serve</div>
+<nav><a href="blog.html">Research</a><a href="blog-zh.html">中文</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div>
+<h1>Did your LLM provider serve the model you paid for?</h1>
+<p class="lead">The same prompt worked yesterday. Today it fails. Did your provider quietly switch models?</p>
+<p>With a participating provider, keep a signed receipt from one API call. Then check whether the promised model would have picked a particular token.</p>
+<div class="buttons"><a class="primary" href="demo/index.html#verify">Verify the receipt ↗</a><a href="blog.html">Read the story</a></div>
+<small>Runs locally in desktop Chrome. No account, API key or GPU.</small>
+</div>
+<div class="case" aria-label="Recorded test receipt">
+<div class="slip">
+<div class="line"><span>Controlled edit</span><span>Receipt 877ae415</span></div>
+<div class="equation">“3 plus 4 equals <mark>8</mark>.”</div>
+<dl><div><dt>Signature</dt><dd>Valid</dd></div><div><dt>Whole reply · FL2</dt><dd>Consistent</dd></div><div><dt>Visible token 8</dt><dd style="color:var(--rust)">Mismatch</dd></div></dl>
+<div class="pair"><div><span class="flag">Delivered</span><b>8</b></div><div><span class="flag">Model choice</span><b>7</b></div></div>
+</div>
+<details><summary>How can both checks pass?</summary><p>We edited the digit before signing. The signature authenticates the edited reply. The whole-reply rule allows some deviation. At this exact prefix, including 129 private reasoning tokens, the committed model has one greedy choice. The proof identifies 7.</p></details>
+</div>
+</section>
+<section class="copy">
+<div><div class="eyebrow">01 / The same signed receipt</div><h2>11 edits passed as consistent.</h2><a href="demo/comparison/index.html#matched">Replay all 58 checks ↗</a></div>
+<div><p>We changed the visible text in 13 replies. FlashProve 2’s per-reply rule judged 11 consistent, including all seven digit edits. <strong>Serve proved a different choice on all 11</strong> and alerted on ten of those eleven.</p><p>Across the 13 edits, a retrospective screen on an existing FL2 field, K &gt; 0, identified the same 12 replies as the alert policy. It can prioritize cases. An upper bound alone cannot tell you which digit the model would have picked.</p></div>
+</section>
+<section class="copy">
+<div><div class="eyebrow">02 / Changing the backend</div><h2>What if we switch the entire request?</h2><a href="demo/comparison/index.html#routing">Replay 40 paired prompts ↗</a></div>
+<div><p>We sent each question to an 8B model and a smaller 3B model. Of 40 smaller-model replies, <strong>34 had a certified disagreement and 31 triggered alerts.</strong> Three bodies were exact and three were blank. None of the 40 controls alerted. Screening for K &gt; 0 flagged all 40 switches and no controls.</p><p>Three pairs had identical final text despite a provable disagreement on the 3B side. The proof checks a specific choice given the supplied context. It cannot identify the backend.</p></div>
+</section>
+<section class="copy">
+<div><div class="eyebrow">03 / What this takes</div><h2>One call now.<br>A proof later.</h2><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/online/README.md">Provider guide ↗</a></div>
+<div><p>The provider commits to a model in advance and retains the inputs needed for a challenge. The customer can sample after delivery. Our single GPU paused generation to prove. The median time to verification was about 17 minutes in the sampling study.</p><p><strong>We ran controlled tests on open models.</strong> We didn’t test OpenAI, Anthropic or any commercial API. An ordinary chat transcript alone is insufficient. The reference uses greedy decoding and an experimental key.</p></div>
+</section>
+</main>
+<footer><span>Liang Song · Built with Llama</span><nav><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/online/STUDIES.md">Reproduce</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/SECURITY.md">Trust assumptions</a><a href="paper.pdf">Paper (PDF)</a></nav></footer>
+</body></html>

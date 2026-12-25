@@ -1,0 +1,8 @@
+Built with Llama
+Llama 3.1 is licensed under the Llama 3.1 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
+
+This replay includes the DeepSeek-R1-Distill-Llama-8B tokenizer and tokenizer configuration.
+Model source: https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-8B
+See DEEPSEEK-LICENSE.txt and LLAMA-LICENSE.txt. No model weights are included.
+FlashProve is a project of Anthropic. See fl2/LICENSE and fl2/NOTICE in the verifier archive.
+This independent project is not affiliated with or endorsed by the model or verifier authors.

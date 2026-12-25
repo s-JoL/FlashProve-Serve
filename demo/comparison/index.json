@@ -1,0 +1,24 @@
+{
+  "matched": {
+    "batches": {
+      "00": 39,
+      "01": 35
+    },
+    "labels": "27ae7b2a37b2290ae266c8a24e92ccbb2af618ce40f5a76d7d576db64d1a33a6",
+    "pin": "df9ed4c141bab5da985b586a5e521d70ad68e3df07eb6d976e49330bb6f11a84",
+    "receipts": 58,
+    "records": "76e6d482280fa89a1c184a431d0f2cfb63c5e446978b1cacce0ed90ec0314198"
+  },
+  "routing": {
+    "batches": {
+      "00": 55,
+      "01": 56,
+      "02": 61,
+      "03": 53
+    },
+    "labels": "af7045bc2f23c96e698728a317c42a4fe13cb326f7b48b959833090337baf606",
+    "pin": "2c6506df2a1bb416309f7e43a18fe3013233adfe597ac16e4d93dd14ff39056a",
+    "receipts": 80,
+    "records": "748f004285aeff4864b0e0fc65995a44b3f4b39accc701da4fae3b9eebe256cc"
+  }
+}
