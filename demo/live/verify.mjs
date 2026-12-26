@@ -74,7 +74,8 @@ export async function verify(load,notify=()=>{}){
   must(accounted.size===selected.size && results.length===n,"A selection is missing evidence");
   return results;
 }
-async function verifyBatch(base,read,records,entries,selected,accounted,notify){
+// Developer preview also checks individual, complete archived batches.
+export async function verifyBatch(base,read,records,entries,selected,accounted,notify){
   const statements=[];
   const groups=groupClaims(entries);
   for(const e of entries){

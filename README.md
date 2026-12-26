@@ -1,3 +1,18 @@
+# FlashProve Serve · Developer Preview
+
+**Did the API match the evaluated model?** Pin an evaluation report, receive four signed API responses, then choose a receipt to check offline. Compare the two answers to 3 + 4 and inspect the proof for the disputed digit.
+
+[Open the guide](demo/preview/README.md) · [Offline HTML](https://github.com/s-JoL/FlashProve-Serve/releases/download/v1.1.0-preview.1/FlashProve-Serve-Preview.html) · [SDK kit](https://github.com/s-JoL/FlashProve-Serve/releases/download/v1.1.0-preview.1/FlashProve-Serve-SDK.zip)
+
+```sh
+# Requires Node.js 24+ and uv. No GPU or API key.
+uv run --no-project --python 3.12 demo/preview/sdk.py --pick ask
+```
+
+This preview simulates the operator, evaluator and customer with existing public recordings. It runs the real SDK and proof checks locally. The examples were selected after the experiment. They establish no live deployment or independent benchmark.
+
+---
+
 # Did your LLM provider serve the model you paid for?
 
 **FlashProve Serve makes a single LLM API response independently checkable, down to one token.**

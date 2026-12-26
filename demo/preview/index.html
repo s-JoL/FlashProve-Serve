@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From evaluation to API · FlashProve Serve</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="page.mjs"></script>
+</head>
+<body>
+<header><div><svg width="23" height="25" viewBox="0 0 23 25" aria-hidden="true"><path d="M2 2h19L10 13h9L6 24l3-8H2l8-9H2Z" fill="currentColor"/></svg>FlashProve Serve</div><span>Developer Preview &nbsp; / &nbsp; 01</span></header>
+<main>
+<p class="overline">Evaluation → delivery &nbsp; / &nbsp; Local proof replay</p>
+<h1>Did the API match the evaluated model?</h1>
+<p class="lead">Two signed replies to the same question say <b>7</b> and <b>8</b>. Pin the evaluator’s reference, then check each reply against it on your CPU.</p>
+<p class="scope">Simulated provider, evaluator and customer · Real archived receipts and proofs · No new inference</p>
+<div class="grid">
+<section class="eval">
+<div class="title"><span class="index">01</span><h2>Evaluator</h2><small>Batch 1</small></div>
+<p>Verify the signed responses, recompute three exact-string checks and save the model commitment.</p>
+<div class="score" id="tasks"><div>Past tense of “walk” <code>walked</code></div><div>Minutes in an hour <code>60</code></div><div>Translate “apple” <code>苹果</code></div></div>
+<div class="line"><b id="score">Expected values</b><small>Illustrative cases</small></div>
+<button id="pin" disabled>Verify evaluation</button>
+<div class="identity"><small>Weight commitment</small><code id="weights">Waiting for verification</code></div>
+<p id="loading">Opening local files…</p>
+</section>
+<section class="customer">
+<div class="title"><span class="index">02</span><h2>Customer</h2><small>Batch 2</small></div>
+<p>Select a signed delivery by ID. One answer was deliberately edited before signing.</p>
+<div id="choices" aria-label="Recorded replies"></div>
+<label for="mode">Evidence to check</label>
+<div class="tools"><select id="mode" disabled><option value="normal">Original evidence</option><option value="other-profile">Same name, new commitment</option><option value="bill">Altered usage total</option><option value="missing">Missing proof</option><option value="damaged">Corrupt proof</option></select><button id="audit" disabled>Check reply</button></div>
+</section>
+</div>
+<div class="status" role="status" aria-live="polite"><span id="light"></span><span id="status">Open this file in a current desktop browser.</span><button class="text" id="reset">Reset</button></div>
+<div id="error" role="alert"></div>
+<section id="result" hidden>
+<div class="title"><h2 id="headline"></h2><button class="text" id="save">Save report ↓</button></div>
+<div class="facts"><div>Evaluated profile<b id="same"></b></div><div>Model behavior<b id="finding"></b></div><div>Task answer<b id="grade"></b></div></div>
+<p id="explain"></p>
+<details><summary>Inspect the evidence</summary><pre id="raw"></pre></details>
+</section>
+<details class="method"><summary>What this checks and what it leaves open</summary>
+<p>The roles use different, retrospectively selected batches from one public lab archive. The evaluator and customer share a pinned profile, including the weight and safeguard commitments, verification key and tokenizer. Each request here uses temperature zero and a 640-token limit. The batch verifier checks every required opening, even when you display one receipt. It reuses a verified batch when you switch IDs. Reset discards this session.</p>
+<p>The two arithmetic replies have distinct request IDs and private contexts. Each check uses that reply’s own signed prefix. “Exact” covers ordinary visible tokens under the committed greedy reference. A discrepancy can reflect rounding or a controlled edit. It does not identify the machine, historical backend or cause. Task grading compares trimmed text with an example answer. The three examples were chosen after the run and have no statistical interpretation.</p>
+<p>DeepSeek-R1-Distill-Llama-8B · Unkept experimental FL2 key · ECC was off during the original run. The original operator supplied the model label. Trust the pinned verifier and the source of the evaluation report separately. No commercial API was tested.</p></details>
+<footer>Built with Llama &nbsp; · &nbsp; Independent project based on Anthropic FlashProve 2 &nbsp; · &nbsp; Public v1 archive</footer>
+<!-- notices -->
+</main>
+</body>
+</html>
