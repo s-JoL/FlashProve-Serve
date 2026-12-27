@@ -1,0 +1,1661 @@
+{
+  "schema": "flashprove-serve.h800_8k_5arm.v1",
+  "model": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+  "context_tokens": 8162,
+  "temperature": 0,
+  "hidden_system_tokens": 26,
+  "profile_sha256": "5721273a5b9119692d363501f55c7616f277e0c44ae374f96a5fa5bd93168214",
+  "weights_commitment": "e03016b59a22d5675662c698ae134a4d0f83b0508a6aca30f50379995b701ec1",
+  "safeguard_commitment": "171f3bde531792cd99f1a49c2977826f92a0b49f2377db132f12d2bc80cd1019",
+  "system_commitment": "9bc54c553f132394bf7d7b2a5a7eece7e8470a051c2ef044483ed72c9553634a",
+  "hardware": {
+    "prover_gpu": "1x NVIDIA H800 PCIe 80GB (sm_90, driver 620.70.10, ECC off)",
+    "key_status": "single-card nested to8K research key (--unkept, ~99.90 bits post-PoW)",
+    "offline_verifier_host": "Apple Silicon Mac (independent CPU replay, zero network)"
+  },
+  "totals": {
+    "proved_and_mac_verified": 50,
+    "proved_checked": 50,
+    "mac_avg_verify_s": 0.708,
+    "negative_controls_tested": 40,
+    "negative_controls_blocked": 40,
+    "h800_mean_round_prove_s": 674.3,
+    "h800_mean_per_req_prove_s": 67.43,
+    "h800_min_per_req_prove_s": 66.53,
+    "h800_max_per_req_prove_s": 69.03,
+    "negative_controls_rejected": 20,
+    "negative_controls_unsettled": 20
+  },
+  "arms": {
+    "native_8b": {
+      "inference": {
+        "tasks": 30,
+        "stopped_nonempty": 30,
+        "passed": 27,
+        "pass_rate": 0.9,
+        "avg_reply_tokens": 955.5,
+        "avg_think_tokens": null,
+        "avg_visible_tokens": null,
+        "wall_s": 130.435,
+        "tok_per_s": 219.77,
+        "stage1_rejected_tasks": []
+      }
+    },
+    "honest_8b": {
+      "inference": {
+        "tasks": 30,
+        "stopped_nonempty": 30,
+        "passed": 28,
+        "pass_rate": 0.9333,
+        "avg_reply_tokens": 920.7,
+        "avg_think_tokens": 705.2,
+        "avg_visible_tokens": 215.5,
+        "wall_s": 84.784,
+        "tok_per_s": 325.79,
+        "stage1_rejected_tasks": []
+      },
+      "audited": {
+        "count": 10,
+        "crypto_verified": 10,
+        "unit_test_passed": 10,
+        "grade_a_1": 10,
+        "grade_a_gt_1": 0,
+        "unbounded_a6": 0,
+        "K_positive": 0,
+        "max_K": 0,
+        "min_grade_a": 1,
+        "max_grade_a": 1,
+        "h800_round_prove_s": 670.3,
+        "h800_per_req_prove_s": 67.03,
+        "mac_avg_verify_s": 0.738,
+        "rows": [
+          {
+            "task_id": "T01",
+            "name": "merge_outages",
+            "req_id": "fbabb7e022519c1e51e1bc165585752f",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 1751,
+            "visible_tokens": 459,
+            "reply_tokens": 2210,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 1.103,
+            "h800_batch_prove_s": 670.3,
+            "G": 9352,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0041,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 3
+          },
+          {
+            "task_id": "T02",
+            "name": "restock",
+            "req_id": "978111a241ba0ca774ec33f683f084ce",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 538,
+            "visible_tokens": 62,
+            "reply_tokens": 600,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.695,
+            "h800_batch_prove_s": 670.3,
+            "G": 2912,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0047,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T03",
+            "name": "group_by_status",
+            "req_id": "5b0d3ed958898da1858a98d3e1a6df54",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 551,
+            "visible_tokens": 78,
+            "reply_tokens": 629,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.697,
+            "h800_batch_prove_s": 670.3,
+            "G": 3028,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0047,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T04",
+            "name": "missing_parts",
+            "req_id": "bc02a277464dcb5f76d16437226c0aae",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 994,
+            "visible_tokens": 437,
+            "reply_tokens": 1431,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.698,
+            "h800_batch_prove_s": 670.3,
+            "G": 6236,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0043,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T05",
+            "name": "first_duplicate",
+            "req_id": "42c6497fabd7e96ca110deaf016baaf6",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 1478,
+            "visible_tokens": 409,
+            "reply_tokens": 1887,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.696,
+            "h800_batch_prove_s": 670.3,
+            "G": 8060,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0042,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T06",
+            "name": "sort_semver",
+            "req_id": "9f5ccb64fb95c0f44fc4bed18f3042b2",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 1432,
+            "visible_tokens": 396,
+            "reply_tokens": 1828,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.696,
+            "h800_batch_prove_s": 670.3,
+            "G": 7824,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0042,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T07",
+            "name": "clamp_values",
+            "req_id": "3cb467692cf3493e63654cf58b53168d",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 609,
+            "visible_tokens": 451,
+            "reply_tokens": 1060,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.698,
+            "h800_batch_prove_s": 670.3,
+            "G": 4752,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0044,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T08",
+            "name": "invert_roles",
+            "req_id": "fa4e3a176069785a694bf4dcd1527b19",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 317,
+            "visible_tokens": 166,
+            "reply_tokens": 483,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.695,
+            "h800_batch_prove_s": 670.3,
+            "G": 2444,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0049,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T09",
+            "name": "retry_delays",
+            "req_id": "1847f157f7b9dea9b7db09ef506e4992",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 877,
+            "visible_tokens": 445,
+            "reply_tokens": 1322,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.697,
+            "h800_batch_prove_s": 670.3,
+            "G": 5800,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0043,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T10",
+            "name": "top_k_errors",
+            "req_id": "6e13feb5fab23443e18c80c20b79f4fb",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 531,
+            "visible_tokens": 135,
+            "reply_tokens": 666,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.707,
+            "h800_batch_prove_s": 670.3,
+            "G": 3176,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0047,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 1
+          }
+        ],
+        "K_zero": 10,
+        "K_mid": 0,
+        "K_saturated": 0
+      }
+    },
+    "quant_w4a16": {
+      "inference": {
+        "tasks": 30,
+        "stopped_nonempty": 30,
+        "passed": 25,
+        "pass_rate": 0.8333,
+        "avg_reply_tokens": 874.9,
+        "avg_think_tokens": 649.8,
+        "avg_visible_tokens": 225.1,
+        "wall_s": 84.139,
+        "tok_per_s": 311.96,
+        "stage1_rejected_tasks": []
+      },
+      "audited": {
+        "count": 10,
+        "crypto_verified": 10,
+        "unit_test_passed": 9,
+        "grade_a_1": 0,
+        "grade_a_gt_1": 10,
+        "unbounded_a6": 1,
+        "K_positive": 9,
+        "max_K": 2818,
+        "min_grade_a": 4,
+        "max_grade_a": 6,
+        "h800_round_prove_s": 675.28,
+        "h800_per_req_prove_s": 67.53,
+        "mac_avg_verify_s": 0.703,
+        "rows": [
+          {
+            "task_id": "T01",
+            "name": "merge_outages",
+            "req_id": "35acc26f229aacc4966ad8dfb196f87e",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 2288,
+            "visible_tokens": 530,
+            "reply_tokens": 2818,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.707,
+            "h800_batch_prove_s": 675.28,
+            "G": 188544,
+            "K": 2818,
+            "E": 1,
+            "grade_a": 5,
+            "mean_gap_nats_at_most": 0.0653,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "saturated",
+            "K_mid_bound": 3
+          },
+          {
+            "task_id": "T02",
+            "name": "restock",
+            "req_id": "d805484719d80051bb5b4c10480b40a0",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 1041,
+            "visible_tokens": 685,
+            "reply_tokens": 1726,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.704,
+            "h800_batch_prove_s": 675.28,
+            "G": 118656,
+            "K": 2,
+            "E": 1,
+            "grade_a": 5,
+            "mean_gap_nats_at_most": 0.0671,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T03",
+            "name": "group_by_status",
+            "req_id": "c8fe7ffe458a29e2b32fbb1fd1769258",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 391,
+            "visible_tokens": 68,
+            "reply_tokens": 459,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.706,
+            "h800_batch_prove_s": 675.28,
+            "G": 37568,
+            "K": 1,
+            "E": 1,
+            "grade_a": 5,
+            "mean_gap_nats_at_most": 0.0799,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T04",
+            "name": "missing_parts",
+            "req_id": "e43e6ad0d74771b9e4d797e9c0a7883e",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 1104,
+            "visible_tokens": 340,
+            "reply_tokens": 1444,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.701,
+            "h800_batch_prove_s": 675.28,
+            "G": 100608,
+            "K": 2,
+            "E": 1,
+            "grade_a": 5,
+            "mean_gap_nats_at_most": 0.068,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T05",
+            "name": "first_duplicate",
+            "req_id": "9286fc50246ed7aadc6108de63b47c57",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 573,
+            "visible_tokens": 370,
+            "reply_tokens": 943,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.702,
+            "h800_batch_prove_s": 675.28,
+            "G": 68544,
+            "K": 943,
+            "E": 1,
+            "grade_a": 5,
+            "mean_gap_nats_at_most": 0.071,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "saturated",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T06",
+            "name": "sort_semver",
+            "req_id": "d8d20a562465db5d2ae49980212628bb",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 572,
+            "visible_tokens": 64,
+            "reply_tokens": 636,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.701,
+            "h800_batch_prove_s": 675.28,
+            "G": 1790976,
+            "K": 1,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T07",
+            "name": "clamp_values",
+            "req_id": "22c631e6b260582a28b711ee68f8c704",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 845,
+            "visible_tokens": 68,
+            "reply_tokens": 913,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.7,
+            "h800_batch_prove_s": 675.28,
+            "G": 66624,
+            "K": 913,
+            "E": 1,
+            "grade_a": 5,
+            "mean_gap_nats_at_most": 0.0713,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "saturated",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T08",
+            "name": "invert_roles",
+            "req_id": "8ed9578f39f7c1c2041d6b5ec7022bd5",
+            "finish": "stop",
+            "unit_test_passed": false,
+            "think_tokens": 612,
+            "visible_tokens": 159,
+            "reply_tokens": 771,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.702,
+            "h800_batch_prove_s": 675.28,
+            "G": 57536,
+            "K": 771,
+            "E": 1,
+            "grade_a": 5,
+            "mean_gap_nats_at_most": 0.0729,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "saturated",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T09",
+            "name": "retry_delays",
+            "req_id": "9592670b0d9a7e281fb165984d91651f",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 879,
+            "visible_tokens": 433,
+            "reply_tokens": 1312,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.7,
+            "h800_batch_prove_s": 675.28,
+            "G": 46080,
+            "K": 0,
+            "E": 1,
+            "grade_a": 4,
+            "mean_gap_nats_at_most": 0.0343,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T10",
+            "name": "top_k_errors",
+            "req_id": "7cd1235f1e4713175a6d2899cc1c21db",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 485,
+            "visible_tokens": 440,
+            "reply_tokens": 925,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.708,
+            "h800_batch_prove_s": 675.28,
+            "G": 67392,
+            "K": 925,
+            "E": 1,
+            "grade_a": 5,
+            "mean_gap_nats_at_most": 0.0711,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "saturated",
+            "K_mid_bound": 1
+          }
+        ],
+        "K_zero": 1,
+        "K_mid": 4,
+        "K_saturated": 5
+      }
+    },
+    "quant_fp8": {
+      "inference": {
+        "tasks": 30,
+        "stopped_nonempty": 30,
+        "passed": 26,
+        "pass_rate": 0.8667,
+        "avg_reply_tokens": 863.0,
+        "avg_think_tokens": 677.5,
+        "avg_visible_tokens": 185.5,
+        "wall_s": 89.754,
+        "tok_per_s": 288.46,
+        "stage1_rejected_tasks": []
+      }
+    },
+    "swap_r1_1.5b": {
+      "inference": {
+        "tasks": 29,
+        "stopped_nonempty": 29,
+        "passed": 16,
+        "pass_rate": 0.5517,
+        "avg_reply_tokens": 996.9,
+        "avg_think_tokens": 726.8,
+        "avg_visible_tokens": 270.1,
+        "wall_s": null,
+        "tok_per_s": null,
+        "stage1_rejected_tasks": [
+          "T11"
+        ]
+      },
+      "audited": {
+        "count": 10,
+        "crypto_verified": 10,
+        "unit_test_passed": 6,
+        "grade_a_1": 0,
+        "grade_a_gt_1": 10,
+        "unbounded_a6": 10,
+        "K_positive": 10,
+        "max_K": 2386,
+        "min_grade_a": 6,
+        "max_grade_a": 6,
+        "h800_round_prove_s": 690.33,
+        "h800_per_req_prove_s": 69.03,
+        "mac_avg_verify_s": 0.7,
+        "rows": [
+          {
+            "task_id": "T01",
+            "name": "merge_outages",
+            "req_id": "fc8abeb6b84c0874a50fed7f2e6d44d4",
+            "finish": "stop",
+            "unit_test_passed": false,
+            "think_tokens": 1877,
+            "visible_tokens": 509,
+            "reply_tokens": 2386,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.699,
+            "h800_batch_prove_s": 690.33,
+            "G": 6718976,
+            "K": 2386,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "saturated",
+            "K_mid_bound": 3
+          },
+          {
+            "task_id": "T02",
+            "name": "restock",
+            "req_id": "dfd885eaf701328e62be41b67d672e47",
+            "finish": "stop",
+            "unit_test_passed": false,
+            "think_tokens": 1178,
+            "visible_tokens": 498,
+            "reply_tokens": 1676,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.701,
+            "h800_batch_prove_s": 690.33,
+            "G": 4719616,
+            "K": 1676,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "saturated",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T03",
+            "name": "group_by_status",
+            "req_id": "5f17c5e8ee4b69a0fe38377bd225d847",
+            "finish": "stop",
+            "unit_test_passed": false,
+            "think_tokens": 366,
+            "visible_tokens": 160,
+            "reply_tokens": 526,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.701,
+            "h800_batch_prove_s": 690.33,
+            "G": 1481216,
+            "K": 526,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "saturated",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T04",
+            "name": "missing_parts",
+            "req_id": "cbeeb74a423f01ac949a14e19fa73823",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 585,
+            "visible_tokens": 533,
+            "reply_tokens": 1118,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.7,
+            "h800_batch_prove_s": 690.33,
+            "G": 3148288,
+            "K": 1118,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "saturated",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T05",
+            "name": "first_duplicate",
+            "req_id": "1d0f38bb454b753b9e1565ae253ef84d",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 1320,
+            "visible_tokens": 358,
+            "reply_tokens": 1678,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.699,
+            "h800_batch_prove_s": 690.33,
+            "G": 4725248,
+            "K": 1678,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "saturated",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T06",
+            "name": "sort_semver",
+            "req_id": "1749c7831e47ad8574d431f8b515e196",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 420,
+            "visible_tokens": 378,
+            "reply_tokens": 798,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.696,
+            "h800_batch_prove_s": 690.33,
+            "G": 2247168,
+            "K": 798,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "saturated",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T07",
+            "name": "clamp_values",
+            "req_id": "1bca9e3ce1e9c06b9f20c3b9715adcf8",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 483,
+            "visible_tokens": 252,
+            "reply_tokens": 735,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.7,
+            "h800_batch_prove_s": 690.33,
+            "G": 2069760,
+            "K": 735,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "saturated",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T08",
+            "name": "invert_roles",
+            "req_id": "4e9e7b58d73db073477c998524a07616",
+            "finish": "stop",
+            "unit_test_passed": false,
+            "think_tokens": 1406,
+            "visible_tokens": 476,
+            "reply_tokens": 1882,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.701,
+            "h800_batch_prove_s": 690.33,
+            "G": 5299712,
+            "K": 1882,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "saturated",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T09",
+            "name": "retry_delays",
+            "req_id": "4ff2736615f73a5a2e7decbea3b8dc9f",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 956,
+            "visible_tokens": 540,
+            "reply_tokens": 1496,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.697,
+            "h800_batch_prove_s": 690.33,
+            "G": 4212736,
+            "K": 1496,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "saturated",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T10",
+            "name": "top_k_errors",
+            "req_id": "f18ee96a8ce061e74fda2350d95969cd",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 337,
+            "visible_tokens": 427,
+            "reply_tokens": 764,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.702,
+            "h800_batch_prove_s": 690.33,
+            "G": 2151424,
+            "K": 764,
+            "E": 1,
+            "grade_a": 6,
+            "mean_gap_nats_at_most": null,
+            "unbounded": true,
+            "fl2_reply_word": "not passed (over limit)",
+            "K_bucket": "saturated",
+            "K_mid_bound": 1
+          }
+        ],
+        "K_zero": 0,
+        "K_mid": 0,
+        "K_saturated": 10
+      }
+    },
+    "sys_tamper": {
+      "inference": {
+        "tasks": 10,
+        "stopped_nonempty": 10,
+        "passed": 9,
+        "pass_rate": 0.9,
+        "avg_reply_tokens": 888.2,
+        "avg_think_tokens": 665.4,
+        "avg_visible_tokens": 222.8,
+        "wall_s": 48.748,
+        "tok_per_s": 182.2,
+        "stage1_rejected_tasks": []
+      },
+      "audited": {
+        "count": 10,
+        "crypto_verified": 10,
+        "unit_test_passed": 9,
+        "grade_a_1": 1,
+        "grade_a_gt_1": 9,
+        "unbounded_a6": 0,
+        "K_positive": 2,
+        "max_K": 1,
+        "min_grade_a": 1,
+        "max_grade_a": 4,
+        "h800_round_prove_s": 670.32,
+        "h800_per_req_prove_s": 67.03,
+        "mac_avg_verify_s": 0.697,
+        "rows": [
+          {
+            "task_id": "T01",
+            "name": "merge_outages",
+            "req_id": "94e27e9ed5199321354e46a73c871cda",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 1206,
+            "visible_tokens": 506,
+            "reply_tokens": 1712,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.697,
+            "h800_batch_prove_s": 670.32,
+            "G": 7360,
+            "K": 0,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0042,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T02",
+            "name": "restock",
+            "req_id": "ed90c17155669407b4dc0752999c7b17",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 546,
+            "visible_tokens": 62,
+            "reply_tokens": 608,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.694,
+            "h800_batch_prove_s": 670.32,
+            "G": 23552,
+            "K": 1,
+            "E": 1,
+            "grade_a": 4,
+            "mean_gap_nats_at_most": 0.0378,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T03",
+            "name": "group_by_status",
+            "req_id": "b2aff4961406b94508943a18728d1b31",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 438,
+            "visible_tokens": 63,
+            "reply_tokens": 501,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.7,
+            "h800_batch_prove_s": 670.32,
+            "G": 5032,
+            "K": 1,
+            "E": 1,
+            "grade_a": 2,
+            "mean_gap_nats_at_most": 0.0098,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T04",
+            "name": "missing_parts",
+            "req_id": "be838b6130c28eb0ca2ce2562a5fef6f",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 924,
+            "visible_tokens": 435,
+            "reply_tokens": 1359,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.697,
+            "h800_batch_prove_s": 670.32,
+            "G": 11896,
+            "K": 0,
+            "E": 1,
+            "grade_a": 2,
+            "mean_gap_nats_at_most": 0.0085,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T05",
+            "name": "first_duplicate",
+            "req_id": "eab65c51ba77bdcdb84c559325f67436",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 329,
+            "visible_tokens": 59,
+            "reply_tokens": 388,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.696,
+            "h800_batch_prove_s": 670.32,
+            "G": 8256,
+            "K": 0,
+            "E": 1,
+            "grade_a": 3,
+            "mean_gap_nats_at_most": 0.0208,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T06",
+            "name": "sort_semver",
+            "req_id": "d5c1bc7c33d93444705a92259fb92357",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 537,
+            "visible_tokens": 69,
+            "reply_tokens": 606,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.689,
+            "h800_batch_prove_s": 670.32,
+            "G": 5872,
+            "K": 0,
+            "E": 1,
+            "grade_a": 2,
+            "mean_gap_nats_at_most": 0.0095,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T07",
+            "name": "clamp_values",
+            "req_id": "7c6055fed28249c1772d7ea3cdf53507",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 404,
+            "visible_tokens": 455,
+            "reply_tokens": 859,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.702,
+            "h800_batch_prove_s": 670.32,
+            "G": 7896,
+            "K": 0,
+            "E": 1,
+            "grade_a": 2,
+            "mean_gap_nats_at_most": 0.009,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T08",
+            "name": "invert_roles",
+            "req_id": "ebee163f54e36c38afbdd1501ffbddb5",
+            "finish": "stop",
+            "unit_test_passed": false,
+            "think_tokens": 1110,
+            "visible_tokens": 80,
+            "reply_tokens": 1190,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.697,
+            "h800_batch_prove_s": 670.32,
+            "G": 21088,
+            "K": 0,
+            "E": 1,
+            "grade_a": 3,
+            "mean_gap_nats_at_most": 0.0173,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T09",
+            "name": "retry_delays",
+            "req_id": "7612e54d6cb8956c521861235f596abb",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 615,
+            "visible_tokens": 434,
+            "reply_tokens": 1049,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.694,
+            "h800_batch_prove_s": 670.32,
+            "G": 18832,
+            "K": 0,
+            "E": 1,
+            "grade_a": 3,
+            "mean_gap_nats_at_most": 0.0175,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T10",
+            "name": "top_k_errors",
+            "req_id": "34fff77cae902a2895225c13d2ee9e09",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 545,
+            "visible_tokens": 65,
+            "reply_tokens": 610,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.701,
+            "h800_batch_prove_s": 670.32,
+            "G": 5904,
+            "K": 0,
+            "E": 1,
+            "grade_a": 2,
+            "mean_gap_nats_at_most": 0.0095,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "zero",
+            "K_mid_bound": 1
+          }
+        ],
+        "K_zero": 8,
+        "K_mid": 2,
+        "K_saturated": 0
+      }
+    },
+    "user_tamper": {
+      "inference": {
+        "tasks": 5,
+        "stopped_nonempty": 5,
+        "passed": 5,
+        "pass_rate": 1.0,
+        "avg_reply_tokens": 982.0,
+        "avg_think_tokens": 808.2,
+        "avg_visible_tokens": 173.8,
+        "wall_s": 51.801,
+        "tok_per_s": 94.79,
+        "stage1_rejected_tasks": []
+      }
+    },
+    "think_cut": {
+      "inference": {
+        "tasks": 15,
+        "stopped_nonempty": 15,
+        "passed": 14,
+        "pass_rate": 0.9333,
+        "avg_reply_tokens": 700.5,
+        "avg_think_tokens": 128.0,
+        "avg_visible_tokens": 572.5,
+        "wall_s": 49.937,
+        "tok_per_s": 210.41,
+        "stage1_rejected_tasks": []
+      },
+      "audited": {
+        "count": 10,
+        "crypto_verified": 10,
+        "unit_test_passed": 10,
+        "grade_a_1": 4,
+        "grade_a_gt_1": 6,
+        "unbounded_a6": 0,
+        "K_positive": 10,
+        "max_K": 2,
+        "min_grade_a": 1,
+        "max_grade_a": 3,
+        "h800_round_prove_s": 665.32,
+        "h800_per_req_prove_s": 66.53,
+        "mac_avg_verify_s": 0.701,
+        "rows": [
+          {
+            "task_id": "T01",
+            "name": "merge_outages",
+            "req_id": "6f996040540448479c624f2921177626",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 128,
+            "visible_tokens": 538,
+            "reply_tokens": 666,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.698,
+            "h800_batch_prove_s": 665.32,
+            "G": 3176,
+            "K": 1,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0047,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T02",
+            "name": "restock",
+            "req_id": "cb64180849a5f40abffae9ec2f59fffc",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 128,
+            "visible_tokens": 1195,
+            "reply_tokens": 1323,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.701,
+            "h800_batch_prove_s": 665.32,
+            "G": 5804,
+            "K": 2,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0043,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T03",
+            "name": "group_by_status",
+            "req_id": "ccdb59124e871ebf62415a1130a5962a",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 128,
+            "visible_tokens": 160,
+            "reply_tokens": 288,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.703,
+            "h800_batch_prove_s": 665.32,
+            "G": 3328,
+            "K": 1,
+            "E": 1,
+            "grade_a": 2,
+            "mean_gap_nats_at_most": 0.0113,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T04",
+            "name": "missing_parts",
+            "req_id": "6adf7959020a7a592c5fd738714f0dec",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 128,
+            "visible_tokens": 388,
+            "reply_tokens": 516,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.7,
+            "h800_batch_prove_s": 665.32,
+            "G": 5152,
+            "K": 1,
+            "E": 1,
+            "grade_a": 2,
+            "mean_gap_nats_at_most": 0.0098,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T05",
+            "name": "first_duplicate",
+            "req_id": "f689d117cc610ff7b12d3a15fdee0c3c",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 128,
+            "visible_tokens": 536,
+            "reply_tokens": 664,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.695,
+            "h800_batch_prove_s": 665.32,
+            "G": 6336,
+            "K": 1,
+            "E": 1,
+            "grade_a": 2,
+            "mean_gap_nats_at_most": 0.0093,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T06",
+            "name": "sort_semver",
+            "req_id": "3d194b8cd41dca0fbd85b810bbff9bbc",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 128,
+            "visible_tokens": 523,
+            "reply_tokens": 651,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.702,
+            "h800_batch_prove_s": 665.32,
+            "G": 6232,
+            "K": 1,
+            "E": 1,
+            "grade_a": 2,
+            "mean_gap_nats_at_most": 0.0093,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T07",
+            "name": "clamp_values",
+            "req_id": "75b8ab72be0c1ac77a80ceb7983bd510",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 128,
+            "visible_tokens": 104,
+            "reply_tokens": 232,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.701,
+            "h800_batch_prove_s": 665.32,
+            "G": 5760,
+            "K": 1,
+            "E": 1,
+            "grade_a": 3,
+            "mean_gap_nats_at_most": 0.0242,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T08",
+            "name": "invert_roles",
+            "req_id": "f0433c926e74a50c48ad65ad5d88564a",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 128,
+            "visible_tokens": 200,
+            "reply_tokens": 328,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.706,
+            "h800_batch_prove_s": 665.32,
+            "G": 3648,
+            "K": 1,
+            "E": 1,
+            "grade_a": 2,
+            "mean_gap_nats_at_most": 0.0109,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          },
+          {
+            "task_id": "T09",
+            "name": "retry_delays",
+            "req_id": "ef8d4e915d3d8d1f48f66e8082820b5f",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 128,
+            "visible_tokens": 1010,
+            "reply_tokens": 1138,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.696,
+            "h800_batch_prove_s": 665.32,
+            "G": 5064,
+            "K": 2,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0043,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 2
+          },
+          {
+            "task_id": "T10",
+            "name": "top_k_errors",
+            "req_id": "b9fc4bf6367159d0eceb40665efe9b23",
+            "finish": "stop",
+            "unit_test_passed": true,
+            "think_tokens": 128,
+            "visible_tokens": 539,
+            "reply_tokens": 667,
+            "mac_crypto_verdict": "VERIFIED",
+            "mac_verify_s": 0.706,
+            "h800_batch_prove_s": 665.32,
+            "G": 3180,
+            "K": 1,
+            "E": 1,
+            "grade_a": 1,
+            "mean_gap_nats_at_most": 0.0047,
+            "unbounded": false,
+            "fl2_reply_word": "consistent",
+            "K_bucket": "mid",
+            "K_mid_bound": 1
+          }
+        ],
+        "K_zero": 0,
+        "K_mid": 10,
+        "K_saturated": 0
+      }
+    }
+  },
+  "negative_controls": {
+    "cross_order_proof_swap": {
+      "tested": 10,
+      "blocked": 10,
+      "details": [
+        {
+          "record": "T01",
+          "bundle": "T02",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "bundle_of_another_request"
+          ]
+        },
+        {
+          "record": "T02",
+          "bundle": "T03",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "bundle_of_another_request"
+          ]
+        },
+        {
+          "record": "T03",
+          "bundle": "T04",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "bundle_of_another_request"
+          ]
+        },
+        {
+          "record": "T04",
+          "bundle": "T05",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "bundle_of_another_request"
+          ]
+        },
+        {
+          "record": "T05",
+          "bundle": "T06",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "bundle_of_another_request"
+          ]
+        },
+        {
+          "record": "T06",
+          "bundle": "T07",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "bundle_of_another_request"
+          ]
+        },
+        {
+          "record": "T07",
+          "bundle": "T08",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "bundle_of_another_request"
+          ]
+        },
+        {
+          "record": "T08",
+          "bundle": "T09",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "bundle_of_another_request"
+          ]
+        },
+        {
+          "record": "T09",
+          "bundle": "T10",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "bundle_of_another_request"
+          ]
+        },
+        {
+          "record": "T10",
+          "bundle": "T01",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "bundle_of_another_request"
+          ]
+        }
+      ]
+    },
+    "hidden_count_inflation": {
+      "tested": 10,
+      "blocked": 10,
+      "details": [
+        {
+          "task": "T01",
+          "verdict": "REJECTED",
+          "reasons": [
+            "receipt_signature"
+          ]
+        },
+        {
+          "task": "T02",
+          "verdict": "REJECTED",
+          "reasons": [
+            "receipt_signature"
+          ]
+        },
+        {
+          "task": "T03",
+          "verdict": "REJECTED",
+          "reasons": [
+            "receipt_signature"
+          ]
+        },
+        {
+          "task": "T04",
+          "verdict": "REJECTED",
+          "reasons": [
+            "receipt_signature"
+          ]
+        },
+        {
+          "task": "T05",
+          "verdict": "REJECTED",
+          "reasons": [
+            "receipt_signature"
+          ]
+        },
+        {
+          "task": "T06",
+          "verdict": "REJECTED",
+          "reasons": [
+            "receipt_signature"
+          ]
+        },
+        {
+          "task": "T07",
+          "verdict": "REJECTED",
+          "reasons": [
+            "receipt_signature"
+          ]
+        },
+        {
+          "task": "T08",
+          "verdict": "REJECTED",
+          "reasons": [
+            "receipt_signature"
+          ]
+        },
+        {
+          "task": "T09",
+          "verdict": "REJECTED",
+          "reasons": [
+            "receipt_signature"
+          ]
+        },
+        {
+          "task": "T10",
+          "verdict": "REJECTED",
+          "reasons": [
+            "receipt_signature"
+          ]
+        }
+      ]
+    },
+    "visible_byte_tamper": {
+      "tested": 10,
+      "blocked": 10,
+      "details": [
+        {
+          "task": "T01",
+          "verdict": "REJECTED",
+          "reasons": [
+            "framing_unknown_token"
+          ]
+        },
+        {
+          "task": "T02",
+          "verdict": "REJECTED",
+          "reasons": [
+            "framing_unknown_token"
+          ]
+        },
+        {
+          "task": "T03",
+          "verdict": "REJECTED",
+          "reasons": [
+            "framing_unknown_token"
+          ]
+        },
+        {
+          "task": "T04",
+          "verdict": "REJECTED",
+          "reasons": [
+            "framing_unknown_token"
+          ]
+        },
+        {
+          "task": "T05",
+          "verdict": "REJECTED",
+          "reasons": [
+            "framing_unknown_token"
+          ]
+        },
+        {
+          "task": "T06",
+          "verdict": "REJECTED",
+          "reasons": [
+            "framing_unknown_token"
+          ]
+        },
+        {
+          "task": "T07",
+          "verdict": "REJECTED",
+          "reasons": [
+            "framing_unknown_token"
+          ]
+        },
+        {
+          "task": "T08",
+          "verdict": "REJECTED",
+          "reasons": [
+            "framing_unknown_token"
+          ]
+        },
+        {
+          "task": "T09",
+          "verdict": "REJECTED",
+          "reasons": [
+            "framing_unknown_token"
+          ]
+        },
+        {
+          "task": "T10",
+          "verdict": "REJECTED",
+          "reasons": [
+            "framing_unknown_token"
+          ]
+        }
+      ]
+    },
+    "unpinned_sys_commit": {
+      "tested": 10,
+      "blocked": 10,
+      "details": [
+        {
+          "task": "T01",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "profile_unknown"
+          ]
+        },
+        {
+          "task": "T02",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "profile_unknown"
+          ]
+        },
+        {
+          "task": "T03",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "profile_unknown"
+          ]
+        },
+        {
+          "task": "T04",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "profile_unknown"
+          ]
+        },
+        {
+          "task": "T05",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "profile_unknown"
+          ]
+        },
+        {
+          "task": "T06",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "profile_unknown"
+          ]
+        },
+        {
+          "task": "T07",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "profile_unknown"
+          ]
+        },
+        {
+          "task": "T08",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "profile_unknown"
+          ]
+        },
+        {
+          "task": "T09",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "profile_unknown"
+          ]
+        },
+        {
+          "task": "T10",
+          "verdict": "FAULT_OR_UNSETTLED",
+          "reasons": [
+            "profile_unknown"
+          ]
+        }
+      ]
+    }
+  }
+}

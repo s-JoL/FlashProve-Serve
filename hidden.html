@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you verify tokens you can’t see? · FlashProve-Serve</title>
+<meta name="description" content="My API reported 636 reply tokens. I could see 64. Can I check the other 572 without reading its private reasoning?">
+<link rel="stylesheet" href="replay.css">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Can you verify tokens you can’t see? · FlashProve-Serve">
+<meta name="twitter:title" content="Can you verify tokens you can’t see? · FlashProve-Serve">
+<meta property="og:description" content="My API reported 636 reply tokens. I could see 64. Can I check the other 572 without reading its private reasoning?">
+<meta name="twitter:description" content="My API reported 636 reply tokens. I could see 64. Can I check the other 572 without reading its private reasoning?">
+<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/hero_x_card.png">
+<meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/hero_x_card.png">
+<meta property="og:image:alt" content="Of 636 reply tokens, 64 were visible and 572 were private. Verify the count in your browser.">
+<meta name="twitter:image:alt" content="Of 636 reply tokens, 64 were visible and 572 were private. Verify the count in your browser.">
+<meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/hidden.html">
+<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/hidden.html">
+</head>
+<body data-demo="hidden">
+<main>
+<nav><a href="index.html">FlashProve-Serve</a><button data-copy-page="hidden.html">Copy demo link</button></nav>
+<div class="kicker">Independent research · Proof replay · Liang Song</div>
+<h1>Can you verify tokens you can’t see?</h1>
+<p class="lead">My API reported 636 reply tokens. I could see 64. Can I check the other 572 without reading its private reasoning?</p>
+<section id="panel" aria-label="Local proof check">
+<div class="panelTitle">Signed receipt · T06 · Recorded counts</div>
+<div class="metrics"><div><b>64</b>visible</div><div><b>572</b>hidden</div><div><b>636</b>total</div></div>
+<div class="track" aria-hidden="true"><i></i><i></i></div>
+<div class="checks">
+<div>Signed reply<strong id="signed">Unchecked</strong></div>
+<div>FL2 batch<strong id="batch">Unchecked</strong></div>
+<div>Serve proof<strong id="private">Unchecked</strong></div>
+</div>
+<div class="row"><button id="action" disabled>Verify all 636 reply tokens</button><button hidden id="repeat">Start over</button><small>~26 MB · In your browser</small></div>
+<p id="message" role="status">The numbers above come from the saved record. Run the check to verify the counts and the whole-reply score.</p>
+</section>
+<p>Anthropic’s FlashProve 2 needs every token for its final check. I split that calculation. Your browser handles the public part. The provider supplies a proof of the private part, tied to the signed reply. The 572 hidden tokens stay private.</p>
+<div class="links"><a href="remove.html">Remove the extra proof →</a><a href="index.html#Q06">Compare the two replies →</a></div>
+<details><summary>See the original reply and request ID</summary><p>Request <code id="request"></code></p><pre id="answer"></pre></details>
+<details><summary>What does this verify?</summary>
+<p>This replay uses saved proofs from a participating API. The provider signed the stream at delivery. A customer can choose that request later. A fresh answer won’t match. This 4-bit example uses greedy decoding and a research key. No model runs in your browser.</p>
+<p>The count includes reply control tokens and excludes 26 private system prompt tokens. The check certifies the count in the committed reply and an upper bound on the full reply’s deviation from the reference. It cannot establish the hardware used, the identity of the serving model, the price paid, or whether the reasoning was useful.</p>
+<p>The proof verifies even though this bound exceeds the limit. Across ten 4-bit examples, nine met the limit. <a href="index.html#ten">All ten results</a></p>
+</details>
+<footer><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><span><a href="engineering.html">How it works</a> · <a href="en.html">Blog</a> · <a href="zh.html">中文</a> · <a href="paper.pdf">Paper</a> · <a href="source.zip">Source ZIP</a> · <a href="SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/s-JoL/FlashProve-Serve">GitHub</a></span><a href="index.html#offline">Run offline</a></footer>
+</main>
+<script type="module" src="js/share.mjs"></script>
+<script type="module" src="js/private-replay.mjs"></script>
+</body></html>

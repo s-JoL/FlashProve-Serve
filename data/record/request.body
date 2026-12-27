@@ -1,0 +1,1 @@
+{"model":"toy","messages":[{"role":"user","content":"Why is the sky blue?"}],"temperature":0.7,"max_tokens":48,"stream":true,"fp":{"hand_id":"ffe774bc27b386a9fffd578cab916f2f006b2c0b3ef69769c87d7d7a55a6b8dcc31aca6e40","client_nonce":"7d49b1efb91bf030fab16643b40e00b2191838f71a81eb99524e8b9986184c03"}}

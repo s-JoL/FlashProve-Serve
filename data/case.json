@@ -1,0 +1,58 @@
+{
+ "draft": null,
+ "toy_key": true,
+ "score": {
+  "G": 0,
+  "K": 0,
+  "E": 0,
+  "exact": true,
+  "says_nothing": false,
+  "mean_gap_nats_at_most": 0.0
+ },
+ "native": {
+  "verdict": "VERIFIED",
+  "fl2": "YES TOY UNCERTIFIED: 2030354 bytes, 4 checks, 0 requests, 0.1 s",
+  "fl2_seconds": 0.113,
+  "machine": "Apple M1, Darwin 27.2.0",
+  "export_sha256": "368185479112be5d7c18946a300efcf13741fbd74884501e7a6021ac64140257"
+ },
+ "v": 2,
+ "made": {
+  "utc": "2026-12-23T18:54:50Z",
+  "machine": "Apple M1, Darwin 27.2.0",
+  "command": "python demo/build.py real tmp/flagship/AUDIT --receipt-key tmp/flagship/receipt-key.pem --fl2-verifier tmp/fl2-patches/verifier-mac --fl2hz hidden-zk/verifier/target/release/fl2hz"
+ },
+ "files": {
+  "bill.json": "36ae98467b93831cdd161e98b2abe299c709aab41e28834afa75be1e785718f8",
+  "attacks.json": "1ce900239a206b94a2e94a027e895b3e8efbaf2773c661614221bdcb6c9eaf9d",
+  "profile/profile.json": "df59e431e97b197faf4abf6d298f69bf0ea33ddbeb27e96b2e61c647b93259d8",
+  "profile/kit/facts": "d31ad3aed3a4e7d0ccba624486ffbfdf2d4d47274b6099923fabce4e58cc12e1",
+  "profile/kit/guard-link.bound": "5fb8874b90e273620217e95f865e61dd3607675e2aadbb587012e50a0ed3f768",
+  "profile/kit/guard-link.seal": "305b07ce3e4c578be6eb635526fc543bb5344796c7d15bc5ecb9e4b43792f8b6",
+  "profile/kit/guard-link.thin": "7bc7980ade05793d7f766633cc6c2db32551f1188163226c3f2f5ef30737aad8",
+  "profile/kit/guard.bound": "5fb8874b90e273620217e95f865e61dd3607675e2aadbb587012e50a0ed3f768",
+  "profile/kit/guard.seal": "305b07ce3e4c578be6eb635526fc543bb5344796c7d15bc5ecb9e4b43792f8b6",
+  "profile/kit/guard.thin": "b00c213054b3cc2c78868d8e2ab1d57236e7b352e43523e4e326a6752e069f38",
+  "profile/kit/link.bound": "315d1e294ca599c15bdc881f8235bc9a7408f6d3877590193ef01e46d5ea8271",
+  "profile/kit/link.seal": "cd4d49a490812f7ba2c3fb27adc31d4362170e6333bd43fa08fa42e1455526b7",
+  "profile/kit/link.thin": "bbaf1139c8dd7559a3d016a3cb386d8a82e695b166f7b2608d0a0ee85b796b21",
+  "profile/kit/note": "4cc44acaedfe0cf9f003fb46de9aeb08cf28cacf48c6d53242c49032a79d7fc8",
+  "profile/kit/proof.seal": "31b5e8ddee887877f979c42d64848116b4aabead43d07855ac46eb488b629185",
+  "profile/kit/proof.thin": "0559a96dc3775f130acc88bcb16ffddc1c37ce2546053d44ce88daa50804d111",
+  "profile/kit/ranges.bound": "315d1e294ca599c15bdc881f8235bc9a7408f6d3877590193ef01e46d5ea8271",
+  "profile/kit/ranges.seal": "cd4d49a490812f7ba2c3fb27adc31d4362170e6333bd43fa08fa42e1455526b7",
+  "profile/kit/ranges.thin": "078bf8fcbdc48d61c692629f711410222c5d11fd29ab5455dbbb15e6010c152e",
+  "record/request.body": "95bb61727a07bbec59db69fed5619862d73e0967a1203279269b294a3e5db28a",
+  "record/asked.json": "12c2484d5d84e079d3fec6925c4590de2120af8b290b0a81121bf774455858fb",
+  "record/stage1.json": "055376aeb128c19ed7add971547926ea68f5841c8bcb293bd6ba6afbe0adb336",
+  "record/stream.sse": "dd18499da4e7693d2d846ad00359c2986e69b6dbc71ce504ad92793c75586703",
+  "bundle/bundle.json": "d1eec7aa9c0302d8ecb47395e78a533b1ebdcfc00f9f17f7a0f51059911f887c",
+  "bundle/fl2/keep/safeguard.names": "ddfc67c1593198ec5bb4d352552e11f8ad880277d0b9bfc6a395418545737a85",
+  "bundle/fl2/keep/safeguard.proof": "901e091ddd0c6029a70adce53e7db037d5f183bca1fafa44cdd4184b200a7b4e",
+  "bundle/fl2/keep/weights.names": "761ac607447e5d047aae98b38267e778f140779469751a61289f7eac2609bab7",
+  "bundle/fl2/keep/weights.proof": "b54b49f79769d48b1b7a52af5a2396844d969137641ea477f17146690e632baa",
+  "bundle/fl2/proof": "85dff4f7a1f57581d3f6d73323c4766ce6f943429db808caf0dbab15690c9c48",
+  "bundle/hidden.plonk": "4369b8c53490485a22225f55baddcb5b5b3c85de1624a821a0de602810582c56",
+  "bundle/stage1.json": "055376aeb128c19ed7add971547926ea68f5841c8bcb293bd6ba6afbe0adb336"
+ }
+}

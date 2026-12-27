@@ -1,0 +1,890 @@
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}
+
+: keep-alive
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":""},"finish_reason":null}],"fp":{"b":[-128015]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"\n\n"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"To"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" solve"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" this"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" problem"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":","},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" we"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" need"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" to"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" write"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" a"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Python"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" function"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" that"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" counts"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" occurrences"},"finish_reason":null}],"fp":{"b":[12]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" of"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" each"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" error"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" from"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" a"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" given"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" and"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" returns"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" top"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" k"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" error"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" codes"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sorted"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" by"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" their"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" frequency"},"finish_reason":null}],"fp":{"b":[10]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" If"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" two"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" error"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" codes"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" have"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" same"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" frequency"},"finish_reason":null}],"fp":{"b":[10]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":","},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" they"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" should"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" be"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sorted"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" alphabet"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"ically"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":".\n\n"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"###"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Approach"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"\n"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"1"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" **"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"Count"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Occ"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"urrences"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"**:"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Use"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" a"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" dictionary"},"finish_reason":null}],"fp":{"b":[11]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" to"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" count"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" how"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" many"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" times"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" each"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" error"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" appears"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" in"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":".\n"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"2"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" **"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"Sort"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Results"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"**:"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Convert"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" dictionary"},"finish_reason":null}],"fp":{"b":[11]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" into"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" a"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" of"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" tuples"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":","},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" each"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" containing"},"finish_reason":null}],"fp":{"b":[11]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" an"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" error"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" and"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" its"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" count"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Sort"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" this"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" primarily"},"finish_reason":null}],"fp":{"b":[10]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" by"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" count"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" in"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" descending"},"finish_reason":null}],"fp":{"b":[11]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" order"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" If"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" two"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" codes"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" have"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" same"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" count"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":","},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sort"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" them"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" by"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" string"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" in"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" ascending"},"finish_reason":null}],"fp":{"b":[10]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" order"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":".\n"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"3"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" **"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"Return"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Top"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" k"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"**:"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Extract"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" top"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" k"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" error"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" codes"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" from"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sorted"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" If"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" k"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" is"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" zero"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":","},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" return"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" an"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" empty"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":".\n\n"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"###"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Solution"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"\n"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"```"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"python"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"\n"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"def"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" top"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"_k"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"_errors"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"(c"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"odes"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":","},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" k"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"):\n"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"   "},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" #"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Count"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" occurrences"},"finish_reason":null}],"fp":{"b":[12]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" of"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" each"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"\n"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"   "},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"_counts"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" ="},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" {}\n"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"   "},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" for"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" in"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" codes"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":":\n"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"       "},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" if"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" in"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"_counts"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":":\n"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"           "},"finish_reason":null}],"fp":{"b":[11]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"_counts"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"[code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"]"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" +="},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" "},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"1"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"\n"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"       "},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" else"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":":\n"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"           "},"finish_reason":null}],"fp":{"b":[11]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"_counts"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"[code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"]"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" ="},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" "},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"1"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"\n    \n"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"   "},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" #"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Convert"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" to"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" a"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" of"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" tuples"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" and"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sort"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"\n"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"   "},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sorted"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"_codes"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" ="},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sorted"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"(code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"_counts"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":".items"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"(),"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" key"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"=lambda"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" x"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":":"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" (-"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"x"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"["},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"1"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"],"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" x"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"["},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"0"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"]))\n"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"    \n"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"   "},"finish_reason":null}],"fp":{"b":[3]}}
+
+: keep-alive
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" #"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Return"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" up"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" to"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" k"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" elements"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"\n"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"   "},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" return"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sorted"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"_codes"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"[:"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"k"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"]\n"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"``"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"`\n\n"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"###"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Explanation"},"finish_reason":null}],"fp":{"b":[12]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"\n"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"1"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" **"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"Count"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"ing"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"**:"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" The"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" function"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" starts"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" by"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" initializing"},"finish_reason":null}],"fp":{"b":[13]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" an"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" empty"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" dictionary"},"finish_reason":null}],"fp":{"b":[11]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" `"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"code"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"_counts"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"`."},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" It"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" then"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" iter"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"ates"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" over"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" each"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" error"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" in"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" input"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":","},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" updating"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" count"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" for"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" each"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" in"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" dictionary"},"finish_reason":null}],"fp":{"b":[11]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":".\n"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"2"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" **"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"Sorting"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"**:"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" The"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" dictionary"},"finish_reason":null}],"fp":{"b":[11]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" items"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" are"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" converted"},"finish_reason":null}],"fp":{"b":[10]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" into"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" a"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" of"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" tuples"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" This"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" is"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" then"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sorted"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" using"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" a"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" custom"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" key"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":":"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" primary"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" key"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" is"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" negative"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" count"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" ("},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"to"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sort"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" in"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" descending"},"finish_reason":null}],"fp":{"b":[11]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" order"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"),"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" and"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" secondary"},"finish_reason":null}],"fp":{"b":[10]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" key"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" is"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" code"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" string"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" ("},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"to"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sort"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" alphabet"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"ically"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" for"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" ties"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":").\n"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"3"},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" **"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"Returning"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" Results"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"**:"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" The"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" function"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" returns"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" top"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" k"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" elements"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" from"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sorted"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" If"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" k"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" is"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" zero"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":","},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" it"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" returns"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" an"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" empty"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":","},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" as"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" no"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" elements"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" are"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" requested"},"finish_reason":null}],"fp":{"b":[10]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":".\n\n"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"This"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" approach"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" ensures"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" that"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" we"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" efficiently"},"finish_reason":null}],"fp":{"b":[12]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" count"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" and"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" sort"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" error"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" codes"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" without"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" mutating"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" original"},"finish_reason":null}],"fp":{"b":[9]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" list"},"finish_reason":null}],"fp":{"b":[5]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":","},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" providing"},"finish_reason":null}],"fp":{"b":[10]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" the"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" desired"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" output"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" in"},"finish_reason":null}],"fp":{"b":[3]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" a"},"finish_reason":null}],"fp":{"b":[2]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" clear"},"finish_reason":null}],"fp":{"b":[6]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" and"},"finish_reason":null}],"fp":{"b":[4]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" concise"},"finish_reason":null}],"fp":{"b":[8]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":" manner"},"finish_reason":null}],"fp":{"b":[7]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}],"fp":{"b":[1]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[{"index":0,"delta":{"content":""},"finish_reason":"stop"}],"fp":{"b":[-128002]}}
+
+data: {"id":"chatcmpl-7cd1235f1e4713175a6d2899cc1c21db","object":"chat.completion.chunk","created":1798356703,"model":"ds-r1-8b","choices":[],"usage":{"cached":0,"completion_tokens":925,"completion_tokens_details":{"reasoning_tokens":485},"hidden_reasoning":485,"hidden_system":26,"prompt_public":92,"prompt_tokens":118,"prompt_tokens_details":{"cached_tokens":0},"total":1043,"total_tokens":1043,"visible":440},"fp":{"b":[]},"fp_receipt":{"client_nonce":"17c2bb259f9690a4f512ca2758c52f092a9f75252739834cc86a7808309e5f3e","created":1798356703,"finish_reason":"stop","framing":"bytes-v1","key_id":"db00b969eff0b99c","model":"deepseek-r1-distill-llama-8b@matched8k","profile_sha256":"5721273a5b9119692d363501f55c7616f277e0c44ae374f96a5fa5bd93168214","prompt_len":118,"reply_len":925,"req_id":"7cd1235f1e4713175a6d2899cc1c21db","request_sha256":"4910eedd97af84ac4a8bf40bed9762bb678276b541e9c7bf103d1482c7700211","seed":"c95b1e910fe5d73c989e64d4f2d043d3eb9a39b5c8ab54d5afa31dc43a71f2e5","server_seed":"578b9ffe8a77c62f0bd2e2ee60f24c7a8a9f4fda969902ebfbbf527089420387","server_seed_commit":"001fe6d4b77437a88dccc0654ea2c2293ea0ccae89171987aff01a94a268128a","sig":"c5f43770c9b9887e2fc6efbbed3c8e708451cedfa9ea0d9bcde5a0866325ecb027a7ff72d079c83441925aa73a6cee12744d95a07d448e45f9568d88814c390e","stream_commit":"4ae69c83e4674cfd97e5000e6ea8a648148ef26845a4ab2803686df5f6f3ebe5","sys_commit":"9bc54c553f132394bf7d7b2a5a7eece7e8470a051c2ef044483ed72c9553634a","sys_len":26,"sys_start":1,"temperature":0,"think_len":485,"think_start":118,"usage":{"cached":0,"hidden_reasoning":485,"hidden_system":26,"prompt_public":92,"total":1043,"visible":440},"v":1,"visible_commit":"fc9efbf170cfef3a4c4f55a56393d4c36484acb8a5f0375697d3e53adb685c6e"}}
+
+data: [DONE]
+

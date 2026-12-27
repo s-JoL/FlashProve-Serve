@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Did they nerf the model? · FlashProve-Serve · Liang Song</title><style>body{margin:40px auto;padding:0 5%;max-width:780px;font:17px/1.65 system-ui;color:#15332d;background:#f7f7f2;overflow-wrap:anywhere}a{color:#076357}h1,h2{line-height:1.2;letter-spacing:-.03em}h2{margin-top:2em}img{max-width:100%}pre{padding:16px;background:white}math[display=block],pre,table{display:block;overflow:auto}th,td{padding:8px;border-bottom:1px solid #ccc;text-align:left}</style><body><a href="index.html">← Demo</a> · <a href="engineering.html">How it works</a> · <a href="en.html">Blog</a> · <a href="zh.html">中文</a> · <a href="paper.pdf">Paper</a> · <a href="source.zip">Source ZIP</a> · <a href="SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/s-JoL/FlashProve-Serve">GitHub</a><p><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/FlashProve-Serve-replay.zip" download>Download all 30 records and verifiers</a> · Liang Song</p><h1>Did they nerf the model, or is it just me?</h1>
+<p>I tried two ways to downgrade my API on the same ten coding tasks. All ten replies from the smaller model exceeded the original model’s audit limit. Just one did when I quantized the weights to four bits. All ten original replies met the limit.</p>
+<p><a href="index.html#ten">Compare the three runs</a> or <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/demo/hidden.html">verify the hidden token count</a>. Here’s what happened on the one 4-bit reply that exceeded the limit.</p>
+<p>I asked my coding API to sort version numbers. Then I switched the model to 4-bit weights and asked again. Here’s the Python it wrote <strong>both times</strong>, down to the last space.</p>
+<pre><code class="language-python">def sort_semver(versions):
+    return sorted(versions, key=lambda x: [int(part) for part in x.split('.')])
+</code></pre>
+<p>Both put 1.2.9 before 1.10.0. Both passed the <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/eval/tasks.py#L410">tests</a>. Suppose you paid for the original service. What could you ask the provider to show you about that particular reply?</p>
+<p><a href="index.html#Q06">Verify the two replies</a>. The explanations differ. One reply included 1,432 hidden reasoning tokens, the other 572. Both cryptographic proofs verify. Only the original reply met the promised model’s audit limit.</p>
+<p><strong>I picked this example because it was the only one.</strong> On the other nine tasks, the 4-bit replies stayed within the limit. <a href="index.html#Q08">One of those programs</a> even listed Alice twice when the prompt asked for unique users. The proof checks how closely the whole sequence followed the agreed model’s token choices. It can neither identify the backend nor tell you if the code works.</p>
+<h2>How do you audit a reply from yesterday?</h2>
+<p>I built FlashProve-Serve on Anthropic’s FlashProve 2. A participating API commits to a model and signs the response when it streams it to you. Pick the request later. The provider can bring back the original model to score it, but a fresh answer won’t match your receipt.</p>
+<p>FlashProve 2’s standard client needs every token of the customer’s own request to finish its check. <strong>The 4-bit reply exposed 64 tokens including controls. The score covers 636.</strong> I split the calculation. Your computer handles the public part. The provider proves that the private part matches the commitments in the signed record, without disclosing the system prompt or the 572 reasoning tokens.</p>
+<p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/demo/remove.html">Remove that extra proof</a>. The signature and FL2 batch still pass. Now you can’t verify this particular score. Put it back and the same reply verifies again, still over the limit.</p>
+<h2>What a downgrade looks like when the code still works</h2>
+<p>I deliberately downgraded my own coding API. The receipts still named the same 8B service. Behind it, I switched to a 1.5B model. The number of tasks it passed fell from <strong>27 out of 29 to 16</strong>.</p>
+<p>The result that surprised me was a program that worked.</p>
+<pre><code class="language-python"># T07, from the 1.5B reply
+def clamp_values(nums, lo, hi):
+    return [max(lo, min(num, hi)) for num in nums]
+</code></pre>
+<p>It passed every test. So did the 8B version.</p>
+<p><a href="index.html#T07">Check the two T07 proofs</a> on the replay site or extract the replay archive and run <code>node demo/verify.mjs T07</code>. Both proofs verify. Only the first provides a useful guarantee of closeness. The proof can’t identify which model ran. We know that from our log.</p>
+<p><strong>How can a customer check yesterday’s answer?</strong> A participating provider commits to 8B in advance and signs the reply. Your client saves the request, response and receipt. Later you pick the request ID. The provider brings back 8B and feeds it the exact sequence you received. At each step, how much did it prefer its top token over the one you got?</p>
+<p>FlashProve 2 certifies an upper bound on the accumulated, capped gaps across the whole reply, including hidden reasoning. On T07 the bounds were 4,752 and 2,069,760. Both replies use <a href="https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs#L40-L53">FlashProve 2’s published rule</a>. For these lengths, multiply the number of reply tokens plus 128 by 64. That gives limits of 76,032 and 55,232. These ten greedy examples don’t measure false alarms during sampling. The second bound is too loose to tell us how close that reply was. A different answer generated today won’t match yesterday’s receipt.</p>
+<p>Only the first ten tasks have audit proofs. In the wider <a href="data/paired.json">29-task comparison</a>, twelve tasks broke, one improved, fifteen passed both ways and one failed both ways. We excluded T11 on both sides because the substitute failed the receipt check.</p>
+<h2>1. A correct return value hid a broken instruction</h2>
+<p>Here’s a minimal input for the two actual programs from T01. The original test also used a longer, unsorted list.</p>
+<pre><code class="language-python">log = [[1, 3], [3, 5]]
+print(merge_outages(log))  # [[1, 5]] in both cases
+print(log)                 # What happened to the source?
+</code></pre>
+<p>The 8B version leaves the source alone. The smaller model’s program changes it to <code>[[1, 5], [3, 5]]</code>. It sorted the outer list, then updated a row it still shared with the caller. If you try again with two disjoint intervals, the failure disappears. <a href="index.html#bug">Replay the bug</a>.</p>
+<p>Anthropic’s FlashProve 2 gives a provider a way to prove how far a reply’s token choices deviated from a reference model. FlashProve-Serve brings that research to a streaming API. A participating provider commits to a profile in advance. Keep the request, reply and signed receipt. Within the retention period, pick a request and ask for its proof. Verify it offline without downloading weights or reading private instructions or hidden reasoning. No proof means the dispute remains unresolved.</p>
+<p>We audited ten of the 29 tasks, T01 through T10. For T01, the 8B reply scored grade 1 and the substitute scored grade 6, above the single-reply limit. The code test tells you what broke. The proof authenticates the deviation score. We know who wrote each answer from our experiment log. That score alone cannot name a model, determine intent or measure intelligence.</p>
+<p>All ten substitutions exceeded the limit, including six that passed their tests. Only one out of ten 4-bit replies did. That difference matters when deciding what this tool can catch.</p>
+<hr />
+<h2>2. How Do You Verify a Token You Are Not Allowed to See?</h2>
+<p>FlashProve-Serve uses the core prover of <a href="https://www.anthropic.com/research/progress-on-flashprove">Anthropic FlashProve 2 (FL2)</a>. FL2 already handles GPU inference proving, interactive serving, seeds, and batch/group rules. The obstacle for commercial APIs is privacy: the standard client needs every token of the specific request it checks, even though FL2 accepts commitments for other requests, so it cannot verify replies with proprietary system prompts or hidden chain-of-thought (CoT).</p>
+<p>Running FL2's final client check inside a zkVM naively fails on cost. Over FL2's 128-bit prime field (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><msup><mn>2</mn><mn>128</mn></msup><mo>−</mo><mn>9</mn><mo>⋅</mo><msup><mn>2</mn><mn>32</mn></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p = 2^{128} - 9\cdot 2^{32} + 1</annotation></semantics></math></span>), the client checks a weighted linear sum across the request tape:</p>
+<p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>a</mi><mtext>val</mtext></msub><mo>=</mo><mi>m</mi><mo>+</mo><msub><mi>k</mi><mn>0</mn></msub><mi>G</mi><mo>+</mo><msub><mi>k</mi><mn>1</mn></msub><mi>K</mi><mo>+</mo><mi>c</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>r</mi><mi>t</mi></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>k</mi><mn>2</mn></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>k</mi><mn>3</mn></msub><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>k</mi><mn>4</mn></msub><msub><mi>j</mi><mi>t</mi></msub><mo>+</mo><msub><mi>k</mi><mn>5</mn></msub><msub><mi>e</mi><mi>t</mi></msub><mo>+</mo><msub><mi>k</mi><mn>6</mn></msub><msub><mi>j</mi><mi>t</mi></msub><msub><mi>S</mi><mi>t</mi></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">a_{\text{val}} = m + k_0 G + k_1 K + c + \sum_{t=0}^{L-1} r_t \big(k_2 x_t + k_3 x_{t+1} + k_4 j_t + k_5 e_t + k_6 j_t S_t\big)</annotation></semantics></math></span></p>
+<p>On every judged reply row (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>j</mi><mi>t</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">j_t = 1</annotation></semantics></math></span>), <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">S_t</annotation></semantics></math></span> scores token <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">x_{t+1}</annotation></semantics></math></span> against FL2's BLAKE2b Gumbel noise across the entire vocabulary (<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>V</mi><mi mathvariant="normal">∣</mi><mo>=</mo><mn>128,256</mn></mrow><annotation encoding="application/x-tex">|V| = 128{,}256</annotation></semantics></math></span>):</p>
+<p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>S</mi><mi>t</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi mathvariant="normal">∣</mi><mi>V</mi><mi mathvariant="normal">∣</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>w</mi><mi>v</mi></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>N</mi><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><mi>N</mi><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mn mathvariant="bold">1</mn><mo stretchy="false">[</mo><mi>v</mi><mo>&lt;</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">]</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">S_t = \sum_{v=0}^{|V|-1} w_v \big(N(t,v) - N(t, x_{t+1}) + \mathbf{1}[v &lt; x_{t+1}]\big)</annotation></semantics></math></span></p>
+<p>Inside a zkVM, that costs <strong>8,016 BLAKE2b compressions per sampled reply token</strong>.</p>
+<p>Expand <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">S_t</annotation></semantics></math></span>, and the expensive part falls out:</p>
+<p><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>S</mi><mi>t</mi></msub><mo>=</mo><munder><munder><mrow><munderover><mo>∑</mo><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi mathvariant="normal">∣</mi><mi>V</mi><mi mathvariant="normal">∣</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>w</mi><mi>v</mi></msub><mi>N</mi><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">⏟</mo></munder><mrow><mtext>does not depend on </mtext><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></munder><mo>+</mo><munder><mo>∑</mo><mrow><mi>u</mi><mo>&lt;</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></munder><msub><mi>w</mi><mi>u</mi></msub><mo>−</mo><mrow><mo fence="true">(</mo><munderover><mo>∑</mo><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi mathvariant="normal">∣</mi><mi>V</mi><mi mathvariant="normal">∣</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>w</mi><mi>u</mi></msub><mo fence="true">)</mo></mrow><mi>N</mi><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">S_t = \underbrace{\sum_{v=0}^{|V|-1} w_v N(t,v)}_{\text{does not depend on } x_{t+1}} + \sum_{u &lt; x_{t+1}} w_u - \left(\sum_{u=0}^{|V|-1} w_u\right) N(t, x_{t+1})</annotation></semantics></math></span></p>
+<p><strong>The verifier can compute the entire <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi mathvariant="normal">∣</mi><mi>V</mi><mi mathvariant="normal">∣</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(|V|)</annotation></semantics></math></span> vocabulary noise scan on its own CPU without knowing what the hidden tokens are.</strong> That sum depends on the public vocabulary weights, seed and position <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span>. Because the equation has no cross-token terms and the vocabulary weights <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>v</mi></msub><mo>=</mo><msubsup><mi>w</mi><mrow><mo stretchy="false">⌊</mo><mi>v</mi><mi mathvariant="normal">/</mi><mi>W</mi><mo stretchy="false">⌋</mo></mrow><mi>h</mi></msubsup><msubsup><mi>w</mi><mrow><mi>v</mi><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mi>W</mi></mrow><mi>l</mi></msubsup></mrow><annotation encoding="application/x-tex">w_v = w^h_{\lfloor v/W\rfloor} w^l_{v \bmod W}</annotation></semantics></math></span> are rank-1, we split the equation (<strong>LinearSplit</strong>):</p>
+<ul>
+<li>Your CPU computes all public terms plus all <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi mathvariant="normal">∣</mi><mi>V</mi><mi mathvariant="normal">∣</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(|V|)</annotation></semantics></math></span> vocabulary noise scans.</li>
+<li>The SP1 zkVM guest (<code>hidden-zk/core/src/check.rs</code>) proves only the hidden tokens, salted commitments, forbidden-token rules, and Merkle membership into FL2's batch root.</li>
+</ul>
+<p>The public scan still runs on the client. Inside the zkVM, computing sampling noise for one hidden reasoning token takes <strong>one BLAKE2b compression</strong> compared with 8,016 for a full scan. The greedy replay above skips this term entirely. Separate execution measurements give the instruction counts (2,493 RISC-V instructions/token, 404 for greedy CoT and 234 for hidden system prompts). Products over <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><msup><mn>2</mn><mn>128</mn></msup><mo>−</mo><mn>9</mn><mo>⋅</mo><msup><mn>2</mn><mn>32</mn></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p = 2^{128} - 9\cdot 2^{32} + 1</annotation></semantics></math></span> accumulate in four 128-bit limbs (<code>Sum([u128; 4])</code>), reducing at 32-row boundaries and span end. In the isolated scalar calculation with fixed independent coins, FL2’s mask <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span> is uniform and used once, so <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mtext>val</mtext></msub><mo>−</mo><msub><mi>s</mi><mtext>pub</mtext></msub></mrow><annotation encoding="application/x-tex">a_{\text{val}} - s_{\text{pub}}</annotation></semantics></math></span> is uniform. The full protocol still discloses lengths and scores.</p>
+<hr />
+<h2>3. Four Ways a Dishonest Provider Can Still Cheat—and How We Close Them</h2>
+<p><img alt="Architecture and LinearSplit" src="fig_arch_split.png" /></p>
+<p>A clean equation is not enough for a working API. Each piece of our system exists to close a specific cheating vector:</p>
+<ol>
+<li><strong>Where does private reasoning end?</strong> Moving a token across the boundary preserves the tape but changes the bill. The guest excludes terminators from hidden reasoning. The client requires a public reasoning terminator or stop immediately afterwards, or a reply that exhausted its budget. The 120 Lean theorems include boundary, framing, split and accounting properties of the specification. Five token counts are bound by the audit. Cache hits remain signed claims.</li>
+<li><strong>Unblinded PLONK proofs in SP1.</strong> SP1's inner STARK is not zero-knowledge; privacy rests on the outer <code>gnark</code> PLONK wrap. While auditing SP1 v6.10.0, we found stock <code>sp1-recursion-gnark-ffi</code> did not pass <code>WithStatisticalZeroKnowledge()</code>. Worse, both default and patched proofs verify under the exact same <code>plonk_vk.bin</code> and both randomize across runs, so normal tests stay green either way. We patched the wrapper and confirmed under scripted randomness that random field draws rise from <strong>12 to 14</strong> and the quotient commitment <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span> shifts by exactly the two blinding terms (<code>benchmarks/hidden_zk_zk_option.json</code>).</li>
+<li><strong>Ambiguous SSE re-tokenization.</strong> Two BPE token sequences can decode to the same UTF-8 string, and multi-byte characters split across SSE chunks. Instead of asking the client to re-tokenize text, our <code>bytes-v1</code> frame attaches raw token byte lengths and negative allowlisted control-token IDs (<code>"fp": {"b": [4, 3, -128015]}</code>), reconstructing the exact token tape losslessly.</li>
+<li><strong>Sampling and audit coverage.</strong> A noise mismatch can change the chosen token. The Triton microbenchmark took 102.4 μs at batch 64 and temperature 179/256. Greedy requests bypass this sampler. The gateway retained 99.5% of generated-token throughput at concurrency 64 without inline proofs. Every load request hit its 256-token cap. Selection is also separate from admission. An over-quota challenge can be refused, and a bill can match a signed receipt while an audit remains unresolved.</li>
+</ol>
+<p>On a toy-model protocol harness where the attacker holds the provider's signing key (<code>benchmarks/adversarial_matrix.json</code>), <strong>60/60</strong> attacks were handled (54 <code>REJECTED</code>, 6 <code>FAULT_OR_UNSETTLED</code>, 0 accepted), and flipping every byte of the 964-byte proof and 32-byte public values (996 positions × native and WASM = 1,992 checks) rejected 100%.</p>
+<hr />
+<h2>4. Fifty Audited 8K Replies Across Five Deployments</h2>
+<p><img alt="Five-deployment 8K study" src="fig_antinerf_5arm.png" /></p>
+<p>From a 30-task suite we obtained 30 reference replies, 30 quantized replies, 29 substitutions (T11 rejected at receipt checking), 10 prompt changes and 15 reasoning cuts. We audited T01–T10 in every condition with an 8,162-token context limit and greedy decoding. The 50 bundles share 25 FL2 batch proofs and five hidden-span proofs. Each ten-request round took about 11.2 minutes to prove (67.4 s per request amortized). Offline verification averaged 0.71 s per request.</p>
+<p>In FL2, <code>G</code> maps to buckets <code>a ∈ {1..6}</code> (<code>a=6</code> is over-limit) and <code>K</code> is a 3-level upper bound <code>{0, 1 + floor(m/1024), m}</code> (<code>0</code>, <code>mid</code>, <code>sat</code>). Three representative tasks show the pattern clearly:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Honest 8B (BF16)</th>
+<th>4-bit W4A16</th>
+<th>Swap (<code>→ 1.5B</code>)</th>
+<th>Prompt change</th>
+<th>Cut (@128)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>T01 merge_outages</code></strong></td>
+<td>PASS · <code>a=1, K=0</code></td>
+<td>PASS · <code>a=5, K=sat</code></td>
+<td>FAIL · <code>a=6, K=sat</code></td>
+<td>PASS · <code>a=1, K=0</code></td>
+<td>PASS · <code>a=1, K=mid</code></td>
+</tr>
+<tr>
+<td><strong><code>T03 group_by_status</code></strong></td>
+<td>PASS · <code>a=1, K=0</code></td>
+<td>PASS · <code>a=5, K=mid</code></td>
+<td>FAIL · <code>a=6, K=sat</code></td>
+<td>PASS · <code>a=2, K=mid</code></td>
+<td>PASS · <code>a=2, K=mid</code></td>
+</tr>
+<tr>
+<td><strong><code>T07 clamp_values</code></strong></td>
+<td>PASS · <code>a=1, K=0</code></td>
+<td>PASS · <code>a=5, K=sat</code></td>
+<td>PASS · <code>a=6, K=sat</code></td>
+<td>PASS · <code>a=2, K=0</code></td>
+<td>PASS · <code>a=3, K=mid</code></td>
+</tr>
+</tbody>
+</table>
+<p>Two honest takeaways from all 50 replies:
+- <strong>The score and the bill answer different questions.</strong> The original ten had <code>a=1, K=0</code>. Under W4A16 all ten grades rose to 4–6 and the pooled price was 16.05. This sample is too small for FL2’s 30-reply rule. The changed-prompt replies were scored against the pinned prompt. Nine grades rose above 1. The separate profile-change control gave ten unresolved results, without testing new prompt digests on signed receipts. All ten cut replies reported 128 reasoning tokens. The count alone cannot establish why.
+- <strong>29 of 40 altered replies met the single-reply rule.</strong> Nine were quantized, ten had changed prompts and ten had shortened reasoning. All ten substitutions exceeded the limit. That result covers the entire substituted route, including reformatting and token conversion.</p>
+<hr />
+<h2>5. What a Whole-Reply Score Still Misses—and What Proving Costs</h2>
+<p><img alt="Detection boundaries and CoT dilution" src="fig_boundaries.png" /></p>
+<p><strong>A separate sampling study.</strong> The <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/benchmarks/score_t07.json">historical experiment</a> used a floating-point approximation on an RTX PRO 6000. At temperature 1 the compiled FL2 rule passed all eight groups of 30 original replies and all eight INT8 groups. The prompts repeat across seeds. These proxy scores cannot establish a false alarm rate for sampled proofs.</p>
+<p><strong>How much can hidden reasoning dilute a visible change?</strong> In a separate float32 proxy study at 179/256, we changed only the last 48 or fewer public tokens to NF4. Adding 960 honest reasoning tokens lowered the priced mean from 2.955 to 1.067 on 89 long examples. On 237 examples, including all available reasoning lowered it from 4.769 to 1.334. Under our extended thresholds, <strong>98.4%</strong> of resampled groups of 30 then passed. The short tail alone was below the minimum length for a verdict. An early prototype separately re-proved eight intervals on two synthetic calls. Short-span calibration remains open.</p>
+<p><strong>Derived fleet cost vs. our research prover.</strong> Derived from FL2's published H100 rates (<code>benchmarks/fleet_cost.json</code>, <code>fastest</code>, 64 req/proof; no live fleet measured):</p>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th style="text-align: right;">Base A @ 1%</th>
+<th style="text-align: right;">Base A @ 5%</th>
+<th style="text-align: right;">Base B @ 1%</th>
+<th style="text-align: right;">Base B @ 5%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single-turn 1K</td>
+<td style="text-align: right;">+6.1%</td>
+<td style="text-align: right;">+28.4%</td>
+<td style="text-align: right;">+10.8%</td>
+<td style="text-align: right;">+52.1%</td>
+</tr>
+<tr>
+<td>Single-turn 8K</td>
+<td style="text-align: right;">+9.2%</td>
+<td style="text-align: right;">+44.3%</td>
+<td style="text-align: right;">+15.4%</td>
+<td style="text-align: right;">+75.0%</td>
+</tr>
+<tr>
+<td>Single-turn 32K</td>
+<td style="text-align: right;">+11.4%</td>
+<td style="text-align: right;">+54.8%</td>
+<td style="text-align: right;">+17.1%</td>
+<td style="text-align: right;">+83.6%</td>
+</tr>
+</tbody>
+</table>
+<p>For a 30-turn agent, serving time includes decoding. At FL2’s 60× proof-to-serving ratio the projection is +61.3% (1% audit) and +304.7% (5%). Using its 163× ratio from a 133-turn trace while retaining the 30-turn HiddenZK workload gives +165.8% and +826.9%. This extrapolation uses a different baseline from A and B.</p>
+<p>Our own single-card research prover is far slower (67.4 s/req amortized), and multi-turn agents remain expensive even under FL2's H100 rates until FL2 supports incremental KV-prefix proving.</p>
+<p><strong>Trust assumptions.</strong> The outer proof uses BN254. Migrating the wrapper would require a compatible implementation, new verification material and validation. With public weights and a known prompt, customers may reconstruct reasoning from the seed. Physical KV-cache use remains outside the proof.</p>
+<hr />
+<h2>6. Try It Locally</h2>
+<p>Run <code>node demo/verify.mjs</code> from the replay archive to verify all 30 replies across three configurations. Both archives support <code>python3 demo/replay.py</code> for T06, T08, T07 and T01. The source-only copy omits the large proof files.</p>
+<pre><code class="language-bash">python3 -m http.server -d demo 8000     # open http://localhost:8000/index.html
+python3 -B lean/audit.py                # audit all 120 Lean 4 theorems (0 sorry)
+</code></pre></body></html>

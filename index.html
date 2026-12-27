@@ -2,101 +2,279 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Did your LLM provider serve the model you paid for? · FlashProve Serve</title>
-<meta name="description" content="A signed reply said 8. The model would have picked 7. Open the receipt and verify the evidence in your browser.">
-<meta property="og:title" content="Did your LLM provider serve the model you paid for?">
-<meta property="og:description" content="A valid signature. A consistent reply. One incompatible digit. Check the public evidence yourself.">
-<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/receipt.png">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did they nerf the model? · FlashProve-Serve</title>
+<meta name="description" content="Ten coding tasks. Ten smaller-model replies exceeded the audit limit. Only one 4-bit reply did. Verify the signed replies yourself.">
 <style>
-:root{--ink:#132f29;--sub:#475f58;--green:#01604c;--rust:#a33419;--line:#ccd4c9;--paper:#f8f8f1}
-*{box-sizing:border-box}
-html{background:var(--paper);color:var(--ink);font:17px/1.57 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
-body{max-width:1290px;margin:0 auto;padding:0 clamp(20px,5vw,72px)}
-a{color:var(--green);text-underline-offset:5px;text-decoration-thickness:1px}
-a:hover,summary:hover{color:var(--rust)}
-a:focus-visible,summary:focus-visible{outline:3px solid #c56643;outline-offset:6px}
-header,footer,nav,.line,.buttons{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
-header{padding:24px 0;border-bottom:1px solid var(--ink)}
-.logo{font-weight:680;display:flex;align-items:center;gap:11px;font-size:21px;letter-spacing:-.045em}
-.logo svg{width:29px;height:29px}
-nav{font-size:15px;gap:22px}
-nav a{text-decoration:none}
-main{display:block}
-.hero{display:grid;grid-template-columns:1.18fr 1fr;gap:clamp(30px,5vw,80px);align-items:center;padding:clamp(45px,7vw,100px) 0}
-h1,h2,.equation{font-family:Georgia,"Times New Roman",serif;font-weight:400;margin:0;text-wrap:balance;letter-spacing:-.048em}
-h1{font-size:clamp(50px,5.3vw,76px);line-height:1.015}
-h2{font-size:clamp(33px,3.3vw,50px);line-height:1.1;margin:18px 0 20px}
-p{color:var(--sub)}
-.lead{font-size:clamp(18px,1.55vw,21px);line-height:1.55;margin:24px 0}
-.buttons{justify-content:flex-start;margin:28px 0 12px;gap:22px}
-.primary{background:var(--green);color:white;font-weight:600;padding:14px 21px;border-radius:6px;text-decoration:none}
-.primary:hover{background:var(--ink);color:white}
-small,footer{font-size:14px;color:var(--sub)}
-small{display:block}
-.case{background:#fffef9;border:1px solid #c5cfc3;box-shadow:0 12px 38px #193a2b0b;border-radius:10px;overflow:hidden}
-.slip{padding:clamp(19px,2.5vw,32px)}
-.eyebrow,.line,.flag{font:600 12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.065em;text-transform:uppercase;color:var(--green)}
-.line{gap:7px;border-bottom:1px dashed #b0beb5;padding-bottom:17px}
-.line span+span{color:var(--sub);font-weight:400}
-.equation{font-size:clamp(30px,3.1vw,45px);margin:25px 0 22px;line-height:1.24}
-mark{background:#fbe3d4;color:var(--rust);padding:0 .12em;border-radius:.1em}
-dl,dd{margin:0}
-dl>div{display:flex;gap:10px;justify-content:space-between;align-items:baseline;border-top:1px solid #e4e7dc;padding:11px 0;font-size:15px}
-dt{color:var(--sub)}dd{font-weight:600;text-align:right}
-.flag{font-size:11px;letter-spacing:.04em}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.pair div{background:#fae9df;border-radius:5px;padding:14px;color:var(--rust)}
-.pair div+div{background:#e4f1e7;color:var(--green)}
-.pair div:first-child .flag{color:var(--rust)}
-.pair b{display:block;font:normal 62px/1.12 Georgia;margin-top:3px}
-.case details{border-top:1px dashed #b0beb5;padding:15px clamp(19px,2.5vw,32px);font-size:14px}
-summary{cursor:pointer;color:var(--green);font-weight:550}details p{margin:10px 0}
-.copy{padding:45px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.18fr;gap:clamp(28px,6vw,100px)}
-.copy p:first-child{margin-top:0}.copy p:last-child{margin-bottom:0}
-strong{color:var(--ink)}.copy h2:last-child{margin-bottom:0}
-footer{padding:25px 0 40px;border-top:1px solid var(--ink)}
-@media(max-width:880px){.hero,.copy{grid-template-columns:1fr;gap:32px}h1{font-size:clamp(45px,9vw,64px)}.case{max-width:600px}.copy{gap:20px}.hero{padding:44px 0}nav{gap:15px}header{gap:15px}}
-@media(max-width:440px){header{padding:17px 0}.buttons{gap:14px;font-size:15px}.primary{padding:12px 14px}.hero{padding:33px 0}.pair div{padding:12px}.line,.eyebrow{font-size:11px}.flag{font-size:10px}dl>div{font-size:14px}.lead{font-size:17px}.copy{padding:32px 0}}
+:root{--paper:#f9f8f4;--ink:#17272b;--dim:#47585c;--line:#cdd3d0;--good:#076854;--bad:#ac391c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{width:min(1040px,92%);margin:auto;padding-bottom:52px}
+nav,.row,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:20px 0;border-bottom:1px solid var(--line);font-size:15px}
+a{color:var(--good);text-underline-offset:4px}strong a{color:inherit}
+h1,h2{font:normal clamp(42px,6.4vw,76px)/1.04 Georgia,serif;letter-spacing:-.049em;margin:34px 0 16px}
+h2{font-size:clamp(29px,4vw,43px);margin:20px 0 12px}
+p{max-width:78ch;margin:10px 0}small,.note{display:block;font-size:14px;color:var(--dim)}
+.lead{font-size:clamp(18px,2vw,22px);max-width:76ch}
+section{padding:24px 0;border-bottom:1px solid var(--line)}
+.kicker{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.box{border:1px solid var(--line);background:white;border-radius:14px;overflow:hidden;margin:15px 0}
+.box>div,.box>details{padding:17px 22px}
+.box>div+div,.box>details{border-top:1px solid var(--line)}
+.input{background:#142e33;color:white}.input label{font-size:14px;color:#c2dbd6}
+code,pre,.num{font:500 15px/1.55 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.input code{font-size:20px;font-weight:600}
+button,select{font:600 15px/1.35 system-ui;background:white;color:var(--ink);padding:10px 14px;border:1px solid #a9b9b6;border-radius:7px;cursor:pointer;max-width:100%}
+button:hover,select:hover{box-shadow:0 0 0 2px #9ab9b3}
+button.primary{color:white;background:var(--good);border-color:var(--good)}
+button:disabled{opacity:.5;cursor:wait}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+.run{display:grid;gap:7px}.out{font-size:22px;font-weight:600;letter-spacing:-.03em}
+.good{color:var(--good)}.bad{color:var(--bad)}mark{background:#ffddd0;color:#922808;padding:0 2px;border-radius:3px}
+#diagnosis{background:#f4f5ee}#diagnosis p{font-size:16px}
+summary{cursor:pointer;color:var(--good);font-weight:600}
+pre{padding:14px;background:#f3f5f4;font-size:13px;border-radius:6px}
+.strip{display:grid;grid-template-columns:repeat(29,1fr);gap:4px;margin:8px 0}
+.strip span{height:20px;background:var(--good);border-radius:2px}
+.strip .fail{background:repeating-linear-gradient(135deg,#f3c3af 0px 4px,#ac391c 4px 6px)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:9px 4px;overflow-wrap:anywhere}
+footer{padding-top:24px}details{margin-top:14px}
+@media(max-width:650px){
+ body{font-size:16px}nav{font-size:13px;gap:6px;padding:14px 0}h1{margin-top:22px}
+ section{padding:19px 0}.cols{gap:12px}.box>div,.box>details{padding:13px}
+ .run{font-size:14px}.out,.input code{font-size:16px}.input{gap:8px}code{font-size:13px}
+ #sources .cols,#audit .cols{grid-template-columns:1fr}table{font-size:12px;table-layout:fixed}
+ .strip{gap:2px}.strip span{height:14px}button,select{font-size:14px}
+}
+[hidden]{display:none!important}
+#examples pre{margin:6px 0;font-size:14px;line-height:1.46;min-height:86px}
+#examples .run,#verified .run{align-content:start;min-width:0}
+#proof h2{font-size:clamp(27px,3.2vw,40px)}
+#progress,#verified{background:#f2f5f2}
+#progress{font-size:15px}#proof details{margin:0}
+#examples a{font-size:14px}
+#proof .note{overflow-wrap:anywhere}
+#proof select{font-family:ui-monospace,monospace}
+@media(max-width:650px){#proof .cols{grid-template-columns:1fr}#examples pre{min-height:0;font-size:13px}#examples .run+div{border-top:1px solid var(--line);padding-top:10px}#task{width:100%}}
+/* Labels have a minimum width for readability. */
+.intro{padding-top:30px}
+.intro .kicker{color:var(--good)}
+.intro h1{margin:10px 0 14px}
+.intro p{max-width:93ch}
+#coverage{padding:14px 0 16px}
+.proof-sheet{background:#102e32;border-radius:15px;padding:24px 30px 20px;color:#fffdf5}
+.proof-sheet .tag,#coverage-state,#load-size{font:500 13px/1.25 ui-monospace,monospace;color:#c4ded9}
+.proof-sheet .tag{text-transform:uppercase;letter-spacing:.07em}
+#coverage-title{margin:16px 0 22px;font-size:clamp(28px,4.3vw,47px)}
+.segments{display:grid;grid-template-columns:minmax(0,572fr) minmax(108px,64fr);gap:4px}
+.segments>div{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:12px 6px;border-radius:6px;background:#9ae6c8;color:#0c3630;font-weight:600}
+.segments>div:first-child{color:#fff3ce;background:repeating-linear-gradient(125deg,#493e30 0px 6px,#564834 6px 9px);border:1px solid #c8aa69}
+.segments strong{font-size:24px;font-variant-numeric:tabular-nums}
+.brace{height:10px;border:solid #80b8ab;border-width:0 1px 1px;margin:8px 0 0}
+.scope{max-width:none;text-align:center;color:#c4ded9;font-size:14px;margin:4px 0 18px}
+.commands{justify-content:flex-start}
+.commands button{padding:11px 18px}
+#verify-one{background:#9ae6c8;border-color:#9ae6c8;color:#0d302c}
+#omit{background:none;color:#fff;border-color:#7ca59f}
+#load-size{margin-left:auto}
+#result-one{font-size:15px;line-height:1.45;color:#d0e3e0;margin:13px 0 0}
+#evidence-steps{display:flex;flex-wrap:wrap;gap:8px 23px;margin-top:16px;font-size:14px;font-weight:600}
+#evidence-steps>div:before{content:'○ ';color:#abcbc4}
+#evidence-steps>div[data-state=passed]:before{content:'✓ ';color:#9ae6c8}
+#evidence-steps>div[data-state=missing]:before{content:'? ';color:#ffd28f}
+#coverage[data-state=verified] #coverage-state,#coverage[data-state=verified] #result-one{color:#9ae6c8}
+#coverage[data-state=unresolved] #coverage-state,#coverage[data-state=unresolved] #result-one{color:#ffd28f}
+#coverage .note{max-width:100%}
+.split{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
+.split summary span{font-weight:400;margin-left:5px}.split p{max-width:95ch}
+.split .cols{margin:18px 0 0;padding:15px 18px 6px;background:#eef2ed;border-radius:9px}
+.jump{font-size:15px;margin:14px 0 0}
+@media(max-width:680px){
+ .intro{padding-top:17px}.intro .kicker{font-size:11px;letter-spacing:.04em}
+ .intro h1{font-size:clamp(30px,8.65vw,41px)}
+ .proof-sheet{padding:18px 15px}.proof-sheet .tag,#coverage-state,#load-size{font-size:11px}
+ #coverage-title{font-size:clamp(23px,6vw,35px);margin:15px 0}
+ .segments>div{display:block;text-align:center;font-size:12px;line-height:1.25;padding:10px 2px}
+ .segments strong{display:block;font-size:21px;margin-bottom:3px}
+ .commands{gap:9px}.commands button{width:100%}#load-size{margin:auto}
+ #result-one{font-size:14px}.scope{font-size:13px;margin-bottom:13px}
+ .split .cols{grid-template-columns:1fr}
+}
+#swap{background:#102e32;color:#fffdf5;border-radius:15px;margin:18px 0;padding:20px 25px}
+#swap .jump{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:16px}
+#swap a{color:#fffdf5;font-weight:600}
+#swap pre{padding:0;background:none;color:#bbf0da;font-size:clamp(13px,1.62vw,17px);margin:6px 0 16px}
+#swap .grid{display:grid;grid-template-columns:minmax(64px,1.15fr) 1fr 1.32fr;align-items:center;border-top:1px solid #406063}
+#swap .grid>*{padding:5px 2px}
+#swap .grid span{font-size:14px;color:#c1dcd7}
+#swap .grid b{font-size:clamp(16px,2.1vw,23px)}
+#swap .above{color:#ffd291}
+#swap .ok{color:#9ce9c9}
+#sweep{display:grid;grid-template-columns:minmax(62px,1.65fr) repeat(10,1fr);gap:4px;align-items:center;margin:16px 0}
+#sweep a,#sweep span{text-align:center;font:500 15px/1.3 ui-monospace,monospace}
+#sweep a{border-radius:5px;padding:9px 0;background:#d9eee8;text-decoration:none}
+#sweep .out{background:#ffe2c4;color:#802c00;font-weight:bold}
+#sweep a:hover,#sweep a:focus{outline:2px solid currentColor}
+#sweep b{font-size:14px}
+@media(max-width:680px){
+ #swap{padding:15px 14px;margin:14px 0}
+ #swap .grid span,#sweep b,#sweep span{font-size:12px}
+ #swap .jump{font-size:14px}
+ #sweep{gap:2px}
+ .segments{grid-template-columns:2fr 1fr}
+}
+#meaning{margin:12px 0 0}
+#meaning summary{font-size:16px}
+#coverage .explain{font-size:18px;max-width:90ch;margin:0 0 18px}
+@media(max-width:680px){#coverage .explain{font-size:16px}}
+#totals{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}
+#totals a{display:grid;gap:3px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--ink);background:white;text-decoration:none}
+#totals a:hover{border-color:var(--good)}
+#totals b{font-size:clamp(25px,4vw,43px);line-height:1.12;letter-spacing:-.04em;color:var(--bad)}
+#totals a:first-child b{color:var(--good)}
+#totals small{font-size:13px}
+#totals strong{font-size:16px}
+@media(max-width:590px){#totals{gap:5px}#totals a{padding:9px 6px}#totals small{font-size:12px}#totals strong{font-size:13px}nav button{font-size:12px;padding:6px 8px}}
 </style>
-<link rel="icon" href="demo/mark.svg"></head>
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Did they nerf the model? · FlashProve-Serve">
+<meta name="twitter:title" content="Did they nerf the model? · FlashProve-Serve">
+<meta property="og:description" content="Ten coding tasks. Ten smaller-model replies exceeded the audit limit. Only one 4-bit reply did. Verify the signed replies yourself.">
+<meta name="twitter:description" content="Ten coding tasks. Ten smaller-model replies exceeded the audit limit. Only one 4-bit reply did. Verify the signed replies yourself.">
+<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/experiment.png">
+<meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/experiment.png">
+<meta property="og:image:alt" content="Ten greedy tasks. Replies above the limit numbered zero for the original, ten for a smaller model and one for 4-bit.">
+<meta name="twitter:image:alt" content="Ten greedy tasks. Replies above the limit numbered zero for the original, ten for a smaller model and one for 4-bit.">
+<meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/index.html">
+<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/index.html">
+</head>
 <body>
-<header><div class="logo"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="7" fill="#01604c"/><path d="M8 8H24M8 15H16M8 22H12M16 21L19 24L25 16" stroke="white" stroke-width="2.5"/></svg>FlashProve Serve</div>
-<nav><a href="blog.html">Research</a><a href="blog-zh.html">中文</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a></nav></header>
 <main>
-<section class="hero">
-<div>
-<h1>Did your LLM provider serve the model you paid for?</h1>
-<p class="lead">The same prompt worked yesterday. Today it fails. Did your provider quietly switch models?</p>
-<p>With a participating provider, keep a signed receipt from one API call. Then check whether the promised model would have picked a particular token.</p>
-<div class="buttons"><a class="primary" href="demo/index.html#verify">Verify the receipt ↗</a><a href="blog.html">Read the story</a></div>
-<small>Runs locally in desktop Chrome. No account, API key or GPU.</small>
+<nav><strong>FlashProve-Serve</strong><span><a href="engineering.html">How it works</a> · <a href="en.html">Blog</a> · <a href="zh.html">中文</a> · <a href="paper.pdf">Paper</a> · <a href="source.zip">Source ZIP</a> · <a href="SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/s-JoL/FlashProve-Serve">GitHub</a></span><button data-copy-page="./index.html">Copy experiment link</button></nav>
+<header class="intro">
+<div class="kicker">A controlled API experiment · 10 coding tasks · Greedy decoding</div>
+<h1>Did they nerf the model?</h1>
+<p class="lead">I tried two ways to downgrade my own API. How often did the reply exceed the original model’s audit limit?</p>
+<div id="totals" aria-label="Recorded results across the same ten tasks"></div>
+<p><strong>The one 4-bit reply over the limit contained exactly the same Python as the original.</strong> Both passed the tests. Their explanations and hidden reasoning lengths differed.</p>
+<div id="swap">
+<pre id="identical"></pre>
+<div class="grid" id="same-code"><span>Run</span><span>Code tests</span><span>Full reply audit</span></div>
+<div class="jump"><a href="#Q06">Verify both replies →</a><a href="hidden.html">Verify 572 hidden tokens →</a></div>
 </div>
-<div class="case" aria-label="Recorded test receipt">
-<div class="slip">
-<div class="line"><span>Controlled edit</span><span>Receipt 877ae415</span></div>
-<div class="equation">“3 plus 4 equals <mark>8</mark>.”</div>
-<dl><div><dt>Signature</dt><dd>Valid</dd></div><div><dt>Whole reply · FL2</dt><dd>Consistent</dd></div><div><dt>Visible token 8</dt><dd style="color:var(--rust)">Mismatch</dd></div></dl>
-<div class="pair"><div><span class="flag">Delivered</span><b>8</b></div><div><span class="flag">Model choice</span><b>7</b></div></div>
+<p class="note">Recorded results · <a href="#ten">Compare all ten tasks</a> · <a href="remove.html">Try removing a proof</a>. The provider must participate. A score alone cannot identify the model.</p>
+<p>FlashProve-Serve lets you ask a participating API for proof about yesterday’s reply. It signs the stream at delivery. You pick a request later and verify how closely the <strong>whole reply</strong> followed the promised model’s token choices, even with reasoning kept private.</p>
+<details id="meaning"><summary>Does a high score prove which model ran?</summary>
+<p>No. The labels come from my controlled experiment. A different model can make similar choices. A valid proof certifies an upper bound on deviation. If that bound exceeds the limit, you lose the guarantee of closeness. You still don’t know what caused it.</p>
+<p>At each step we compare the delivered token with the one the reference preferred, given the same prefix. <a href="https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs#L40-L53">FlashProve 2’s rule</a> allows more total deviation for longer replies. Here the ceiling on the sum of capped gaps is <code>64 × (reply tokens + 128)</code>. No provider integration and signed record? An old chat alone won’t work.</p></details>
+</header>
+<section id="coverage" aria-labelledby="coverage-title">
+<p class="explain">Anthropic’s FlashProve 2 normally needs every token on your device. <strong>I split the check so the provider can prove the part you can’t see.</strong> <a href="remove.html">Try taking that proof away.</a></p>
+<div class="proof-sheet">
+<div class="row"><span class="tag">T06 &nbsp; / &nbsp; 4-bit reply</span><span id="coverage-state">Recorded counts</span></div>
+<h2 id="coverage-title">64 tokens visible. 636 audited.</h2>
+<div class="segments" role="img" aria-label="572 private reasoning tokens followed by 64 visible tokens, including control tokens">
+<div><strong>572</strong> hidden reasoning</div><div><strong>64</strong> visible</div>
 </div>
-<details><summary>How can both checks pass?</summary><p>We edited the digit before signing. The signature authenticates the edited reply. The whole-reply rule allows some deviation. At this exact prefix, including 129 private reasoning tokens, the committed model has one greedy choice. The proof identifies 7.</p></details>
+<div class="brace"></div>
+<p class="scope">One score covers the whole reply</p>
+<div class="row commands">
+<button id="verify-one" disabled>Verify this reply</button>
+<button id="omit" disabled>Remove Serve’s proof</button>
+<span id="load-size">~26 MB · runs locally</span>
 </div>
+<div id="evidence-steps" hidden>
+<div id="signed">Signed reply</div><div id="batch">FL2 batch</div><div id="private">Serve proof</div>
+</div>
+<div id="result-one" role="status">Verify the saved reply here, then remove the extra proof and check it again. Verification runs on this device.</div>
+</div>
+<p class="note">This reply used greedy decoding. Its 26 private system tokens belong to the prompt, outside the 636 reply tokens. A verified bound can’t identify the backend. Ordinary chat history lacks the signed record.</p>
+<details class="split" id="split">
+<summary>How can you check hidden tokens? <span>See LinearSplit</span></summary>
+<p>FlashProve 2 gives the client a final calculation that normally needs all tokens. I split that calculation in two. The client computes the public part. The provider proves that the hidden tokens complete the same calculation and match the commitments on the receipt.</p>
+<div class="cols">
+<div><strong>Customer · public computation</strong><p>For sampled replies the expensive scan over every word in the vocabulary uses public randomness and token position. Your CPU can run it even at hidden positions.</p></div>
+<div><strong>Provider · private proof</strong><p>The secret part needs the noise for just the selected token. The provider also proves the private token counts, boundaries and membership in the FL2 batch.</p></div>
+</div>
+<p>For a 128,256-token vocabulary, the sampling noise calculation inside the private proof drops from <strong>8,016 BLAKE2b compressions to one</strong> per hidden reasoning token compared with doing the full scan inside it. The CPU still performs the scan. This is an operation count, not a latency measurement. The example above uses no sampling noise.</p>
+<p>In this replay the provider’s extra PLONK proof is 964 bytes shared across ten requests. The FL2 batch proof and setup files are separate. <a href="engineering.html">Read the code and Lean theorem →</a></p>
+</details>
+<p class="jump"><a href="#Q06">Compare the signed replies ↓</a> &nbsp; <a href="#bug">Replay the bug</a> &nbsp; <a href="#study">See all 29 tasks</a></p>
 </section>
-<section class="copy">
-<div><div class="eyebrow">01 / The same signed receipt</div><h2>11 edits passed as consistent.</h2><a href="demo/comparison/index.html#matched">Replay all 58 checks ↗</a></div>
-<div><p>We changed the visible text in 13 replies. FlashProve 2’s per-reply rule judged 11 consistent, including all seven digit edits. <strong>Serve proved a different choice on all 11</strong> and alerted on ten of those eleven.</p><p>Across the 13 edits, a retrospective screen on an existing FL2 field, K &gt; 0, identified the same 12 replies as the alert policy. It can prioritize cases. An upper bound alone cannot tell you which digit the model would have picked.</p></div>
+<section id="proof">
+<div class="row"><label class="kicker" for="task">01 / Compare against the original</label>
+<select id="arm" aria-label="Second deployment"><option value="quantized">4-bit weights</option><option value="substitute">Smaller model</option></select>
+<select id="task" aria-label="Choose an audited pair"></select></div>
+<h2 id="case-title">Same function. Different audit results.</h2>
+<p id="context"></p>
+<p id="case-desc"></p>
+<div class="box">
+<div class="cols" id="examples"></div>
+<div class="row"><button id="run-proof" disabled class="primary">Verify both proofs in my browser</button><span class="note" id="volume">About 40 MB on first use · no API call</span></div>
+<div id="progress" role="status">Showing recorded results. Run the check to verify them on this device.</div>
+<div class="cols" id="verified" hidden></div>
+<details><summary>What does the limit mean?</summary>
+<p>At each step, the committed 8B model sees the original prefix. How much did it prefer its top token to the token actually delivered? FlashProve 2 (FL2) adds up those gaps, with a cap, across the reply including hidden reasoning. The proof certifies an upper bound, G, on that total. A larger bound gives less assurance.</p>
+<p>For these greedy replies, FL2 assigns grade 6 when the bound exceeds 64 × (reply tokens + 128). Grades 1–5 fall within that limit. Even a correct program can cross it. Grade 6 gives no useful guarantee. It does not show how large the actual gap was. A small one can miss changes. Only 1 of 10 four-bit replies crossed the line. We know what ran from our own experiment log.</p>
+</details>
+<details><summary>Inspect the prompt, complete answers and request IDs</summary><p id="question"></p><div class="cols" id="full"></div></details>
+</div>
+<p class="note" id="offline"><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/FlashProve-Serve-replay.zip" download>Download the replay archive (about 239 MB)</a> for both verifiers and 30 archived records. After extracting, run <code>node demo/verify.mjs</code> with Node 22.12+.</p>
+<p><a href="#bug">See what broke after the switch ↓</a> &nbsp; <a href="#audit">Try editing a signed reply</a> &nbsp; <a href="blind.html">All five experiments</a></p>
 </section>
-<section class="copy">
-<div><div class="eyebrow">02 / Changing the backend</div><h2>What if we switch the entire request?</h2><a href="demo/comparison/index.html#routing">Replay 40 paired prompts ↗</a></div>
-<div><p>We sent each question to an 8B model and a smaller 3B model. Of 40 smaller-model replies, <strong>34 had a certified disagreement and 31 triggered alerts.</strong> Three bodies were exact and three were blank. None of the 40 controls alerted. Screening for K &gt; 0 flagged all 40 switches and no controls.</p><p>Three pairs had identical final text despite a provable disagreement on the 3B side. The proof checks a specific choice given the supplied context. It cannot identify the backend.</p></div>
+<section id="ten">
+<div class="kicker">The same ten tasks · H800 · Greedy decoding</div>
+<h2>The audit missed nine of ten 4-bit changes.</h2>
+<p>Each number is a recorded FL2 grade for the entire reply. Higher grades give weaker guarantees. Only <strong>6</strong> exceeds the single-reply limit. Pick any grade to verify the pair.</p>
+<div id="sweep"></div>
+<p>The only 4-bit program that failed its tests was <a href="#Q08">T08</a>. It counted Alice twice. Its bound landed exactly on the limit. In a separate <a href="#T07">smaller-model run</a>, six programs passed their tests and all ten replies exceeded the limit.</p>
+<p class="note">The rows describe this experiment. Ten replies per run fall short of FL2’s 30-reply group rule. Greedy decoding can’t establish a false alarm rate for sampled API traffic.</p>
 </section>
-<section class="copy">
-<div><div class="eyebrow">03 / What this takes</div><h2>One call now.<br>A proof later.</h2><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/online/README.md">Provider guide ↗</a></div>
-<div><p>The provider commits to a model in advance and retains the inputs needed for a challenge. The customer can sample after delivery. Our single GPU paused generation to prove. The median time to verification was about 17 minutes in the sampling study.</p><p><strong>We ran controlled tests on open models.</strong> We didn’t test OpenAI, Anthropic or any commercial API. An ordinary chat transcript alone is insufficient. The reference uses greedy decoding and an experimental key.</p></div>
+<section id="bug">
+<div class="row"><span class="kicker">02 / The bug · T01</span><button id="copy">Copy link to this case</button></div>
+<h2>A two-minute outage became four.</h2>
+<p>Both functions returned the right result on this input. The request had two parts. Merge overlapping or touching outages. <strong>Leave the original log untouched.</strong></p>
+<div class="box">
+<div class="input row"><div><label for="scenario">Original log · minutes</label><br><code id="input"></code></div>
+<select id="scenario"><option value="touching">Touching intervals</option><option value="separate">Separate intervals</option><option value="test">Original test case</option></select></div>
+<div class="cols" id="outputs"></div>
+<div class="row"><button class="primary" id="inspect" aria-expanded="false" aria-controls="diagnosis">Check the original log →</button><span class="note" id="status" role="status"></span></div>
+<div id="diagnosis" hidden><div class="cols" id="after"></div><p id="why"></p><a href="#audit">Now check the delivery receipts →</a></div>
+<details id="sources"><summary>See the original Python and prompt</summary><p id="prompt"></p><div class="cols" id="code"></div></details>
+</div>
+<small>Interactive replay in JavaScript of two recorded Python functions. The first two inputs are illustrations. The third is from the test suite. Run <code>python3 demo/replay.py</code> from the source tree to check the Python itself.</small>
 </section>
+<section id="audit">
+<div class="kicker">03 / The original requests</div>
+<h2>Support reran it. How do I check my reply?</h2>
+<p>The provider committed to an 8B reference before either call. We kept each request, answer and signed receipt. <strong>Both receipts name the same 8B service.</strong></p>
+<div class="box">
+<div class="row"><button class="primary" id="verify-receipts" disabled>1. Verify both receipts</button><button id="change" disabled>Try changing one answer</button></div>
+<div id="receipt-result" role="status">Check the provider’s signatures and match the saved requests and replies in this browser.</div>
+<div><strong>2. Ask for proof by request ID</strong>
+<p>It’s fine for the provider to bring back the 8B model for the audit. It must score the exact sequence on your receipt. A new answer won’t match. It sends a proof of that score. Your computer checks the proof against your saved record, without seeing the provider’s private instructions or reasoning.</p>
+<button id="scores" aria-expanded="false" aria-controls="report">Show recorded T01 scores</button></div>
+<div id="report" hidden><div class="cols" id="grades"></div><a href="#T01">Verify the two T01 proofs on this device ↑</a>
+<p><strong>Both signatures were valid. Only the substitute exceeded the audit limit.</strong> The provider signed both deliveries. The proofs certify bounds on their deviation from the reference. We know the cause because we made the switch ourselves.</p></div>
+</div>
+<small>This panel checks signatures and reads saved scores. The first panel can independently verify both layers of proof with the replay data. No new API call or proof generation occurs here. If the provider withholds a proof, the request stays unresolved.</small>
+<p><a href="blind.html">Inspect five configurations and verify the hidden proofs →</a></p>
+</section>
+<section id="study">
+<div class="kicker">04 / The wider experiment</div>
+<h2>12 tasks broke. One improved.</h2>
+<p>We switched from an 8B model to a 1.5B model. Passes fell from 27 to 16 across the same 29 coding, SQL and structured-output tasks. Each column is one task.</p>
+<div class="box"><div id="bars"></div></div>
+<small>Solid green means pass. Stripes mean failure. The smaller model’s T11 request failed the receipt check, so both sides of T11 are excluded. This is a small, retrospective comparison of two specific models.</small>
+<details><summary>See all 29 paired outcomes</summary><table><thead><tr><th>Task</th><th>8B</th><th>1.5B</th><th>Audited pair</th></tr></thead><tbody id="pairs"></tbody></table></details>
+<p><strong>Which replies had proofs?</strong> We audited T01–T10 in five configurations. All ten 1.5B substitutions exceeded the single-reply limit, including six programs that passed their tests. None of the ten reference replies did. Only one of ten 4-bit replies exceeded it.</p>
+<a href="data/paired.json">Paired outcomes</a> · <a href="bill.html">Try both verifiers on a toy batch</a>
+</section>
+<footer><strong>Built by <a href="mailto:sl12160010@gmail.com">Liang Song</a> · Independent research preview</strong>
+<p>FlashProve-Serve lets customers audit past API replies while the provider keeps its system prompt and hidden reasoning private. This independent project builds on Anthropic’s FlashProve 2. The H800 study used greedy decoding and an unkept research key. The operator supplied the link between the weight commitment and the 8B model name. An unanswered proof request stays unresolved.</p></footer>
 </main>
-<footer><span>Liang Song · Built with Llama</span><nav><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/online/STUDIES.md">Reproduce</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/SECURITY.md">Trust assumptions</a><a href="paper.pdf">Paper (PDF)</a></nav></footer>
+<script type="module" src="js/share.mjs"></script>
+<script type="module" src="js/incident.mjs"></script>
+<script type="module" src="js/replay.mjs"></script>
 </body></html>
