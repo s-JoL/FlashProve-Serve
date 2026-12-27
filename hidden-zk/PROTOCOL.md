@@ -62,8 +62,7 @@ The guest proves
 
 ## 3 Public blocks
 
-`vec F` and `vec u32` are a `u32` length and the items. A *batch block* holds what the requests of one input line of an FlashProve 2 batch share, since FlashProve 2 draws its coins for each line; a batch of several lines
-gives several blocks. A *request block* holds the rest.
+`vec F` and `vec u32` are a `u32` length and the items. FlashProve 2 draws randomness separately for each input line. A *batch block* contains the inputs shared by the requests on that line. A batch with multiple lines produces multiple blocks. A *request block* holds the rest.
 The client rebuilds both from its own record and its own run of FlashProve 2's verifier. Bytes sent by a provider are never used as a block.
 
 Batch block:
@@ -330,8 +329,7 @@ It also stands behind the last spans of a short earlier turn: that one's end and
 
 `common` matters to the provider. A client writes the next prompt, and `h` tells it how far that prompt agrees with the rows before it. Without the bound, a client that puts a guess at
 the hidden thought into its next prompt would learn from `h` whether the first 32, 64, ... tokens are right. The gateway reads `depths` too and fails a batch in which a turn shares
-more than the turn before it allowed (`fl2_shares_too_much`), before anything of it is released. That catches an FlashProve 2 without the bound and does not replace it: the client still sees
-that its round failed.
+more than the turn before it allowed (`fl2_shares_too_much`), before anything of it is released. This catches builds that omit the sharing limit. The limit must still be enforced because clients can observe that a round failed.
 
 FlashProve 2 shows everyone in a batch the length of each request, in spans, and which of them share. **A batch that nests a chat therefore holds requests of one client only.**
 

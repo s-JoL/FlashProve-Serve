@@ -1,7 +1,8 @@
-# fl2serve-client
+# Audit a reply as a customer
 
-Records what a provider sends, rebuilds the public tokens from it, and checks receipts, audits and bills against that record
-([wire protocol](../hidden-zk/PROTOCOL.md)).
+The Python package `fl2serve-client` installs the `fl2serve` command. Use it to pin a model profile before a call, save the signed stream and choose a request to audit later. The client reconstructs the public tokens from your record and checks the [provider’s evidence](../hidden-zk/PROTOCOL.md).
+
+For a first look without a provider, [verify a saved reply](https://s-jol.github.io/FlashProve-Serve/hidden.html). The following example assumes a [configured gateway](../gateway/README.md). Run it from the repository root and substitute your service URL, key material, local model directory and request IDs.
 
     pip install './client[prompt,fast]'      # fast = numpy, for the second computation of scalar_public
 

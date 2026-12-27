@@ -1,12 +1,16 @@
-# fl2serve-gateway
+# Sign vLLM replies and answer audits
 
-An OpenAI-compatible service in front of a stock vLLM. It renders the prompt to token numbers itself, keeps the hidden system prompt and the
-hidden reasoning out of the stream, signs a stage-1 receipt over the whole tape, and answers audits. The wire format is `hidden-zk/PROTOCOL.md`.
+The `fl2serve-gateway` service exposes an OpenAI-compatible API in front of vLLM. It converts the prompt into token IDs and streams the public reply. The signed receipt binds that reply to commitments to the private system prompt and reasoning. The [customer client](../client/README.md) can challenge a saved receipt later.
+
+## Gateway commands
+
+Run these commands from the repository root. The configuration below describes the external model, keys and prover required for live audits. Key rotation is a separate administrative operation.
 
     pip install -e gateway -e client             # client/ builds the public half of each witness for the audit pool
     fl2serve-gateway serve gateway.toml          # workers and the audit pool under one parent; or: cd gateway && python -m fl2serve serve ...
     fl2serve-gateway profile gateway.toml        # the public profile, for clients to pin by SHA-256
-    fl2serve-gateway rotate-key gateway.toml     # a new Ed25519 key; running workers take it up within seconds, old receipts keep their key
+
+To rotate the signing key, run `fl2serve-gateway rotate-key gateway.toml`. Workers pick up the new Ed25519 key within seconds. Existing receipts retain their original key. See the [wire protocol](../hidden-zk/PROTOCOL.md) for the signed fields.
 
 vLLM needs `--generation-config vllm --enable-prompt-tokens-details`, and for temperatures above 0 the sampler of `vllm_noise/`
 (`--logits-processors fl2_noise.processor:FL2Sampler`). The external vLLM launch scripts and prepared model directory are operator inputs.
@@ -84,7 +88,7 @@ Commands in `[audit]` run in the folder where the service was started, so give a
 | `GET /v1/fp/hands?n=8` | `{"hands": [{hand_id, server_seed_commit, expires}]}`; each hand works once |
 | `POST /v1/hands` | one such object, which is what `client/` asks for |
 | `POST /v1/chat/completions` | with `X-FP-Hand` and `X-FP-Nonce` (32 random bytes, hex), or both in the body as `"fp": {"hand_id", "client_nonce"}`; a turn of a chat adds `"chat"` and `"turn"` there |
-| `GET /v1/fp/receipts/REQ_ID` | the stage-1 receipt, also of a request that its client cancelled |
+| `GET /v1/fp/receipts/REQ_ID` | the signed receipt, including for a request the client cancelled |
 | `POST /v1/audits/challenge` | `{"items": [{"req_id"}], "client_token"?, "idempotency_key"?}`; 202, or 200 if repeated, 409, 422 for a part of a chat, 429 over budget |
 | `GET /v1/audits/ID`, `.../bundle?req_id=` | state of each request; then a tar file with the same bytes at every call |
 | `GET /health`, `GET /metrics` | the latter from the machine itself only |

@@ -1,7 +1,8 @@
-# fl2hz
+# Verify the private part of a reply
 
-The client's side of HiddenZK ([PROTOCOL.md](../PROTOCOL.md)): it rebuilds the public blocks of a request from the
-client's own record, and checks the PLONK proof with SP1's verifier under the program key in [PINS.json](../PINS.json).
+The `fl2hz` command is the customer’s verifier for [HiddenZK](../PROTOCOL.md). It reconstructs the public inputs from the customer’s record, then verifies the PLONK proof with SP1 and the program key in [PINS.json](../PINS.json).
+
+Build from this directory with Rust and the `wasm32-unknown-unknown` target installed.
 
     ./build.sh          # target/release/fl2hz and fl2hz.wasm; needs Rust with the wasm32-unknown-unknown target
 

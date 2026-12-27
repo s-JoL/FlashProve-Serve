@@ -1,17 +1,30 @@
-# One real FlashProve 2 batch, end to end
+# Run a CPU audit with a toy model
 
-FlashProve 2 v0.20.0 proves a batch on the CPU with none of its files changed. Its verifier has `patches/flashprove2/0002`, which writes the public values
-of the client's equation after a YES. The model is a toy that speaks DeepSeek-R1's vocabulary and says one scripted answer by its own argmax.
+This example uses the unmodified FlashProve 2 prover and a verifier with [patch 0002](../../patches/flashprove2/README.md). The model uses the DeepSeek-R1 vocabulary and produces a scripted reply. Its key provides only about 12 bits of soundness in the upstream audit. The verifier marks successful checks `TOY UNCERTIFIED`.
 
-**A toy proves nothing to a client.** FlashProve 2's own audit of this key leaves it about 12 bits of soundness, and the verifier marks each YES `TOY UNCERTIFIED`.
+Use x86-64 Linux with AVX2 and 18 GB of free memory. Follow the upstream CPU build instructions for version 0.20.0 (g++ 13, Make, PyTorch and the pinned Rust toolchain).
 
-Needs x86-64 Linux with AVX2, FlashProve 2's route 3 (g++ 13, make, torch, its pinned Rust) and 18 GB of free memory:
+From the repository root, set the three paths below. Use separate source directories for the clean prover and patched verifier. The tokenizer must match the toy configuration. Choose a new output directory for the key.
 
-    make -C FlashProve 2/cpu -j                                             # an unmodified checkout
-    (cd PATCHED && ./build.sh verifier)                            # another one, with 0002
-    python toy.py plan FlashProve 2 KEY deepseek_toy.json TOKENIZER.json    # once, about 5 minutes; every batch reuses KEY
-    export FL2SERVE_FL2=FlashProve 2 FL2SERVE_KEY=KEY FL2SERVE_VERIFIER=PATCHED/verifier/target/release/verifier
-    python prove_batch.py REQUESTS.jsonl OUT                       # about 2 minutes a batch; what a gateway's audit worker calls
+```sh
+UPSTREAM="/path/to/clean/FlashProve"
+PATCHED="/path/to/patched/FlashProve"
+TOKENIZER="/path/to/tokenizer.json"
+
+cd hidden-zk/e2e
+make -C "$UPSTREAM/cpu" -j
+(cd "$PATCHED" && ./build.sh verifier)
+export FL2SERVE_FL2="$UPSTREAM"
+export FL2SERVE_KEY="$PWD/KEY"
+export FL2SERVE_VERIFIER="$PATCHED/verifier/target/release/verifier"
+python toy.py plan "$UPSTREAM" "$FL2SERVE_KEY" deepseek_toy.json "$TOKENIZER"
+```
+
+Reuse the key for subsequent batches. With a [request file](prove_batch.py) and a new output directory, run the same command the gateway worker uses.
+
+```sh
+python prove_batch.py REQUESTS.jsonl OUT
+```
 
 `python prove_batch.py --help` lists the fields of a request and the files of OUT, and which of those are private. A key has one size: here at
 most 4 requests a batch, each of at most 125 tokens. Any tokens can be proved, but only the toy's own words score near 0.
