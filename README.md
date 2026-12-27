@@ -1,22 +1,30 @@
 # Verify a signed API reply
 
-The separate [**FlashProve-Serve-replay.zip**](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/FlashProve-Serve-replay.zip) includes the study source snapshot plus `demo/proofs/`. From the extracted project directory, run `node demo/verify.mjs` with Node 22.12 or later. No npm install, network, GPU or model weights. Use `node demo/verify.mjs T06 T08` to check a smaller set. The command exits nonzero on missing data, a failed verification or disagreement with the recorded grade.
+[Verify the private token count](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [Remove a proof](https://s-jol.github.io/FlashProve-Serve/remove.html) · [Compare models](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06)
 
-Expect 30 verified records. The CLI counts replies **over** the limit. Expect 0/10 for the original model (bfloat16), 1/10 with 4-bit weights and 16-bit activations and 10/10 for the smaller model. [Version sorting (T06)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) is the only 4-bit reply above the limit. Its Python code is identical to the original. [Role lookup (T08)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) is the only 4-bit program that failed its tests. Its reply met the limit exactly. Six programs still passed the code tests after the switch. The proof covers the score. The experimenter supplies the model labels, tasks, test outcomes and the mapping from advertised model to weight commitment. The research key was generated with `--unkept`. This is a replay of fixed greedy, independent turns, with a pinned token subset. It cannot authenticate arbitrary chats.
+Each link opens a fresh check in your browser. The page first shows the counts the provider signed. Run the verifier to check them against the proofs.
 
-## Three shareable replays
+## Verify the 30 recorded replies offline
 
-[Verify the count online](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [Remove the proof online](https://s-jol.github.io/FlashProve-Serve/remove.html) · [Compare deployments online](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06)
+Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
 
-[Compare deployments](https://s-jol.github.io/FlashProve-Serve/compare.html), [check the hidden count](https://s-jol.github.io/FlashProve-Serve/hidden.html), or [remove a proof](https://s-jol.github.io/FlashProve-Serve/remove.html). Each link opens its own page with a copy button. Shared links open a fresh check. They do not include any user data or assert that the recipient has already verified anything. Run over HTTP with the replay files present. The signed receipt supplies the initial counts. Only the completed check verifies them.
+```sh
+node demo/verify.mjs T06 T08   # two tasks, three configurations each
+node demo/verify.mjs           # all 30 records
+```
 
-On the removal page choose **Verify with both proofs**, **Remove Serve’s proof**, and **Restore and verify**. All three checks use the same archived request. The omission happens in memory. A missing download is an error, separate from this experiment.
+The verifier exits with an error if evidence is missing, verification fails or the recomputed grade differs from the saved grade. The full run should verify 30 records. Of ten replies per configuration, zero from the original model, one with 4-bit weights and all ten from the smaller model exceeded the limit.
 
-## Try the same reply twice
+- [Version sorting (T06)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) was the only 4-bit reply over the limit. Its Python code matched the original exactly.
+- [Role lookup (T08)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) was the only 4-bit program that failed its tests. Its score met the limit exactly.
 
-Open the [first example](https://s-jol.github.io/FlashProve-Serve/compare.html#coverage) over HTTP as described below, with the replay data present. Choose **Verify this reply**. The browser checks the 4-bit T06 reply against the recorded profile. Its score covers 572 hidden reasoning tokens and 64 visible tokens including stream controls. The 26 private system tokens belong to the prompt.
+The proofs cover the scores. The experimenter supplied the model labels, task descriptions, test results and link between the 8B model name and its commitment. This study used greedy decoding, a fixed subset of token data and a research key generated with `--unkept`. The replay only works on the supplied records.
 
-Choose **Remove Serve’s proof**. The same verifier runs without the additional PLONK proof. The signature and FlashProve 2 batch pass again, but the client cannot validate the hidden contribution. The result is `FAULT_OR_UNSETTLED`. Choose **Restore proof and verify** to restore the proof. No files change.
+## What happens when a proof is missing?
+
+On the [removal page](https://s-jol.github.io/FlashProve-Serve/remove.html), select **Verify with both proofs**, **Remove Serve’s proof**, then **Restore and verify**. All three checks use the same version-sorting reply, with 572 private reasoning tokens and 64 public tokens including stream controls. The 26 private system tokens belong to the prompt.
+
+Without the private proof, the signature and batch proof still verify. The client cannot establish this reply’s score or private token count. This is the verifier’s `FAULT_OR_UNSETTLED` outcome. Restoring the proof brings back the verified score. No files change.
 
 ## What runs locally
 
