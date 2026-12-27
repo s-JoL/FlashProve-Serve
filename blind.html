@@ -77,15 +77,15 @@
   a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="site.css"></head>
+<body><header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="hidden.html">Verify</a><a href="compare.html">Compare</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav></header>
 <div class="wrap">
   <header>
-    <div class="eyebrow"><a href="./index.html">← Verify a pair</a> · All five experiments</div>
+    <div class="eyebrow"><a href="compare.html">← Verify a pair</a> · All five experiments</div>
     <h1>Which replies crossed the limit?</h1>
     <p class="sub">
       <strong>Step 1:</strong> Inspect one task under five serving conditions.
-      <strong>Step 2:</strong> Compare test outcomes and recorded FL2 scores.
+      <strong>Step 2:</strong> Compare test outcomes and recorded FlashProve 2 scores.
       <strong>Step 3:</strong> Verify the 5 hidden-span PLONK proofs locally in your browser via WebAssembly.
     </p>
   </header>
@@ -105,23 +105,23 @@
   <div class="box" style="margin-top:22px;">
     <div class="label">Step 3 · Verify Hidden-Span PLONK Proofs Locally in Browser (fl2hz.wasm · pinned program key)</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <button class="cta-green" id="btn-wasm-verify">Verify 5 Hidden-Span Proofs in Browser (WASM)</button>
+      <button class="cta-green" id="btn-wasm-verify">Verify five proofs of private tokens</button>
       <button class="cta-red" id="btn-wasm-tamper">Flip 1 Byte in Proof &amp; Verify</button>
-      <a href="./bill.html"><button type="button">Full FL2 + PLONK WASM Demo (4-req toy batch) →</button></a>
+      <a href="./bill.html"><button type="button">Check both proofs for four example requests →</button></a>
     </div>
     <div class="wasm-log" id="wasm-log"></div>
   </div>
 
   <footer>
     <div>
-      This panel verifies the five hidden-span proofs. Its FL2 scores are recorded results. <a href="./index.html#T07">Verify both proof layers for a real 8B comparison</a> with the replay data, or <a href="./bill.html">try the toy billing example</a>.
+      This panel verifies the five hidden-span proofs. Its FlashProve 2 scores are recorded results. <a href="./compare.html#T07">Verify both proof layers for a real 8B comparison</a> with the replay data, or <a href="./bill.html">try the toy billing example</a>.
     </div>
     <details>
-      <summary>Experimental setup &amp; FL2 K-bucket details</summary>
+      <summary>Experimental setup &amp; how the token bound works</summary>
       <div style="margin-top:6px;">
-        Testbed: 1× NVIDIA H800 PCIe 80GB, <code>to8K</code> room (8,162 max context, greedy T=0, research key <code>--unkept</code>), offline native verification on Apple Silicon CPU.
-        In FL2, <code>K</code> is a 3-level upper bound <code>{0, 1 + floor(m/1024), m}</code> where <code>m</code> is reply length (<code>0</code>: zero far tokens; <code>mid</code>: 1 to <code>1+floor(m/1024)</code>; <code>sat</code>: saturated <code>K = m</code>).
-        The uniform card rule classifies strictly by score: <code>a=6</code> -> FL2 single-reply over-limit; <code>a&gt;1</code> or <code>K&gt;0</code> -> score deviates from <code>(a=1, K=0)</code>; <code>a=1, K=0</code> -> matches baseline band. Ground-truth deployment labels are shown separately after reveal.
+        Testbed: 1× NVIDIA H800 PCIe 80GB, 8,162-token context limit (greedy decoding, research key <code>--unkept</code>), offline native verification on Apple Silicon CPU.
+        In FlashProve 2, <code>K</code> is a 3-level upper bound <code>{0, 1 + floor(m/1024), m}</code> where <code>m</code> is reply length (<code>0</code>: zero far tokens; <code>mid</code>: at most <code>1+floor(m/1024)</code>; <code>sat</code>: saturated <code>K = m</code>).
+        Each card shows the score before revealing the deployment. <code>a=6</code> -> FlashProve 2 single-reply over-limit; <code>a&gt;1</code> or <code>K&gt;0</code> -> score deviates from <code>(a=1, K=0)</code>; <code>a=1, K=0</code> -> matches baseline band. Ground-truth deployment labels are shown separately after reveal.
       </div>
     </details>
   </footer>
@@ -142,10 +142,10 @@ const ORDERS = {
 };
 
 const GROUND_TRUTH_LABEL = {
-  honest_8b: "Committed model (8B BF16)",
-  quant_w4a16: "Quantized 4-bit (W4A16 Marlin)",
+  honest_8b: "Original model (8B, bfloat16)",
+  quant_w4a16: "4-bit weights, 16-bit activations",
   "swap_r1_1.5b": "Swapped to smaller 1.5B model",
-  sys_tamper: "Hidden system prompt swapped (lying proof)",
+  sys_tamper: "Changed system prompt, scored against the original",
   think_cut: "Reasoning cut at 128 tokens",
 };
 
@@ -175,7 +175,7 @@ function kLabel(r) {
 // Uniform audit classification strictly from score — NEVER branched on armKey!
 function uniformScoreVerdict(r) {
   if (r.grade_a === 6) {
-    return { cls: "fail", badge: "OVER FL2 LIMIT (a=6)", badgeCls: "pill-red" };
+    return { cls: "fail", badge: "OVER LIMIT (a=6)", badgeCls: "pill-red" };
   }
   if (r.grade_a > 1 || r.K > 0) {
     return { cls: "warn", badge: "SCORE SHIFTED", badgeCls: "pill-amber" };
@@ -220,7 +220,7 @@ function render() {
 
     const auditHtml = revealed
       ? `<div class="verdict-row">
-           <strong>FL2: a=${r.grade_a}, ${esc(kLabel(r))}</strong>
+           <strong>FlashProve 2: a=${r.grade_a}, ${esc(kLabel(r))}</strong>
            <span class="pill ${v.badgeCls}">${esc(v.badge)}</span>
          </div>
          <div>Ground truth: <strong>${esc(GROUND_TRUTH_LABEL[armKey])}</strong></div>

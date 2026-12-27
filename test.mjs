@@ -33,10 +33,10 @@ const honest = await check(inputs, verifiers);
 expect(`${having(honest, "failed")}` === (facts.draft ? "proof" : "") && having(honest, "passed").length === STEPS.length - (facts.draft ? 1 : 0), `honest evidence: ${honest.verdict}: ${honest.steps.filter((x) => x.status !== "passed").map((x) => x.says)}`);
 expect(honest.verdict === (facts.draft ? "REJECTED" : "VERIFIED"), `honest evidence: ${honest.verdict}`);
 
-// What the browser's build of FL2's verifier exports, against the native one's, and the page's bytes of the statement against fl2hz's, which is other code.
+// What the browser's build of FlashProve 2's verifier exports, against the native one's, and the page's bytes of the statement against fl2hz's, which is other code.
 const fl2hz = await loadModule(), exported = json(honest.exported), line = exported.lines.find((x) => x.first <= honest.record.number && honest.record.number < x.first + x.count);
 const block = fl2hz({ op: "block", record: honest.record, export: exported }), batch = batchBlock(exported, line, profile);
-expect(createHash("sha256").update(canonical(exported)).digest("hex") === facts.native.export_sha256, "FL2's verifier exports something else than the native one did");
+expect(createHash("sha256").update(canonical(exported)).digest("hex") === facts.native.export_sha256, "FlashProve 2's verifier exports something else than the native one did");
 expect(hex(batch) === block.batch_block, "batch block differs from fl2hz's");
 expect(hex(requestBlock(H("fl2serve.coins", batch), line, honest.record, block.scalar_public)) === block.request_block, "request block differs from fl2hz's");
 expect(honest.digest === block.digest, "digest differs from fl2hz's");
@@ -51,7 +51,7 @@ expect(lost.verdict === "FAULT_OR_UNSETTLED" && `${having(lost, "unsettled")}` =
 const byte = results.byte.steps.find((x) => x.id === "proof").says;
 expect(/Pairing check failed/.test(byte), `byte ${FLIPPED_BYTE} of the proof does not reach the pairing check: ${byte}`);
 
-// FL2's own proofs, each with one byte changed, and the bundle's list brought in line as a provider would.
+// FlashProve 2's own proofs, each with one byte changed, and the bundle's list brought in line as a provider would.
 for (const [name, step] of [["fl2/proof", "batch"], ["fl2/keep/weights.proof", "model"], ["fl2/keep/safeguard.proof", "model"]]) {
   const changed = inputs[`bundle/${name}`].slice(), bundle = json(inputs["bundle/bundle.json"]);
   changed[changed.length >> 1] ^= 1;

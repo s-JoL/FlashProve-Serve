@@ -7,7 +7,7 @@ const profile = '5721273a5b9119692d363501f55c7616f277e0c44ae374f96a5fa5bd9316821
 const tableHash = 'b47292cfc8d10c0755355de6537761909ec286e4bfeb8d9c4e1903022193d230';
 const sha256 = async bytes => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
 
-// Only the request, receipt and visible tokens. FL2 grades are separate offline results.
+// Only the request, receipt and visible tokens. FlashProve 2 grades are separate offline results.
 export async function checkReceipt({receipt:r, body, tokens}, sample, prompt, tableBytes) {
   if (!globalThis.crypto?.subtle) throw Error('Open over HTTPS or localhost to use WebCrypto.');
   if (await sha256(tableBytes) !== tableHash) throw Error('Unexpected token table.');

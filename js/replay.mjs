@@ -111,7 +111,7 @@ async function verifyOriginal(omitHidden){
     const r=await checkExample(verify,omitHidden,(id,state)=>$(id).dataset.state=state);
     if(!r){
       finish('unresolved','Unresolved',
-        'The signature and FL2 batch still pass. Without Serve’s proof, you can’t verify this reply’s score or its hidden token count.');
+        'The signature and batch proof still verify. Without Serve’s proof, you can’t verify this reply’s score or its hidden token count.');
       return;
     }
     finish('verified','Verified locally',
@@ -143,7 +143,7 @@ run.onclick=async()=>{
       add(cell,'small',r.id);
     }
     results.hidden=false;
-    status.textContent='Both proofs verified locally. The signatures, original replies, FL2 batches and hidden-span proofs match. The run log supplies the model labels and test outcomes.';
+    status.textContent='Both proofs verified locally. The signatures, original replies, batch proofs and private proofs match. The run log supplies the model labels and test outcomes.';
     status.className='good';
   }catch(e){
     status.textContent='Verification incomplete. '+e.message;

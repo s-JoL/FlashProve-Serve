@@ -124,7 +124,7 @@ async function init(){
     add(block,'pre',r.visible.split('```python')[1].split('```')[0].trim());
     const grade=add(byId('grades'),'div','','run');
     add(grade,'strong',title);
-    add(grade,'strong',r.grade_a===6?'Above the FL2 limit':'Within the FL2 limit',r.grade_a===6?'bad':'good');
+    add(grade,'strong',r.grade_a===6?'Above the FlashProve 2 limit':'Within the FlashProve 2 limit',r.grade_a===6?'bad':'good');
     add(grade,'small','Grade '+r.grade_a+' of 6 · G = '+r.G+' · '+r.reply_tokens+' reply tokens');
     add(grade,'code',r.req_id);
     const n=paired.rows.filter(row=>row[field]).length;

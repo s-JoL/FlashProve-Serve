@@ -253,7 +253,7 @@ export async function check(inputs, verifiers, { rebuild, onStep = () => {}, beg
   };
 }
 
-/** What FL2's verifier said: its last line, and each commitment that it names. Anything but its own NO accuses nobody. */
+/** What FlashProve 2's verifier said: its last line, and each commitment that it names. Anything but its own NO accuses nobody. */
 function verdictOf({ code, lines, written }) {
   const text = lines.filter(Boolean), said = text.at(-1) ?? "";
   if (code === 1 && /^NO\b(?! VERDICT)/.test(said)) throw new Failed(`FlashProve 2's verifier says: ${said.slice(0, 200)}`);

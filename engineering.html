@@ -1,8 +1,21 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Engineering · FlashProve-Serve · Liang Song</title><style>body{margin:40px auto;padding:0 5%;max-width:780px;font:17px/1.65 system-ui;color:#15332d;background:#f7f7f2;overflow-wrap:anywhere}a{color:#076357}h1,h2{line-height:1.2;letter-spacing:-.03em}h2{margin-top:2em}img{max-width:100%}pre{padding:16px;background:white}math[display=block],pre,table{display:block;overflow:auto}th,td{padding:8px;border-bottom:1px solid #ccc;text-align:left}</style><body><a href="index.html">← Demo</a> · <a href="engineering.html">How it works</a> · <a href="en.html">Blog</a> · <a href="zh.html">中文</a> · <a href="paper.pdf">Paper</a> · <a href="source.zip">Source ZIP</a> · <a href="SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/s-JoL/FlashProve-Serve">GitHub</a><p><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/FlashProve-Serve-replay.zip" download>Download all 30 records and verifiers</a> · Liang Song</p><h1>How to audit 636 reply tokens when you only see 64</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How to audit 636 reply tokens when you only see 64 · FlashProve-Serve</title><meta name="description" content="Follow the signed reply through the gateway, the verifier and the proof of its private tokens."><meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="How to audit 636 reply tokens when you only see 64 · FlashProve-Serve">
+<meta name="twitter:title" content="How to audit 636 reply tokens when you only see 64 · FlashProve-Serve">
+<meta property="og:description" content="Follow the signed reply through the gateway, the verifier and the proof of its private tokens.">
+<meta name="twitter:description" content="Follow the signed reply through the gateway, the verifier and the proof of its private tokens.">
+<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/hero_x_card.png">
+<meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/hero_x_card.png">
+<meta property="og:image:alt" content="Of 636 reply tokens, 64 were visible and 572 were private. Verify the count in your browser.">
+<meta name="twitter:image:alt" content="Of 636 reply tokens, 64 were visible and 572 were private. Verify the count in your browser.">
+<meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/engineering.html">
+<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/engineering.html">
+<link rel="stylesheet" href="site.css"></head><body class="essay"><header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="hidden.html">Verify</a><a href="compare.html">Compare</a><a href="engineering.html" aria-current="page">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav></header><article><h1>How to audit 636 reply tokens when you only see 64</h1>
 <p><strong>Liang Song</strong> · <a href="mailto:sl12160010@gmail.com">Contact</a> · <a href="paper.pdf">Paper</a> · <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/README.md#quick-start">Run locally</a></p>
-<p>FlashProve 2 asks the client to finish a check over every token. A reasoning API may keep most of them private. I split the final check between a client that sees only the public record and a provider that proves its private contribution. <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/demo/hidden.html">Verify the count</a> or <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/demo/remove.html">remove the proof</a> in a browser.</p>
-<p>My API returned the same Python function before and after 4-bit quantization. <a href="index.html#Q06">Compare T06</a>. The two fenced blocks match byte for byte. The explanations differ. The original reply contained 1,432 hidden reasoning tokens and the 4-bit reply contained 572. Each proof covers its own complete sequence.</p>
-<p><strong>Reproduce it.</strong> In the replay archive run <code>python3 demo/replay.py</code> to compare the code and rerun the tests. Then run <code>node demo/verify.mjs T06 T08</code>. The verifier checks each signature, FL2 batch and private proof and recomputes the grade. The test results printed by Node come from the log.</p>
+<p>FlashProve 2 asks the client to finish a check over every token. A reasoning API may keep most of them private. I split the final check between a client that sees only the public record and a provider that proves its private contribution. <a href="hidden.html">Verify the count</a> or <a href="remove.html">remove the proof</a> in a browser.</p>
+<p>My API returned the same Python function before and after 4-bit quantization. <a href="compare.html#Q06">Compare the version sorters (task 6)</a>. The two fenced blocks match byte for byte. The explanations differ. The original reply contained 1,432 hidden reasoning tokens and the 4-bit reply contained 572. Each proof covers its own complete sequence.</p>
+<p>The records label the version sorter T06 and the role lookup T08. The original uses bfloat16 (BF16). The quantized model uses 4-bit weights and 16-bit activations (W4A16).</p>
+<p><strong>Reproduce it.</strong> In the replay archive run <code>python3 demo/replay.py</code> to compare the code and rerun the tests. Then run <code>node demo/verify.mjs T06 T08</code>. The verifier checks each signature, batch proof and private proof and recomputes the grade. The test results printed by Node come from the log.</p>
 <table>
 <thead>
 <tr>
@@ -16,7 +29,7 @@
 </thead>
 <tbody>
 <tr>
-<td>T06 · BF16</td>
+<td>Version sort · original</td>
 <td>Pass</td>
 <td style="text-align: right;">1,828</td>
 <td style="text-align: right;">7,824</td>
@@ -24,7 +37,7 @@
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>T06 · W4A16</td>
+<td>Version sort · 4-bit</td>
 <td>Pass</td>
 <td style="text-align: right;">636</td>
 <td style="text-align: right;">1,790,976</td>
@@ -32,7 +45,7 @@
 <td style="text-align: right;">6</td>
 </tr>
 <tr>
-<td>T08 · BF16</td>
+<td>Role lookup · original</td>
 <td>Pass</td>
 <td style="text-align: right;">483</td>
 <td style="text-align: right;">2,444</td>
@@ -40,7 +53,7 @@
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td>T08 · W4A16</td>
+<td>Role lookup · 4-bit</td>
 <td>Fail</td>
 <td style="text-align: right;">771</td>
 <td style="text-align: right;">57,536</td>
@@ -49,11 +62,11 @@
 </tr>
 </tbody>
 </table>
-<p><a href="https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs#L40-L53">FL2’s existing grade rule</a> allows a larger total for longer replies. For these lengths the ceiling is <code>64 × (reply tokens + 128)</code>. Equality qualifies. Grade 6 gives no useful guarantee about the actual deviation. See the <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/eval/verify_offline.py#L26">offline checker</a> and <a href="results.json">H800 records</a>.</p>
-<p>The <a href="index.html#coverage">4-bit T06 recording</a> contains 64 visible tokens, including stream controls. The provider kept 572 reasoning tokens and 26 system prompt tokens private. FlashProve 2’s standard client needs every token to finish the check. I split that calculation between the customer’s CPU and a proof supplied by the provider. This preserves FL2’s score for the complete reply.</p>
-<p><strong>Try the <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/demo/remove.html">three checks</a>.</strong> Choose <em>Verify with both proofs</em>, then <em>Remove Serve’s proof</em>. The <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/demo/js/pairs.mjs">verifier</a> still accepts the signature and FL2 batch. Without the additional 964-byte PLONK proof shared across ten requests, it cannot establish the score or hidden counts for this request. The result is <code>FAULT_OR_UNSETTLED</code>. This tests a missing input to Serve. Stock FL2 can finish its check if given the private tokens.</p>
+<p><a href="https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs#L40-L53">FlashProve 2’s grading rule</a> allows a larger total for longer replies. For these lengths the ceiling is <code>64 × (reply tokens + 128)</code>. Equality qualifies. Grade 6 gives no useful guarantee about the actual deviation. See the <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/eval/verify_offline.py#L26">offline checker</a> and <a href="results.json">H800 records</a>.</p>
+<p>The <a href="compare.html#coverage">4-bit T06 recording</a> contains 64 visible tokens, including stream controls. The provider kept 572 reasoning tokens and 26 system prompt tokens private. FlashProve 2’s standard client needs every token to finish the check. I split that calculation between the customer’s CPU and a proof supplied by the provider. This preserves the original score for the complete reply.</p>
+<p><strong>Try the <a href="remove.html">three checks</a>.</strong> Choose <em>Verify with both proofs</em>, then <em>Remove Serve’s proof</em>. The <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/demo/js/pairs.mjs">verifier</a> still accepts the signature and batch proof. Without the additional 964-byte PLONK proof shared across ten requests, it cannot establish the score or hidden counts for this request. The result is <code>FAULT_OR_UNSETTLED</code>. This tests a missing input to Serve. Stock FlashProve 2 can finish its check if given the private tokens.</p>
 <p>Restore the proof and the 4-bit reply is verifiable again. The bound is still over the limit. This is different from having no verified score at all.</p>
-<p><strong>What stops the provider from using 8B only during the audit?</strong> Nothing. We want it to evaluate the signed sequence under the agreed model. It can’t replace the original with a better answer. <a href="index.html#audit">Edit a copy of T01</a> to see the binding fail. A cheaper model’s reply can also meet the limit.</p>
+<p><strong>What stops the provider from using 8B only during the audit?</strong> Nothing. We want it to evaluate the signed sequence under the agreed model. It can’t replace the original with a better answer. <a href="compare.html#audit">Edit a copy of T01</a> to see the binding fail. A cheaper model’s reply can also meet the limit.</p>
 <p><strong>What does the receipt bind?</strong> It fixes the visible tokens and commitments to private spans at delivery. The <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/demo/js/check.mjs#L124">browser checks</a> bind a later proof to that record. This cannot establish which hardware generated the text or that the provider signed a faithful log of its internal computation. A credible deployment also needs an independent mapping from a model name to its weight commitment.</p>
 <h2>1. Keep enough evidence to check the actual delivery</h2>
 <p><a href="https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69">FlashProve 2</a> already separates generation and proving. It supplies the reference computation, commitments, score and decision rules. Serve adds a streaming gateway and customer-held record. The customer pins the service profile, saves the request and response with a signed receipt, and later selects a request for audit. A draw may exceed the gateway’s hard quota. Log the admission and proof verdict separately from any receipt-level invoice match.</p>
@@ -95,10 +108,10 @@
 <p>In a <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/benchmarks/gateway_live_bench.json">gateway test</a> at concurrency 64 on an RTX PRO 6000 Blackwell, throughput was 3,563.3 output tokens/s through the gateway and 3,582.7 directly. No proving ran inline. See the <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/gateway/vllm_noise/fl2_noise/kernel.py">Triton kernel</a>.</p>
 <p>In a separate <a href="results.json">H800 experiment</a>, proving ten requests took about 11.2 minutes on average. CPU verification averaged 0.71 seconds per request. The H800 run used greedy decoding and an unkept research key. It does not benchmark the sampled-decoding optimization above. Capacity under concurrent serving and proving remains open.</p>
 <h2>4. Reuse prompt rows across turns</h2>
-<p>The <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/hidden-zk/nested/core/src/check.rs">nested statement</a> and the <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/client/fl2serve_client/scalar.py#L172">client</a> must agree on where the shared prefix ends. FL2 already defines a tree layout for complete earlier text. Serve also shares a partial common prefix when the chat template drops earlier reasoning. A shared row contributes its own token but lacks the next-token term. The <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/lean/FlashProveServe/NestedSplitEquivalence.lean#L744">Lean model</a> accounts for this at the first unshared token too.</p>
-<p>In <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/benchmarks/blackwell_history.json">two Blackwell chats</a>, using one proof batch per chat saved warm FL2 time. Counting loading and trial batches, the 16-turn case went from 185.9 to 201.6 seconds and the 32-turn case from 270.1 to 204.5 seconds. Both layouts ran on our research engine. These comparisons exclude HiddenZK, serving and queue time. Physical KV-cache hits remain a signed provider claim.</p>
+<p>The <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/hidden-zk/nested/core/src/check.rs">nested statement</a> and the <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/client/fl2serve_client/scalar.py#L172">client</a> must agree on where the shared prefix ends. FlashProve 2 already defines a tree layout for complete earlier text. Serve also shares a partial common prefix when the chat template drops earlier reasoning. A shared row contributes its own token but lacks the next-token term. The <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/lean/FlashProveServe/NestedSplitEquivalence.lean#L744">Lean model</a> accounts for this at the first unshared token too.</p>
+<p>In <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/benchmarks/blackwell_history.json">two Blackwell chats</a>, using one proof batch per chat saved warm FlashProve 2 time. Counting loading and trial batches, the 16-turn case went from 185.9 to 201.6 seconds and the 32-turn case from 270.1 to 204.5 seconds. Both layouts ran on our research engine. These comparisons exclude HiddenZK, serving and queue time. Physical KV-cache hits remain a signed provider claim.</p>
 <h2>Does normal sampling trigger the same warning?</h2>
-<p>Zero of ten BF16 replies exceeded the limit in this greedy replay. We also have a <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/benchmarks/score_t07.json">historical RTX PRO 6000 study</a> with 120 bilingual prompts and two seeds per prompt at temperature 1. It used float32 logits in place of FL2’s integer reference. FL2’s compiled group rule passed all eight disjoint groups of 30 BF16 replies and all eight INT8 groups. Of eight NF4 groups, seven returned <code>not passed</code> and one returned <code>ALARM</code>. The 3B substitute produced eight alarms. This used a different 4-bit format and a different decision rule from the single-reply H800 replay.</p>
+<p>Zero of ten BF16 replies exceeded the limit in this greedy replay. We also have a <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/benchmarks/score_t07.json">historical RTX PRO 6000 study</a> with 120 bilingual prompts and two seeds per prompt at temperature 1. It used float32 logits in place of FlashProve 2’s integer reference. FlashProve 2’s compiled group rule passed all eight disjoint groups of 30 BF16 replies and all eight INT8 groups. Of eight NF4 groups, seven returned <code>not passed</code> and one returned <code>ALARM</code>. The 3B substitute produced eight alarms. This used a different 4-bit format and a different decision rule from the single-reply H800 replay.</p>
 <p>The scores here are proxies. Eight groups per condition give little precision and reuse the prompts. A production false alarm rate for full proofs under sampling remains unknown.</p>
 <h2>Follow the two replies that produced the outage bug</h2>
 <p>The T01 instruction forbids mutating the log. Both functions return the right union for the sample input. The substitute reuses a mutable row and overwrites its end time. Compare the <a href="data/h800_samples.json">original replies</a>, <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/eval/tasks.py#L377">test</a> and <a href="replay.py">Python replay</a>. The replay checks the code against the parsed answers before running it.</p>
@@ -107,7 +120,7 @@
 <tr>
 <th>Run log</th>
 <th>Request ID</th>
-<th>FL2 grade</th>
+<th>FlashProve 2 grade</th>
 <th>Input preserved</th>
 </tr>
 </thead>
@@ -128,5 +141,5 @@
 </table>
 <p>The <a href="data/paired.json">retrospective comparison</a> matches tasks on both sides, excluding T11 after a receipt rejection. The reference passed 27/29 and the substitute 16/29. Run <code>python3 eval/paired.py</code> to recount the recorded grades. The proof study covers T01–T10 only.</p>
 <p>All ten substitutions exceeded the single-reply limit. Only one of ten 4-bit replies did. The proof authenticates the score against the pinned reference. The run log supplies the model labels. A trusted source still has to associate a name with the committed weights. These ten tasks do not estimate a population detection rate.</p>
-<p>The <a href="blind.html">browser inspector</a> verifies five shared hidden-span proofs and displays recorded FL2 scores. The separate replay archive includes 30 of the 50 records and both WASM verifiers. The other two conditions have summaries and hidden proofs only in this release. The <a href="bill.html">toy batch</a> runs both checks locally. Run <code>node demo/test.mjs</code> from the repository root to reproduce a valid case, four rejections and a missing proof.</p>
-<p><strong>Open question.</strong> How should an operator budget audits for long agent sessions when prefixes recur and a change affects only a short tail? I’m interested in research engineering work on inference systems and verifiable serving. <a href="mailto:sl12160010@gmail.com">Get in touch</a>.</p></body></html>
+<p>The <a href="blind.html">browser inspector</a> verifies five shared hidden-span proofs and displays recorded FlashProve 2 scores. The separate replay archive includes 30 of the 50 records and both WASM verifiers. The other two conditions have summaries and hidden proofs only in this release. The <a href="bill.html">toy batch</a> runs both checks locally. Run <code>node demo/test.mjs</code> from the repository root to reproduce a valid case, four rejections and a missing proof.</p>
+<p><strong>Open question.</strong> How should an operator budget audits for long agent sessions when prefixes recur and a change affects only a short tail? I’m interested in research engineering work on inference systems and verifiable serving. <a href="mailto:sl12160010@gmail.com">Get in touch</a>.</p></article><footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer></body></html>
