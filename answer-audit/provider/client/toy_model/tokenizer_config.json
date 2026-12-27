@@ -1,0 +1,6 @@
+{
+"bos_token": "<|begin|>",
+"eos_token": "<|end|>",
+"pad_token": "<|pad|>",
+"chat_template": "{{ bos_token }}{% for message in messages %}{% if message['role'] == 'system' %}{{ message['content'] }}{% elif message['role'] == 'user' %}{{ '<|user|>' + message['content'] }}{% else %}{{ '<|assistant|>' + message['content'] + eos_token }}{% endif %}{% endfor %}{% if add_generation_prompt %}{{ '<|assistant|><think>' }}{% endif %}"
+}

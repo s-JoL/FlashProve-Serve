@@ -1,0 +1,9 @@
+{
+ "temperature": 179,
+ "line_quarters_of_a_256th": 31,
+ "least_replies": 30,
+ "alarm": false,
+ "status": "derived, and checked on one 8B model against a stand-in for FL2's function",
+ "derivation": "FL2 v0.20.0 judges groups at temperature 0 and at 256/256 by one and the same line (client/src/road/rule.rs). This file takes that line and each of its companion bars unchanged for 179/256, so a pass here never asks less of a provider than FL2 asks at its own two temperatures. What it may cost honest providers: a provider whose logits are off by e at a position has, to second order, the expected gap Var_p(e) / 2T, with p = softmax(logits / T). If the errors have one variance s for all tokens in play that is s (1 - sum p^2) / 2T, and 1 - sum p^2 does not grow as T falls. So the honest mean at 179/256 is at most 256/179 = 1.43 times that at 256/256, and a fleet that stays under 7.75 / 1.43 = 5.42 at 256/256 is expected under the line here. temp07.py selftest checks the formula by simulation, and temp07.py against that the code reads as FL2's rule does. temp07.py calibrate says from real logits whether honest groups pass. An exceeded bar is no alarm, since no fleet was measured at 179/256 against a function that FL2 proves.",
+ "measurement": "benchmarks/score_t07.json, on one card with DeepSeek-R1-Distill-Llama-8B; the released weights in float32 stand in for FL2's function. vLLM in bf16 had a mean gap of 0.088/256 nat at 179/256 and 0.096/256 at 256/256, a ratio of 0.92 (95%: 0.843 to 0.995), so the bound of 1.43 held and nothing calls for a higher line. All 8 separate honest groups passed. None of the 8 passed with 4-bit weights or a 3B model in its place, all 8 did with 8-bit weights, and with a tenth of the tokens drawn under another seed 29% of drawn groups pass here, and 52% would under a line raised by 1.43. The function's own rounding isn't in these gaps, so a real key's honest mean probably lies higher."
+}

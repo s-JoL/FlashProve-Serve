@@ -1,0 +1,720 @@
+{
+ "flashprove2": "v0.20.0, c0b901329435f3060a9b98720529ef1d5575ae69",
+ "patches sha256": {
+  "0001-open-reasoning-models.patch": "dc8f1109ab04bd95b98900a7e732909549a5d8dbd020625f11da9f71f1a320df",
+  "0002-export-client-equation-inputs.patch": "7720d3a2fca91f4344f7d73f2900121a3a639420016850b25d70a1764d7e4db0",
+  "0003-verifier-in-webassembly.patch": "fd4b2d0d226914646569005bcb5242dfa6cb6727e29a929ca38ce961ab54d3c0"
+ },
+ "runs": {
+  "Linux x86_64": {
+   "host": "wsl",
+   "system": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+   "python": "3.13.18",
+   "values": "all measured on this machine",
+   "parts": {
+    "apply": {
+     "result": "passed",
+     "0001-open-reasoning-models.patch": {
+      "files": [
+       "functions/ints/known.py",
+       "tests/families.py"
+      ],
+      "added": 8,
+      "removed": 2
+     },
+     "0002-export-client-equation-inputs.patch": {
+      "files": [
+       "verifier/README.md",
+       "verifier/src/batch.rs",
+       "verifier/src/export.rs",
+       "verifier/src/main.rs"
+      ],
+      "added": 221,
+      "removed": 0
+     },
+     "0003-verifier-in-webassembly.patch": {
+      "files": [
+       "verifier/src/bill.rs",
+       "verifier/src/browser.rs",
+       "verifier/src/main.rs",
+       "verifier/src/memory.rs",
+       "verifier/src/parallel.rs"
+      ],
+      "added": 121,
+      "removed": 9
+     },
+     "all in order": {
+      "files": [
+       "functions/ints/known.py",
+       "tests/families.py",
+       "verifier/README.md",
+       "verifier/src/batch.rs",
+       "verifier/src/bill.rs",
+       "verifier/src/browser.rs",
+       "verifier/src/export.rs",
+       "verifier/src/main.rs",
+       "verifier/src/memory.rs",
+       "verifier/src/parallel.rs"
+      ],
+      "added": 350,
+      "removed": 11
+     },
+     "asked by": "verify_patches.py --fl2 fl2.git --host wsl --key key-ds128 --proof work/proved --models ~/fl2study/models --crates ~/fl2study/FlashProve/proved/out/crates --keep-wasm wasm/verifier.wasm --demo",
+     "utc": "2026-12-23T17:22:42Z",
+     "part took, seconds": 9.5
+    },
+    "build": {
+     "result": "passed",
+     "built with": "build.sh verifier",
+     "unit tests of export.rs passed": 2,
+     "patched verifier sha256": "936b1db9a2bd80cd1d87b3513d4f68517bb93a08d1968cb9e1113167d993ce8f",
+     "asked by": "verify_patches.py --fl2 fl2.git --host wsl --key key-ds128 --proof work/proved --models ~/fl2study/models --crates ~/fl2study/FlashProve/proved/out/crates --keep-wasm wasm/verifier.wasm --demo",
+     "utc": "2026-12-23T17:23:48Z",
+     "part took, seconds": 65.7
+    },
+    "verify": {
+     "result": "passed",
+     "proof sha256": "87f80e1ca09495936b3eb39a06a7f36e8e61725bcbdc8e7eb1f550116bf8e7ec",
+     "kit's program sha256": "0559a96dc3775f130acc88bcb16ffddc1c37ce2546053d44ce88daa50804d111",
+     "FL2's verdict": "YES TOY UNCERTIFIED: 2028722 bytes, 4 checks, 4 requests",
+     "patched verifier without the option": "the same words",
+     "export sha256": "a14d756fba01752c8d1c4c5dad59fe05bf472cc6309e91e644f250bff4795a44",
+     "receipts that the independent reference.py accepts from the export": 4,
+     "changed reply token": "NO: line 2828 (input, ), request 0: request 0 does not lead to the batch's root, no export",
+     "flipped proof byte": "NO: line 2292 (open, ): the opened columns do not lead to the root, no export",
+     "seconds of the verifier, wall clock, least of its runs": 0.049,
+     "asked by": "verify_patches.py --fl2 fl2.git --host wsl --key key-ds128 --proof work/proved --models ~/fl2study/models --crates ~/fl2study/FlashProve/proved/out/crates --keep-wasm wasm/verifier.wasm --demo",
+     "utc": "2026-12-23T17:23:51Z",
+     "part took, seconds": 3.5
+    },
+    "wasm": {
+     "result": "passed",
+     "sha256": "fb5e2a5c2ab4312134be2010d7c14dafef9f4cd69cd4b60fd0c45d53e697b7b2",
+     "bytes": 4533318,
+     "export": "the same bytes",
+     "verdict": "YES TOY UNCERTIFIED: 2028722 bytes, 4 checks, 4 requests, 0.0 s",
+     "node": {
+      "milliseconds": [
+       681,
+       614,
+       608,
+       606,
+       609
+      ],
+      "memory_mib": 176.6875,
+      "node": "v22.24.0"
+     },
+     "chrome": "skipped: no --chrome",
+     "flipped proof byte": "NO: line 2292 (open, ): the opened columns do not lead to the root, no export",
+     "asked by": "verify_patches.py --fl2 fl2.git --host wsl --key key-ds128 --proof work/proved --models ~/fl2study/models --crates ~/fl2study/FlashProve/proved/out/crates --keep-wasm wasm/verifier.wasm --demo",
+     "utc": "2026-12-23T17:24:59Z",
+     "part took, seconds": 68.2
+    },
+    "example": {
+     "result": "passed",
+     "command": "python3 start.py example",
+     "last line": "AS EXPECTED",
+     "asked by": "verify_patches.py --fl2 fl2.git --host wsl --key key-ds128 --proof work/proved --models ~/fl2study/models --crates ~/fl2study/FlashProve/proved/out/crates --keep-wasm wasm/verifier.wasm --demo",
+     "utc": "2026-12-23T17:25:12Z",
+     "part took, seconds": 12.4
+    },
+    "demo": {
+     "result": "passed",
+     "command": "python3 start.py demo",
+     "last line": "AS EXPECTED",
+     "seconds": 217,
+     "asked by": "verify_patches.py --fl2 fl2.git --host wsl --key key-ds128 --proof work/proved --models ~/fl2study/models --crates ~/fl2study/FlashProve/proved/out/crates --keep-wasm wasm/verifier.wasm --demo",
+     "utc": "2026-12-23T17:28:48Z",
+     "part took, seconds": 216.5
+    },
+    "families": {
+     "result": "passed",
+     "transformers": "4.57.6",
+     "command": "tests/families.py 'llama' 'smollm3' 'qwen2' 'qwen2 sliding' 'qwen3'",
+     "logits off by, percent, mean and top tenth": {
+      "llama": [
+       1.61,
+       1.79
+      ],
+      "smollm3": [
+       1.07,
+       1.31
+      ],
+      "qwen2": [
+       1.08,
+       1.32
+      ],
+      "qwen2 sliding": [
+       1.08,
+       1.42
+      ],
+      "qwen3": [
+       1.14,
+       1.42
+      ]
+     },
+     "asked by": "verify_patches.py --fl2 fl2.git --host wsl --key key-ds128 --proof work/proved --models ~/fl2study/models --crates ~/fl2study/FlashProve/proved/out/crates --keep-wasm wasm/verifier.wasm --demo",
+     "utc": "2026-12-23T17:29:29Z",
+     "part took, seconds": 41.1
+    },
+    "member": {
+     "result": "passed",
+     "command": "start.py member MODEL --class CLASS",
+     "that fit": {
+      "before": 9,
+      "after": 35
+     },
+     "of": 46,
+     "outcomes": [
+      {
+       "model": "deepseek-ai__DeepSeek-R1-Distill-Llama-8B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "54acfad3cffe057640904ca8a1e83525e6551c70c7a04c641f5a9eda0bbf64bd",
+       "before": "FITS by its sizes, words and chat form. Its values can still rule it out.",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "deepseek-ai__DeepSeek-R1-Distill-Llama-8B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "54acfad3cffe057640904ca8a1e83525e6551c70c7a04c641f5a9eda0bbf64bd",
+       "before": "FITS by its sizes, words and chat form. Its values can still rule it out.",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "deepseek-ai__DeepSeek-R1-Distill-Qwen-1.5B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "37bd455e9679d2959536270fed49d25cc7c290a64f6e52abb97c71345a9cee41",
+       "before": "REFUSED: the converter doesn't read the type qwen2",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "deepseek-ai__DeepSeek-R1-Distill-Qwen-1.5B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "37bd455e9679d2959536270fed49d25cc7c290a64f6e52abb97c71345a9cee41",
+       "before": "REFUSED: the converter doesn't read the type qwen2",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "deepseek-ai__DeepSeek-R1-Distill-Qwen-7B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "8290d3c1e385e2616572eb6926f7e2745f901d1c13da95970326a8a73f6c379c",
+       "before": "REFUSED: the converter doesn't read the type qwen2",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "deepseek-ai__DeepSeek-R1-Distill-Qwen-7B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "8290d3c1e385e2616572eb6926f7e2745f901d1c13da95970326a8a73f6c379c",
+       "before": "REFUSED: the converter doesn't read the type qwen2",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "deepseek-ai__DeepSeek-R1-0528-Qwen3-8B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "1b1cbbba841c180e94192f7a25d2d97e21498fc1a0a0b4785942158af5eee183",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "REFUSED: for 1024 positions of the type qwen3, the converter doesn't read rope_scaling = {\"rope_type\": \"yarn\", \"factor\": 4.0, \"original_max_position_"
+      },
+      {
+       "model": "deepseek-ai__DeepSeek-R1-0528-Qwen3-8B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "1b1cbbba841c180e94192f7a25d2d97e21498fc1a0a0b4785942158af5eee183",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "REFUSED: for 8191 positions of the type qwen3, the converter doesn't read rope_scaling = {\"rope_type\": \"yarn\", \"factor\": 4.0, \"original_max_position_"
+      },
+      {
+       "model": "nvidia__OpenReasoning-Nemotron-7B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "593142ddb5d6249f99ce944786b3baa6eb1c2364c92600556e9e036adfbbed53",
+       "before": "REFUSED: the converter doesn't read the type qwen2",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "nvidia__OpenReasoning-Nemotron-7B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "593142ddb5d6249f99ce944786b3baa6eb1c2364c92600556e9e036adfbbed53",
+       "before": "REFUSED: the converter doesn't read the type qwen2",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "microsoft__Phi-4-mini-reasoning",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "2283ba68d420b7fddf4be894361142dfa34636c0a81e3af819cc1e660f128f6c",
+       "before": "FITS by its sizes, words and chat form. Its values can still rule it out.",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "microsoft__Phi-4-mini-reasoning",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "2283ba68d420b7fddf4be894361142dfa34636c0a81e3af819cc1e660f128f6c",
+       "before": "REFUSED: for 8191 positions of the type phi3, the converter doesn't read original_max_position_embeddings = 4096",
+       "after": "REFUSED: for 8191 positions of the type phi3, the converter doesn't read original_max_position_embeddings = 4096"
+      },
+      {
+       "model": "microsoft__Phi-4-reasoning",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "0a13d8a96ac97a77871e10739669fd75cb1d7e2e403d5cd6ee0819233a30eff8",
+       "before": "REFUSED: the chat form is so long that a filler takes 233 tokens, and 36 have room",
+       "after": "REFUSED: the chat form is so long that a filler takes 233 tokens, and 36 have room"
+      },
+      {
+       "model": "microsoft__Phi-4-reasoning",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "0a13d8a96ac97a77871e10739669fd75cb1d7e2e403d5cd6ee0819233a30eff8",
+       "before": "REFUSED: the chat form is so long that a filler takes 233 tokens, and 36 have room",
+       "after": "REFUSED: the chat form is so long that a filler takes 233 tokens, and 36 have room"
+      },
+      {
+       "model": "microsoft__Phi-4-reasoning",
+       "template": "templates/Phi-4-reasoning.jinja",
+       "class": "hidden",
+       "config sha256": "0a13d8a96ac97a77871e10739669fd75cb1d7e2e403d5cd6ee0819233a30eff8",
+       "before": "FITS by its sizes, words and chat form. Its values can still rule it out.",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "microsoft__Phi-4-reasoning",
+       "template": "templates/Phi-4-reasoning.jinja",
+       "class": "hidden-8K",
+       "config sha256": "0a13d8a96ac97a77871e10739669fd75cb1d7e2e403d5cd6ee0819233a30eff8",
+       "before": "FITS by its sizes, words and chat form. Its values can still rule it out.",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "microsoft__Phi-4-reasoning-plus",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "0a13d8a96ac97a77871e10739669fd75cb1d7e2e403d5cd6ee0819233a30eff8",
+       "before": "REFUSED: the chat form is so long that a filler takes 233 tokens, and 36 have room",
+       "after": "REFUSED: the chat form is so long that a filler takes 233 tokens, and 36 have room"
+      },
+      {
+       "model": "microsoft__Phi-4-reasoning-plus",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "0a13d8a96ac97a77871e10739669fd75cb1d7e2e403d5cd6ee0819233a30eff8",
+       "before": "REFUSED: the chat form is so long that a filler takes 233 tokens, and 36 have room",
+       "after": "REFUSED: the chat form is so long that a filler takes 233 tokens, and 36 have room"
+      },
+      {
+       "model": "mistralai__Ministral-3-3B-Reasoning-2512",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "c89d1a0b4f237d2892ce911d1fe03e9e5a4834579f7149ebc715a4c3fa564214",
+       "before": "FITS by its sizes, words and chat form. Its values can still rule it out.",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "mistralai__Ministral-3-3B-Reasoning-2512",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "c89d1a0b4f237d2892ce911d1fe03e9e5a4834579f7149ebc715a4c3fa564214",
+       "before": "FITS by its sizes, words and chat form. Its values can still rule it out.",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "mistralai__Ministral-3-8B-Reasoning-2512",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "5aae04beb9f2a9949eb1df870cf47ba292012a066bdcdcb115a9ac43425f8086",
+       "before": "FITS by its sizes, words and chat form. Its values can still rule it out.",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "mistralai__Ministral-3-8B-Reasoning-2512",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "5aae04beb9f2a9949eb1df870cf47ba292012a066bdcdcb115a9ac43425f8086",
+       "before": "FITS by its sizes, words and chat form. Its values can still rule it out.",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "HuggingFaceTB__SmolLM3-3B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "c72b1031274ff4626e434d0019e88e95a767460135db9ee492eb80652b786af1",
+       "before": "REFUSED: for 1024 positions of the type smollm3, the converter doesn't read max_window_layers = 28",
+       "after": "REFUSED: the chat template writes the day's date"
+      },
+      {
+       "model": "HuggingFaceTB__SmolLM3-3B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "c72b1031274ff4626e434d0019e88e95a767460135db9ee492eb80652b786af1",
+       "before": "REFUSED: for 8191 positions of the type smollm3, the converter doesn't read max_window_layers = 28",
+       "after": "REFUSED: the chat template writes the day's date"
+      },
+      {
+       "model": "HuggingFaceTB__SmolLM3-3B",
+       "template": "templates/SmolLM3-3B.jinja",
+       "class": "hidden",
+       "config sha256": "c72b1031274ff4626e434d0019e88e95a767460135db9ee492eb80652b786af1",
+       "before": "REFUSED: for 1024 positions of the type smollm3, the converter doesn't read max_window_layers = 28",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "HuggingFaceTB__SmolLM3-3B",
+       "template": "templates/SmolLM3-3B.jinja",
+       "class": "hidden-8K",
+       "config sha256": "c72b1031274ff4626e434d0019e88e95a767460135db9ee492eb80652b786af1",
+       "before": "REFUSED: for 8191 positions of the type smollm3, the converter doesn't read max_window_layers = 28",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "NousResearch__DeepHermes-3-Llama-3-3B-Preview",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "613bfb55682382bbd83d60b555292d9e76e21b16042314329c8353abd2d1e085",
+       "before": "REFUSED: for 1024 positions of the type llama, the converter doesn't read unsloth_fixed = true",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "NousResearch__DeepHermes-3-Llama-3-3B-Preview",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "613bfb55682382bbd83d60b555292d9e76e21b16042314329c8353abd2d1e085",
+       "before": "REFUSED: for 8191 positions of the type llama, the converter doesn't read unsloth_fixed = true",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "NousResearch__DeepHermes-3-Llama-3-8B-Preview",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "9762d5994e009eb1109c6248dc03ec9e1a685686b8ef514b06fa0a719ec8d3f7",
+       "before": "REFUSED: for 1024 positions of the type llama, the converter doesn't read unsloth_fixed = true",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "NousResearch__DeepHermes-3-Llama-3-8B-Preview",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "9762d5994e009eb1109c6248dc03ec9e1a685686b8ef514b06fa0a719ec8d3f7",
+       "before": "REFUSED: for 8191 positions of the type llama, the converter doesn't read unsloth_fixed = true",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "deepcogito__cogito-v1-preview-qwen-14B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "e15c6702384032d75dee8809857043ac5cb89455e2e63e6a8028895dd82816c8",
+       "before": "REFUSED: the converter doesn't read the type qwen2",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "deepcogito__cogito-v1-preview-qwen-14B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "e15c6702384032d75dee8809857043ac5cb89455e2e63e6a8028895dd82816c8",
+       "before": "REFUSED: the converter doesn't read the type qwen2",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-0.6B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-0.6B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-1.7B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-1.7B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-4B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-4B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-4B-Thinking-2507",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-4B-Thinking-2507",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-8B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-8B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-14B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "e73c3664ca09b10a673fef0c22e8a6b456201d49bd4713c9691f775720e8857a",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-14B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "e73c3664ca09b10a673fef0c22e8a6b456201d49bd4713c9691f775720e8857a",
+       "before": "REFUSED: the converter doesn't read the type qwen3",
+       "after": "FITS by its sizes, words and chat form. Its values can still rule it out."
+      },
+      {
+       "model": "Qwen__Qwen3-30B-A3B",
+       "template": "as released",
+       "class": "hidden",
+       "config sha256": "2850ddb3bf7aecad20b611e2d44f3077fc8193f4827c93beddd4c02ad63c2297",
+       "before": "REFUSED: the converter doesn't read the type qwen3_moe",
+       "after": "REFUSED: the converter doesn't read the type qwen3_moe"
+      },
+      {
+       "model": "Qwen__Qwen3-30B-A3B",
+       "template": "as released",
+       "class": "hidden-8K",
+       "config sha256": "2850ddb3bf7aecad20b611e2d44f3077fc8193f4827c93beddd4c02ad63c2297",
+       "before": "REFUSED: the converter doesn't read the type qwen3_moe",
+       "after": "REFUSED: the converter doesn't read the type qwen3_moe"
+      }
+     ],
+     "asked by": "verify_patches.py --fl2 fl2.git --host wsl --key key-ds128 --proof work/proved --models ~/fl2study/models --crates ~/fl2study/FlashProve/proved/out/crates --keep-wasm wasm/verifier.wasm --demo",
+     "utc": "2026-12-23T17:36:06Z",
+     "part took, seconds": 396.8
+    },
+    "temp07": {
+     "result": "passed",
+     "selftest": [
+      "errors of 0.02 nats: {'positions': 20000, 'reply_tokens': 256, 'groups': 100, 'temperature_1': {'mean_gap_256ths': 0.033, 'second_order_256ths': 0.0329, 'honest_groups_that_pass': 1.0}, 'temperature_0.7': {'mean_gap_256ths': 0.0353, 'second_order_256ths': 0.0345, 'honest_groups_that_pass': 1.0}}",
+      "errors of 0.05 nats: {'positions': 20000, 'reply_tokens': 256, 'groups': 100, 'temperature_1': {'mean_gap_256ths': 0.2106, 'second_order_256ths': 0.2087, 'honest_groups_that_pass': 1.0}, 'temperature_0.7': {'mean_gap_256ths': 0.2151, 'second_order_256ths': 0.2198, 'honest_groups_that_pass': 1.0}}",
+      "selftest passed"
+     ],
+     "against FL2's rule": [
+      "{('passed', 'passed'): 865, ('no verdict', 'no verdict'): 798, ('not passed', 'not passed'): 337}",
+      "the same word as FL2's rule on 2000 groups"
+     ],
+     "asked by": "verify_patches.py --fl2 fl2.git --host wsl --key key-ds128 --proof work/proved --models ~/fl2study/models --crates ~/fl2study/FlashProve/proved/out/crates --keep-wasm wasm/verifier.wasm --demo",
+     "utc": "2026-12-23T17:36:26Z",
+     "part took, seconds": 19.9
+    }
+   }
+  },
+  "Darwin arm64": {
+   "host": "mac",
+   "system": "macOS-27.2.1-arm64-arm-64bit",
+   "python": "3.12.15",
+   "values": "all measured on this machine",
+   "parts": {
+    "apply": {
+     "result": "passed",
+     "0001-open-reasoning-models.patch": {
+      "files": [
+       "functions/ints/known.py",
+       "tests/families.py"
+      ],
+      "added": 8,
+      "removed": 2
+     },
+     "0002-export-client-equation-inputs.patch": {
+      "files": [
+       "verifier/README.md",
+       "verifier/src/batch.rs",
+       "verifier/src/export.rs",
+       "verifier/src/main.rs"
+      ],
+      "added": 221,
+      "removed": 0
+     },
+     "0003-verifier-in-webassembly.patch": {
+      "files": [
+       "verifier/src/bill.rs",
+       "verifier/src/browser.rs",
+       "verifier/src/main.rs",
+       "verifier/src/memory.rs",
+       "verifier/src/parallel.rs"
+      ],
+      "added": 121,
+      "removed": 9
+     },
+     "all in order": {
+      "files": [
+       "functions/ints/known.py",
+       "tests/families.py",
+       "verifier/README.md",
+       "verifier/src/batch.rs",
+       "verifier/src/bill.rs",
+       "verifier/src/browser.rs",
+       "verifier/src/export.rs",
+       "verifier/src/main.rs",
+       "verifier/src/memory.rs",
+       "verifier/src/parallel.rs"
+      ],
+      "added": 350,
+      "removed": 11
+     },
+     "asked by": "verify_patches.py --fl2 ~/workspace/FlashProve --host mac --key tmp/fl2-patches/key --proof tmp/fl2-patches/work/proved --wasm tmp/fl2-patches/verifier.wasm --chrome /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+     "utc": "2026-12-23T17:36:56Z",
+     "part took, seconds": 10.3
+    },
+    "build": {
+     "result": "passed",
+     "built with": "rustc of rust-toolchain.toml with build.sh's flags, for this machine",
+     "unit tests of export.rs passed": 2,
+     "patched verifier sha256": "4acdb6534c443742df5641cbaa2c616d9f87c72671ad786f1c9893bf567a7757",
+     "asked by": "verify_patches.py --fl2 ~/workspace/FlashProve --host mac --key tmp/fl2-patches/key --proof tmp/fl2-patches/work/proved --wasm tmp/fl2-patches/verifier.wasm --chrome /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+     "utc": "2026-12-23T17:38:26Z",
+     "part took, seconds": 89.6
+    },
+    "verify": {
+     "result": "passed",
+     "proof sha256": "87f80e1ca09495936b3eb39a06a7f36e8e61725bcbdc8e7eb1f550116bf8e7ec",
+     "kit's program sha256": "0559a96dc3775f130acc88bcb16ffddc1c37ce2546053d44ce88daa50804d111",
+     "FL2's verdict": "YES TOY UNCERTIFIED: 2028722 bytes, 4 checks, 4 requests",
+     "patched verifier without the option": "the same words",
+     "export sha256": "a14d756fba01752c8d1c4c5dad59fe05bf472cc6309e91e644f250bff4795a44",
+     "receipts that the independent reference.py accepts from the export": 4,
+     "changed reply token": "NO: line 2828 (input, ), request 0: request 0 does not lead to the batch's root, no export",
+     "flipped proof byte": "NO: line 2292 (open, ): the opened columns do not lead to the root, no export",
+     "seconds of the verifier, wall clock, least of its runs": 0.096,
+     "asked by": "verify_patches.py --fl2 ~/workspace/FlashProve --host mac --key tmp/fl2-patches/key --proof tmp/fl2-patches/work/proved --wasm tmp/fl2-patches/verifier.wasm --chrome /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+     "utc": "2026-12-23T17:38:31Z",
+     "part took, seconds": 5.3
+    },
+    "wasm": {
+     "result": "passed",
+     "sha256": "fb5e2a5c2ab4312134be2010d7c14dafef9f4cd69cd4b60fd0c45d53e697b7b2",
+     "bytes": 4533318,
+     "export": "the same bytes",
+     "verdict": "YES TOY UNCERTIFIED: 2028722 bytes, 4 checks, 4 requests, 0.0 s",
+     "node": {
+      "milliseconds": [
+       817,
+       702,
+       702,
+       701,
+       700
+      ],
+      "memory_mib": 176.6875,
+      "node": "v26.13.1"
+     },
+     "chrome": {
+      "milliseconds": [
+       742,
+       599,
+       605,
+       630,
+       593
+      ],
+      "memory_mib": 176.6875,
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "crossOriginIsolated": false
+     },
+     "flipped proof byte": "NO: line 2292 (open, ): the opened columns do not lead to the root, no export",
+     "asked by": "verify_patches.py --fl2 ~/workspace/FlashProve --host mac --key tmp/fl2-patches/key --proof tmp/fl2-patches/work/proved --wasm tmp/fl2-patches/verifier.wasm --chrome /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+     "utc": "2026-12-23T17:38:40Z",
+     "part took, seconds": 8.7
+    },
+    "example": {
+     "result": "skipped",
+     "reason": "FL2's start.py supports Linux only",
+     "asked by": "verify_patches.py --fl2 ~/workspace/FlashProve --host mac --key tmp/fl2-patches/key --proof tmp/fl2-patches/work/proved --wasm tmp/fl2-patches/verifier.wasm --chrome /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+     "utc": "2026-12-23T17:38:40Z",
+     "part took, seconds": 0.0
+    },
+    "demo": {
+     "result": "skipped",
+     "reason": "no --demo",
+     "asked by": "verify_patches.py --fl2 ~/workspace/FlashProve --host mac --key tmp/fl2-patches/key --proof tmp/fl2-patches/work/proved --wasm tmp/fl2-patches/verifier.wasm --chrome /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+     "utc": "2026-12-23T17:38:40Z",
+     "part took, seconds": 0.0
+    },
+    "families": {
+     "result": "skipped",
+     "reason": "torch and transformers missing",
+     "asked by": "verify_patches.py --fl2 ~/workspace/FlashProve --host mac --key tmp/fl2-patches/key --proof tmp/fl2-patches/work/proved --wasm tmp/fl2-patches/verifier.wasm --chrome /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+     "utc": "2026-12-23T17:38:40Z",
+     "part took, seconds": 0.0
+    },
+    "member": {
+     "result": "skipped",
+     "reason": "no --models",
+     "asked by": "verify_patches.py --fl2 ~/workspace/FlashProve --host mac --key tmp/fl2-patches/key --proof tmp/fl2-patches/work/proved --wasm tmp/fl2-patches/verifier.wasm --chrome /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+     "utc": "2026-12-23T17:38:40Z",
+     "part took, seconds": 0.0
+    },
+    "temp07": {
+     "result": "passed",
+     "selftest": [
+      "errors of 0.02 nats: {'positions': 20000, 'reply_tokens': 256, 'groups': 100, 'temperature_1': {'mean_gap_256ths': 0.033, 'second_order_256ths': 0.0329, 'honest_groups_that_pass': 1.0}, 'temperature_0.7': {'mean_gap_256ths': 0.0353, 'second_order_256ths': 0.0345, 'honest_groups_that_pass': 1.0}}",
+      "errors of 0.05 nats: {'positions': 20000, 'reply_tokens': 256, 'groups': 100, 'temperature_1': {'mean_gap_256ths': 0.2106, 'second_order_256ths': 0.2087, 'honest_groups_that_pass': 1.0}, 'temperature_0.7': {'mean_gap_256ths': 0.2151, 'second_order_256ths': 0.2198, 'honest_groups_that_pass': 1.0}}",
+      "selftest passed"
+     ],
+     "against FL2's rule": [
+      "{('passed', 'passed'): 865, ('no verdict', 'no verdict'): 798, ('not passed', 'not passed'): 337}",
+      "the same word as FL2's rule on 2000 groups"
+     ],
+     "asked by": "verify_patches.py --fl2 ~/workspace/FlashProve --host mac --key tmp/fl2-patches/key --proof tmp/fl2-patches/work/proved --wasm tmp/fl2-patches/verifier.wasm --chrome /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+     "utc": "2026-12-23T17:39:05Z",
+     "part took, seconds": 25.3
+    }
+   }
+  }
+ }
+}

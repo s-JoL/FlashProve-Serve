@@ -1,0 +1,13 @@
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Workload (\texttt{fastest}, 64 req/proof) & Base A @ 1\% & Base A @ 5\% & Base B @ 1\% & Base B @ 5\% \\
+\midrule
+Single-turn 1K & +6.1\% & +28.4\% & +10.8\% & +52.1\% \\
+Single-turn 8K & +9.2\% & +44.3\% & +15.4\% & +75.0\% \\
+Single-turn 32K & +11.4\% & +54.8\% & +17.1\% & +83.6\% \\
+\midrule
+Agent model & Own @ 1\% & Own @ 5\% & & \\
+Agent (30 turns, $60\times$) & +61.3\% & +304.7\% & --- & --- \\
+Agent (30 turns, $163\times$ extrapolation) & +165.8\% & +826.9\% & --- & --- \\
+\bottomrule
+\end{tabular}

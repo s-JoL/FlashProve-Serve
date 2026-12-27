@@ -1,0 +1,6 @@
+* -text
+*.bin binary
+*.whl binary
+*.wasm binary
+*.mp4 binary
+*.png binary

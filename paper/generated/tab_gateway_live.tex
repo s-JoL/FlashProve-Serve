@@ -1,0 +1,11 @@
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Load & Native (tok/s) & Gateway (tok/s) & Retained & Mean ITL (ms) & GW CPU (s/1K) & Wh/1M tok \\
+\midrule
+Conc. 1 & 88.6 & 88.6 & 99.99\% & 11.22 & 0.139 & 1153.8 \\
+Conc. 8 & 677.6 & 676.4 & 99.82\% & 11.50 & 0.072 & 154.7 \\
+Conc. 32 & 2,193.9 & 2,193.4 & 99.98\% & 13.39 & 0.049 & 54.0 \\
+Conc. 64 & 3,582.7 & 3,563.3 & 99.46\% & 15.84 & 0.037 & 33.1 \\
+Poisson 6/s & 1,462.2 & 1,462.2 & 100.00\% & 13.05 & 0.067 & 79.7 \\
+\bottomrule
+\end{tabular}

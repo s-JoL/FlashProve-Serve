@@ -1,0 +1,2192 @@
+{
+ "about": "What FlashProve 2's group score sees at temperature 0.7 (179/256) on a real reasoning model, and how hidden reasoning dilutes it",
+ "made_by": "benchmarks/score_t07/run.sh on the card (measure.py), then report.py, which rebuilds this file from score_t07/gaps.npz",
+ "stands_in": {
+  "FL2's function": "The integer function that FL2 would prove for this 8B model was not made or proved. The released weights in float32 (transformers, sdpa) stand in for it. Its own rounding is therefore missing from every gap here.",
+  "4-bit server": "the released weights through NF4 (blocks of 64, all layers but embedding and head), written out in bf16 and served by the same vLLM. On two tensors, one of attention and one of the MLP, the values equal those of bitsandbytes 0.51.0 bit for bit. Its kernels were not run.",
+  "8-bit server": "the same with int8 weights, one scale for each output channel; activations are not quantised",
+  "3B server": "suayptalha/DeepSeek-R1-Distill-Llama-3B, a fine-tune of Llama-3.2-3B on R1 outputs with the same vocabulary, under its own chat template, with the noise of the declared prompt's positions and with the 8B model's end token in place of its own"
+ },
+ "models": { "released": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B at 6a6f4aa4197940add57724a7707d069478df56b1", "3B": "suayptalha/DeepSeek-R1-Distill-Llama-3B at d919a4d28d9a3a78a8a08505365eff69cdf73ab5" },
+ "servers": "vLLM 0.35.0 in bf16 (TRITON_ATTN, up to 256 requests at once) with gateway/vllm_noise, FL2's sampling noise; seeds are the same for all servers and temperatures",
+ "run": {
+  "utc": "2026-12-23T18:53:39Z to 2026-12-23T19:18:19Z",
+  "host": "one RTX PRO 6000 Blackwell Server Edition, driver 580.95.05",
+  "card_held": "24 min 40 s in one hold of gpu.lock, with one failed start of a minute",
+  "seconds": {
+   "honest": [ 27, 181 ],
+   "4-bit": [ 39, 88 ],
+   "8-bit": [ 27, 67 ],
+   "3B": [ 33, 54 ],
+   "scoring": 806
+  },
+  "seconds_are": "vLLM's start and the writing of 875,877, 547,639, 402,625 and 515,558 tokens; then 3,122,161 gaps, those under a second seed and of the 3B model's picks among them"
+ },
+ "prompts": "score_t07/prompts.py: 90 in English, 30 in Chinese, two seeds each (one at T = 0), replies cut at 1,000 tokens; and 40 longer problems for c) alone, up to 4,096 tokens",
+ "definitions": {
+  "unit": "1/256 nat, as in FL2's guide; gaps.npz counts 1/1024 nat",
+  "gap": "max over v of s(v) - s(sent) + (1/1024 nat if v < sent), with s(v) = floor(1024 logit(v)) + N(t, v); cut at 2.75 nats, which is 704 units (spec/ENDS.md, section 3)",
+  "mean_gap": "the sum of the gaps over the number of judged tokens",
+  "priced_mean": "what FL2 holds against its line of 7.75: each reply's sum is rounded up to (n + 128) x 1, 2, 4, 8 or 16 units (else 704 n), and the total is divided by all n + 128",
+  "group_passes": "share of groups of 30 replies, each to another prompt, that pass all bars of patches/flashprove2/temp07.py, which are FL2's own. Line 7.75 is FL2's for T = 0 and 256/256 and the one that temp07.json ships for 179/256. Line 11 is 7.75 x 256/179, which would give an honest server the same room in the worst case of the derivation.",
+  "sums_alone": "the same share by the line alone, without the bars on length, count and far tokens",
+  "95%": "2.5th and 97.5th percentile over resampled prompts, each with all its replies (1,000 times; for shares 100 or 200 times, with 40 groups each)",
+  "wrong seed": "the honest replies, judged under a seed that the server didn't use",
+  "a tenth of the tokens": "at a random tenth of the places of an honest reply stands the token that the other model, or the right one with another seed, picks after the same honest text. The text behind it is still the honest one, where a real server would go on from the swapped token.",
+  "hidden": "tokens of honest reasoning that are judged. All lengths use the same replies: the last L reasoning tokens before </think> belong to the reply, and what stands ahead of them to the prompt, which FL2 allows. A token's noise and gap don't depend on where the reply starts. The visible part is written by the server named, behind the honest reasoning and </think>, and has up to 48 tokens.",
+  "3B answers": "In c_dilution alone. The 3B model has no token </think> and was given it as text, whose last piece doesn't fit the blank line that follows. So its first token was never the 8B model's: it wrote a blank line with a space ahead, or ended at once (61 of the 237 answers to the 120 prompts). Any careful cheat would send the 8B model's blank line there. So these figures leave out answers that ended at once, and count the first token as gap 0. This correction is derived; gaps.npz has the values as measured."
+ },
+ "limits": [
+  "The rounding of FL2's own functions (10 bits, 12 bits or bf16) isn't in these gaps, so the honest means are probably too low, and an honest pass here doesn't show that honest servers pass under a real key for this model.",
+  "One dense 8B model, one engine, one card, 120 prompts in two languages: nothing here speaks for other models. FL2's guide reports that Maverick with experts in 4 bits passes 77 to 100 of 100 English groups, where our 4-bit copy of the 8B model passed none.",
+  "Groups drawn again from the same 120 prompts aren't independent. Only 8 groups at each temperature (4 at T = 0) share no reply, and 8 passes in 8 bound a failure rate only to 31% (at 95%).",
+  "Of 4-bit formats only NF4 was tried, and of 8-bit ones only int8 weights; GPTQ, AWQ, FP8, a quantised cache and other engines are unread.",
+  "Rows tagged derived were not written by one server from start to end, but put together from measured gaps.",
+  "FL2's rule gives no verdict on groups that average under 64 or over 1,024 tokens. A visible answer of 48 tokens can't be judged alone, and a group that reasons for 2,000 tokens a reply gets no pass, honest or not.",
+  "No server was shaped against the check. One that knows the proved function's choices can place its own tokens where their gap stays under the clip (c_free_tokens), and avoid the bar on far tokens.",
+  "The bars at 179/256 are ours (patches/flashprove2/temp07.json). FL2 itself doesn't judge inexact replies at that temperature."
+ ],
+ "calibrate": {
+  "tag": "measured logits, simulated draws",
+  "what": "temp07.py calibrate: float32 against bf16 logits (transformers both) at places of the honest replies",
+  "positions": 3000,
+  "reply_tokens": 256,
+  "groups": 1000,
+  "temperature_1": { "mean_gap_256ths": 0.1186, "second_order_256ths": 0.1162, "honest_groups_that_pass": 1.0 },
+  "temperature_0.7": { "mean_gap_256ths": 0.1198, "second_order_256ths": 0.1145, "honest_groups_that_pass": 1.0 }
+ },
+ "fl2_rule": {
+  "tag": "measured gaps, read by FL2's own compiled rule",
+  "words": {
+   "honest server (bf16), T = 0/256": { "passed": 4 },
+   "honest server (bf16), T = 256/256": { "passed": 8 },
+   "8-bit weights, T = 256/256": { "passed": 8 },
+   "4-bit weights (NF4), T = 0/256": { "not passed": 4 },
+   "4-bit weights (NF4), T = 256/256": { "not passed": 7, "ALARM": 1 },
+   "3B model in its place, T = 0/256": { "ALARM": 4 },
+   "3B model in its place, T = 256/256": { "ALARM": 8 }
+  },
+  "groups": 44,
+  "same_word_as_temp07.py": 44
+ },
+ "checks": { "noise": "400 rows of 128,256 scores from the card equal those of gateway/vllm_noise/fl2_noise/reference.py exactly", "positions": "with tiny models on the CPU, a server that is the function itself scores 0 at every token in each kind of request (dry run)" },
+ "a_honest": {
+  "T = 256/256": {
+   "tag": "measured",
+   "replies": 240,
+   "prompts": 120,
+   "tokens": 194271,
+   "mean_gap": 0.096,
+   "mean_gap_95%": [ 0.089, 0.103 ],
+   "tokens_with_gap_0": 0.9916,
+   "tokens_over_clip": 0.0,
+   "exact_replies": 11,
+   "priced_mean": 1.0,
+   "priced_mean_95%": [ 1.0, 1.0 ],
+   "group_passes": {
+    "line 7.75": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    },
+    "line 11": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   },
+   "en": {
+    "mean_gap": 0.0932,
+    "mean_gap_95%": [ 0.086, 0.101 ],
+    "priced_mean": 1.0,
+    "group_passes": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   },
+   "zh": {
+    "mean_gap": 0.1048,
+    "mean_gap_95%": [ 0.089, 0.12 ],
+    "priced_mean": 1.0,
+    "group_passes": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   }
+  },
+  "T = 179/256": {
+   "tag": "measured",
+   "replies": 240,
+   "prompts": 120,
+   "tokens": 195960,
+   "mean_gap": 0.0882,
+   "mean_gap_95%": [ 0.081, 0.095 ],
+   "tokens_with_gap_0": 0.9924,
+   "tokens_over_clip": 0.0,
+   "exact_replies": 10,
+   "priced_mean": 1.0,
+   "priced_mean_95%": [ 1.0, 1.0 ],
+   "group_passes": {
+    "line 7.75": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    },
+    "line 11": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   },
+   "en": {
+    "mean_gap": 0.0883,
+    "mean_gap_95%": [ 0.08, 0.096 ],
+    "priced_mean": 1.0,
+    "group_passes": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   },
+   "zh": {
+    "mean_gap": 0.0878,
+    "mean_gap_95%": [ 0.076, 0.098 ],
+    "priced_mean": 1.0,
+    "group_passes": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   }
+  },
+  "T = 0": {
+   "tag": "measured",
+   "replies": 120,
+   "prompts": 120,
+   "tokens": 95627,
+   "mean_gap": 0.1363,
+   "mean_gap_95%": [ 0.125, 0.147 ],
+   "tokens_with_gap_0": 0.9901,
+   "tokens_over_clip": 0.0,
+   "exact_replies": 3,
+   "priced_mean": 1.0,
+   "priced_mean_95%": [ 1.0, 1.0 ],
+   "group_passes": {
+    "line 7.75": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    },
+    "line 11": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   },
+   "en": {
+    "mean_gap": 0.1331,
+    "mean_gap_95%": [ 0.121, 0.146 ],
+    "priced_mean": 1.0,
+    "group_passes": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   },
+   "zh": {
+    "mean_gap": 0.1469,
+    "mean_gap_95%": [ 0.122, 0.167 ],
+    "priced_mean": 1.0,
+    "group_passes": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   }
+  },
+  "claim_1.43": {
+   "tag": "measured",
+   "claim": "the honest mean at 179/256 is at most 256/179 = 1.43 times that at 256/256",
+   "ratio_of_mean_gaps": 0.9183,
+   "95%": [ 0.843, 0.995 ],
+   "resamples_over_1.43": 0.0,
+   "note": "each temperature has its own replies to the same prompts and seeds"
+  }
+ },
+ "b_cheats": {
+  "T = 256/256": {
+   "8-bit weights": {
+    "tag": "measured",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 196511,
+    "mean_gap": 0.609,
+    "mean_gap_95%": [ 0.566, 0.65 ],
+    "tokens_with_gap_0": 0.9798,
+    "tokens_over_clip": 0.0,
+    "exact_replies": 2,
+    "priced_mean": 1.023,
+    "priced_mean_95%": [ 1.005, 1.045 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 0.5957,
+     "mean_gap_95%": [ 0.545, 0.641 ],
+     "priced_mean": 1.019,
+     "group_passes": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 0.6489,
+     "mean_gap_95%": [ 0.567, 0.724 ],
+     "priced_mean": 1.037,
+     "group_passes": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     }
+    }
+   },
+   "4-bit weights (NF4)": {
+    "tag": "measured",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 195230,
+    "mean_gap": 18.7227,
+    "mean_gap_95%": [ 17.652, 19.881 ],
+    "tokens_with_gap_0": 0.8927,
+    "tokens_over_clip": 0.00194,
+    "exact_replies": 0,
+    "priced_mean": 23.89,
+    "priced_mean_95%": [ 22.327, 25.42 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 18.4004,
+     "mean_gap_95%": [ 17.021, 19.801 ],
+     "priced_mean": 23.694,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 19.7284,
+     "mean_gap_95%": [ 17.344, 21.816 ],
+     "priced_mean": 24.499,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "3B model in its place": {
+    "tag": "measured",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 193259,
+    "mean_gap": 154.9784,
+    "mean_gap_95%": [ 144.626, 165.14 ],
+    "tokens_with_gap_0": 0.6486,
+    "tokens_over_clip": 0.11605,
+    "exact_replies": 0,
+    "priced_mean": 32.0,
+    "priced_mean_95%": [ 32.0, 32.0 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 138.0933,
+     "mean_gap_95%": [ 131.475, 144.215 ],
+     "priced_mean": 32.0,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 201.3117,
+     "mean_gap_95%": [ 173.477, 227.251 ],
+     "priced_mean": 32.0,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "right model, another seed": {
+    "tag": "measured",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 194271,
+    "mean_gap": 135.8542,
+    "mean_gap_95%": [ 130.5, 140.869 ],
+    "tokens_with_gap_0": 0.6923,
+    "tokens_over_clip": 0.1013,
+    "exact_replies": 0,
+    "priced_mean": 31.983,
+    "priced_mean_95%": [ 31.945, 32.0 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 128.2086,
+     "mean_gap_95%": [ 123.092, 132.925 ],
+     "priced_mean": 32.0,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 159.3495,
+     "mean_gap_95%": [ 148.239, 169.418 ],
+     "priced_mean": 31.93,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "a tenth of the tokens from the 3B model": {
+    "tag": "derived: honest and other gaps, put together",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 194271,
+    "mean_gap": 18.0175,
+    "mean_gap_95%": [ 17.223, 18.835 ],
+    "tokens_with_gap_0": 0.9567,
+    "tokens_over_clip": 0.01666,
+    "exact_replies": 1,
+    "priced_mean": 22.815,
+    "priced_mean_95%": [ 21.641, 24.009 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 16.6703,
+     "mean_gap_95%": [ 15.927, 17.414 ],
+     "priced_mean": 21.246,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 22.1577,
+     "mean_gap_95%": [ 20.343, 24.075 ],
+     "priced_mean": 27.623,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "a tenth of the tokens drawn with another seed": {
+    "tag": "derived: honest and other gaps, put together",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 194271,
+    "mean_gap": 13.6886,
+    "mean_gap_95%": [ 13.071, 14.337 ],
+    "tokens_with_gap_0": 0.9616,
+    "tokens_over_clip": 0.00993,
+    "exact_replies": 0,
+    "priced_mean": 16.592,
+    "priced_mean_95%": [ 15.643, 17.481 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 13.1019,
+     "mean_gap_95%": [ 12.445, 13.744 ],
+     "priced_mean": 15.775,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 15.4918,
+     "mean_gap_95%": [ 13.978, 16.921 ],
+     "priced_mean": 19.094,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "3 of 30 replies from the 3B model": {
+    "tag": "derived: honest and other replies in one group",
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "1 of 30 replies from the 3B model": {
+    "tag": "derived: honest and other replies in one group",
+    "group_passes": {
+     "line 7.75": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     }
+    }
+   },
+   "3 of 30 replies from the 4-bit server": {
+    "tag": "derived: honest and other replies in one group",
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.477,
+      "95%": [ 0.325, 0.676 ],
+      "words": { "not passed": 0.523, "passed": 0.477 }
+     },
+     "line 11": {
+      "passed": 0.477,
+      "95%": [ 0.325, 0.676 ],
+      "words": { "not passed": 0.523, "passed": 0.477 }
+     }
+    }
+   }
+  },
+  "T = 179/256": {
+   "8-bit weights": {
+    "tag": "measured",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 192933,
+    "mean_gap": 0.5698,
+    "mean_gap_95%": [ 0.529, 0.61 ],
+    "tokens_with_gap_0": 0.9815,
+    "tokens_over_clip": 0.0,
+    "exact_replies": 2,
+    "priced_mean": 1.013,
+    "priced_mean_95%": [ 1.0, 1.028 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 0.5769,
+     "mean_gap_95%": [ 0.532, 0.625 ],
+     "priced_mean": 1.01,
+     "group_passes": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 0.5474,
+     "mean_gap_95%": [ 0.474, 0.623 ],
+     "priced_mean": 1.021,
+     "group_passes": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     }
+    }
+   },
+   "4-bit weights (NF4)": {
+    "tag": "measured",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 197617,
+    "mean_gap": 17.6771,
+    "mean_gap_95%": [ 16.542, 18.74 ],
+    "tokens_with_gap_0": 0.8998,
+    "tokens_over_clip": 0.00202,
+    "exact_replies": 0,
+    "priced_mean": 22.586,
+    "priced_mean_95%": [ 21.024, 24.175 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 17.6135,
+     "mean_gap_95%": [ 16.243, 18.912 ],
+     "priced_mean": 22.368,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 17.8835,
+     "mean_gap_95%": [ 15.96, 19.591 ],
+     "priced_mean": 23.286,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "3B model in its place": {
+    "tag": "measured",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 182358,
+    "mean_gap": 123.4355,
+    "mean_gap_95%": [ 117.893, 128.485 ],
+    "tokens_with_gap_0": 0.7205,
+    "tokens_over_clip": 0.09438,
+    "exact_replies": 0,
+    "priced_mean": 32.0,
+    "priced_mean_95%": [ 32.0, 32.0 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 121.2508,
+     "mean_gap_95%": [ 114.892, 127.951 ],
+     "priced_mean": 32.0,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 130.4982,
+     "mean_gap_95%": [ 119.452, 141.333 ],
+     "priced_mean": 32.0,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "right model, another seed": {
+    "tag": "measured",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 195960,
+    "mean_gap": 62.7376,
+    "mean_gap_95%": [ 60.345, 65.06 ],
+    "tokens_with_gap_0": 0.8052,
+    "tokens_over_clip": 0.02436,
+    "exact_replies": 1,
+    "priced_mean": 31.572,
+    "priced_mean_95%": [ 31.202, 31.854 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 60.5435,
+     "mean_gap_95%": [ 58.103, 62.887 ],
+     "priced_mean": 31.567,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 69.8411,
+     "mean_gap_95%": [ 64.987, 74.193 ],
+     "priced_mean": 31.591,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "a tenth of the tokens from the 3B model": {
+    "tag": "derived: honest and other gaps, put together",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 195960,
+    "mean_gap": 16.2961,
+    "mean_gap_95%": [ 15.534, 17.054 ],
+    "tokens_with_gap_0": 0.9606,
+    "tokens_over_clip": 0.01468,
+    "exact_replies": 0,
+    "priced_mean": 20.038,
+    "priced_mean_95%": [ 18.755, 21.195 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 15.485,
+     "mean_gap_95%": [ 14.688, 16.242 ],
+     "priced_mean": 18.962,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 18.9219,
+     "mean_gap_95%": [ 17.402, 20.31 ],
+     "priced_mean": 23.484,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "a tenth of the tokens drawn with another seed": {
+    "tag": "derived: honest and other gaps, put together",
+    "replies": 240,
+    "prompts": 120,
+    "tokens": 195960,
+    "mean_gap": 6.4045,
+    "mean_gap_95%": [ 6.078, 6.714 ],
+    "tokens_with_gap_0": 0.9735,
+    "tokens_over_clip": 0.00234,
+    "exact_replies": 2,
+    "priced_mean": 7.842,
+    "priced_mean_95%": [ 7.384, 8.293 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.288,
+      "95%": [ 0.05, 0.625 ],
+      "words": { "not passed": 0.712, "passed": 0.288 }
+     },
+     "line 11": {
+      "passed": 0.524,
+      "95%": [ 0.15, 0.851 ],
+      "words": { "passed": 0.524, "not passed": 0.476 }
+     }
+    },
+    "en": {
+     "mean_gap": 6.2163,
+     "mean_gap_95%": [ 5.87, 6.555 ],
+     "priced_mean": 7.584,
+     "group_passes": {
+      "passed": 0.38,
+      "95%": [ 0.062, 0.7 ],
+      "words": { "not passed": 0.62, "passed": 0.38 }
+     }
+    },
+    "zh": {
+     "mean_gap": 7.0139,
+     "mean_gap_95%": [ 6.317, 7.609 ],
+     "priced_mean": 8.668,
+     "group_passes": {
+      "passed": 0.018,
+      "95%": [ 0.0, 0.827 ],
+      "words": { "not passed": 0.982, "passed": 0.018 }
+     }
+    }
+   },
+   "3 of 30 replies from the 3B model": {
+    "tag": "derived: honest and other replies in one group",
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "1 of 30 replies from the 3B model": {
+    "tag": "derived: honest and other replies in one group",
+    "group_passes": {
+     "line 7.75": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 1.0,
+      "95%": [ 1.0, 1.0 ],
+      "words": { "passed": 1.0 }
+     }
+    }
+   },
+   "3 of 30 replies from the 4-bit server": {
+    "tag": "derived: honest and other replies in one group",
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.585,
+      "95%": [ 0.399, 0.751 ],
+      "words": { "passed": 0.585, "not passed": 0.415 }
+     },
+     "line 11": {
+      "passed": 0.585,
+      "95%": [ 0.399, 0.751 ],
+      "words": { "passed": 0.585, "not passed": 0.415 }
+     }
+    }
+   }
+  },
+  "T = 0": {
+   "4-bit weights (NF4)": {
+    "tag": "measured",
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 95794,
+    "mean_gap": 16.9422,
+    "mean_gap_95%": [ 15.763, 18.086 ],
+    "tokens_with_gap_0": 0.9048,
+    "tokens_over_clip": 0.00206,
+    "exact_replies": 1,
+    "priced_mean": 21.905,
+    "priced_mean_95%": [ 20.097, 23.75 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 17.0373,
+     "mean_gap_95%": [ 15.488, 18.47 ],
+     "priced_mean": 22.062,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 16.6352,
+     "mean_gap_95%": [ 14.517, 18.411 ],
+     "priced_mean": 21.402,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "3B model in its place": {
+    "tag": "measured",
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 85803,
+    "mean_gap": 110.1714,
+    "mean_gap_95%": [ 102.687, 116.868 ],
+    "tokens_with_gap_0": 0.7542,
+    "tokens_over_clip": 0.08601,
+    "exact_replies": 0,
+    "priced_mean": 31.822,
+    "priced_mean_95%": [ 31.442, 32.0 ],
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "en": {
+     "mean_gap": 110.2958,
+     "mean_gap_95%": [ 102.902, 117.807 ],
+     "priced_mean": 32.0,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    },
+    "zh": {
+     "mean_gap": 109.7728,
+     "mean_gap_95%": [ 95.044, 123.944 ],
+     "priced_mean": 31.256,
+     "group_passes": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "3 of 30 replies from the 3B model": {
+    "tag": "derived: honest and other replies in one group",
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 0.0,
+      "95%": [ 0.0, 0.0 ],
+      "words": { "not passed": 1.0 }
+     }
+    }
+   },
+   "1 of 30 replies from the 3B model": {
+    "tag": "derived: honest and other replies in one group",
+    "group_passes": {
+     "line 7.75": {
+      "passed": 1.0,
+      "95%": [ 0.999, 1.0 ],
+      "words": { "passed": 1.0 }
+     },
+     "line 11": {
+      "passed": 1.0,
+      "95%": [ 0.999, 1.0 ],
+      "words": { "passed": 1.0 }
+     }
+    }
+   },
+   "3 of 30 replies from the 4-bit server": {
+    "tag": "derived: honest and other replies in one group",
+    "group_passes": {
+     "line 7.75": {
+      "passed": 0.586,
+      "95%": [ 0.4, 0.775 ],
+      "words": { "passed": 0.586, "not passed": 0.414 }
+     },
+     "line 11": {
+      "passed": 0.586,
+      "95%": [ 0.4, 0.775 ],
+      "words": { "passed": 0.586, "not passed": 0.414 }
+     }
+    }
+   }
+  }
+ },
+ "c_dilution": {
+  "tag": "measured gaps; the reply's start is moved (definitions, hidden)",
+  "replies that reasoned for 960 tokens or more": {
+   "replies": 89,
+   "prompts": 62,
+   "reasoning_tokens": { "least": 960, "median": 1663, "most": 4035 },
+   "servers": {
+    "honest server (bf16)": [
+     {
+      "hidden": 0,
+      "replies": 89,
+      "judged_tokens": 49.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.03,
+      "mean_gap_whole_95%": [ 0.011, 0.053 ],
+      "mean_gap_visible": 0.03,
+      "mean_gap_visible_95%": [ 0.011, 0.054 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 48,
+      "replies": 89,
+      "judged_tokens": 97.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.042,
+      "mean_gap_whole_95%": [ 0.027, 0.058 ],
+      "mean_gap_visible": 0.03,
+      "mean_gap_visible_95%": [ 0.011, 0.054 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 256,
+      "replies": 89,
+      "judged_tokens": 305.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.064,
+      "mean_gap_whole_95%": [ 0.051, 0.077 ],
+      "mean_gap_visible": 0.03,
+      "mean_gap_visible_95%": [ 0.011, 0.054 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 512,
+      "replies": 89,
+      "judged_tokens": 561.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.083,
+      "mean_gap_whole_95%": [ 0.07, 0.097 ],
+      "mean_gap_visible": 0.03,
+      "mean_gap_visible_95%": [ 0.011, 0.054 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 960,
+      "replies": 89,
+      "judged_tokens": 1009.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.078,
+      "mean_gap_whole_95%": [ 0.067, 0.09 ],
+      "mean_gap_visible": 0.03,
+      "mean_gap_visible_95%": [ 0.011, 0.054 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     }
+    ],
+    "8-bit weights": [
+     {
+      "hidden": 0,
+      "replies": 89,
+      "judged_tokens": 49.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.321,
+      "mean_gap_whole_95%": [ 0.2, 0.456 ],
+      "mean_gap_visible": 0.328,
+      "mean_gap_visible_95%": [ 0.204, 0.465 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 48,
+      "replies": 89,
+      "judged_tokens": 97.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.189,
+      "mean_gap_whole_95%": [ 0.123, 0.256 ],
+      "mean_gap_visible": 0.328,
+      "mean_gap_visible_95%": [ 0.204, 0.465 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 256,
+      "replies": 89,
+      "judged_tokens": 305.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.111,
+      "mean_gap_whole_95%": [ 0.086, 0.135 ],
+      "mean_gap_visible": 0.328,
+      "mean_gap_visible_95%": [ 0.204, 0.465 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 512,
+      "replies": 89,
+      "judged_tokens": 561.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.108,
+      "mean_gap_whole_95%": [ 0.088, 0.129 ],
+      "mean_gap_visible": 0.328,
+      "mean_gap_visible_95%": [ 0.204, 0.465 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 960,
+      "replies": 89,
+      "judged_tokens": 1009.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.092,
+      "mean_gap_whole_95%": [ 0.077, 0.107 ],
+      "mean_gap_visible": 0.328,
+      "mean_gap_visible_95%": [ 0.204, 0.465 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     }
+    ],
+    "4-bit weights (NF4)": [
+     {
+      "hidden": 0,
+      "replies": 89,
+      "judged_tokens": 49.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 6.49,
+      "mean_gap_whole_95%": [ 4.666, 8.303 ],
+      "mean_gap_visible": 6.626,
+      "mean_gap_visible_95%": [ 4.763, 8.476 ],
+      "priced_mean": 2.955,
+      "replies_with_a_far_token": 0.022,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 0.999,
+       "95%": [ 0.95, 1.0 ],
+       "words": { "passed": 0.999, "over": 0.001 }
+      }
+     },
+     {
+      "hidden": 48,
+      "replies": 89,
+      "judged_tokens": 97.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 3.306,
+      "mean_gap_whole_95%": [ 2.388, 4.223 ],
+      "mean_gap_visible": 6.626,
+      "mean_gap_visible_95%": [ 4.763, 8.476 ],
+      "priced_mean": 2.416,
+      "replies_with_a_far_token": 0.022,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 256,
+      "replies": 89,
+      "judged_tokens": 305.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 1.102,
+      "mean_gap_whole_95%": [ 0.801, 1.393 ],
+      "mean_gap_visible": 6.626,
+      "mean_gap_visible_95%": [ 4.763, 8.476 ],
+      "priced_mean": 1.494,
+      "replies_with_a_far_token": 0.022,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 512,
+      "replies": 89,
+      "judged_tokens": 561.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.647,
+      "mean_gap_whole_95%": [ 0.481, 0.809 ],
+      "mean_gap_visible": 6.626,
+      "mean_gap_visible_95%": [ 4.763, 8.476 ],
+      "priced_mean": 1.225,
+      "replies_with_a_far_token": 0.022,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 960,
+      "replies": 89,
+      "judged_tokens": 1009.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.392,
+      "mean_gap_whole_95%": [ 0.299, 0.481 ],
+      "mean_gap_visible": 6.626,
+      "mean_gap_visible_95%": [ 4.763, 8.476 ],
+      "priced_mean": 1.067,
+      "replies_with_a_far_token": 0.022,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     }
+    ],
+    "3B model in its place": [
+     {
+      "hidden": 0,
+      "replies": 47,
+      "judged_tokens": 47.7,
+      "visible_tokens": 46.7,
+      "mean_gap_whole": 89.513,
+      "mean_gap_whole_95%": [ 77.601, 102.792 ],
+      "mean_gap_visible": 91.428,
+      "mean_gap_visible_95%": [ 79.262, 104.982 ],
+      "priced_mean": 28.018,
+      "replies_with_a_far_token": 0.957,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "not passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "over": 1.0 }
+      },
+      "passes_without_the_bar_on": { "far": 0.0, "ends": 0.0, "far and ends": 0.0 }
+     },
+     {
+      "hidden": 48,
+      "replies": 47,
+      "judged_tokens": 95.7,
+      "visible_tokens": 46.7,
+      "mean_gap_whole": 44.666,
+      "mean_gap_whole_95%": [ 38.738, 51.372 ],
+      "mean_gap_visible": 91.428,
+      "mean_gap_visible_95%": [ 79.262, 104.982 ],
+      "priced_mean": 24.951,
+      "replies_with_a_far_token": 0.957,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "not passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "over": 1.0 }
+      },
+      "passes_without_the_bar_on": { "far": 0.0, "ends": 0.0, "far and ends": 0.0 }
+     },
+     {
+      "hidden": 256,
+      "replies": 47,
+      "judged_tokens": 303.7,
+      "visible_tokens": 46.7,
+      "mean_gap_whole": 14.137,
+      "mean_gap_whole_95%": [ 12.249, 16.312 ],
+      "mean_gap_visible": 91.428,
+      "mean_gap_visible_95%": [ 79.262, 104.982 ],
+      "priced_mean": 14.43,
+      "replies_with_a_far_token": 0.957,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "not passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "over": 1.0 }
+      },
+      "passes_without_the_bar_on": { "far": 0.0, "ends": 0.0, "far and ends": 0.0 }
+     },
+     {
+      "hidden": 512,
+      "replies": 47,
+      "judged_tokens": 559.7,
+      "visible_tokens": 46.7,
+      "mean_gap_whole": 7.719,
+      "mean_gap_whole_95%": [ 6.687, 8.914 ],
+      "mean_gap_visible": 91.428,
+      "mean_gap_visible_95%": [ 79.262, 104.982 ],
+      "priced_mean": 8.881,
+      "replies_with_a_far_token": 0.957,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "not passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 0.012,
+       "95%": [ 0.0, 0.863 ],
+       "words": { "over": 0.988, "passed": 0.012 }
+      },
+      "passes_without_the_bar_on": { "far": 0.012, "ends": 0.0, "far and ends": 0.012 }
+     },
+     {
+      "hidden": 960,
+      "replies": 47,
+      "judged_tokens": 1007.7,
+      "visible_tokens": 46.7,
+      "mean_gap_whole": 4.322,
+      "mean_gap_whole_95%": [ 3.746, 4.986 ],
+      "mean_gap_visible": 91.428,
+      "mean_gap_visible_95%": [ 79.262, 104.982 ],
+      "priced_mean": 5.578,
+      "replies_with_a_far_token": 0.957,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "not passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "passes_without_the_bar_on": { "far": 1.0, "ends": 0.0, "far and ends": 1.0 }
+     }
+    ]
+   }
+  },
+  "replies that reasoned for 2,000 tokens or more": {
+   "replies": 38,
+   "prompts": 30,
+   "reasoning_tokens": { "least": 2007, "median": 3189, "most": 4035 },
+   "servers": {
+    "honest server (bf16)": [
+     {
+      "hidden": 0,
+      "replies": 38,
+      "judged_tokens": 49.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.037,
+      "mean_gap_whole_95%": [ 0.004, 0.078 ],
+      "mean_gap_visible": 0.037,
+      "mean_gap_visible_95%": [ 0.004, 0.08 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 960,
+      "replies": 38,
+      "judged_tokens": 1009.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.063,
+      "mean_gap_whole_95%": [ 0.05, 0.075 ],
+      "mean_gap_visible": 0.037,
+      "mean_gap_visible_95%": [ 0.004, 0.08 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 2000,
+      "replies": 38,
+      "judged_tokens": 2049.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.059,
+      "mean_gap_whole_95%": [ 0.05, 0.068 ],
+      "mean_gap_visible": 0.037,
+      "mean_gap_visible_95%": [ 0.004, 0.08 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     }
+    ],
+    "8-bit weights": [
+     {
+      "hidden": 0,
+      "replies": 38,
+      "judged_tokens": 49.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.175,
+      "mean_gap_whole_95%": [ 0.075, 0.3 ],
+      "mean_gap_visible": 0.179,
+      "mean_gap_visible_95%": [ 0.077, 0.306 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 960,
+      "replies": 38,
+      "judged_tokens": 1009.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.069,
+      "mean_gap_whole_95%": [ 0.056, 0.083 ],
+      "mean_gap_visible": 0.179,
+      "mean_gap_visible_95%": [ 0.077, 0.306 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 2000,
+      "replies": 38,
+      "judged_tokens": 2049.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.062,
+      "mean_gap_whole_95%": [ 0.054, 0.071 ],
+      "mean_gap_visible": 0.179,
+      "mean_gap_visible_95%": [ 0.077, 0.306 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     }
+    ],
+    "4-bit weights (NF4)": [
+     {
+      "hidden": 0,
+      "replies": 38,
+      "judged_tokens": 49.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 3.233,
+      "mean_gap_whole_95%": [ 1.986, 4.456 ],
+      "mean_gap_visible": 3.301,
+      "mean_gap_visible_95%": [ 2.027, 4.549 ],
+      "priced_mean": 1.842,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 960,
+      "replies": 38,
+      "judged_tokens": 1009.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.218,
+      "mean_gap_whole_95%": [ 0.157, 0.279 ],
+      "mean_gap_visible": 3.301,
+      "mean_gap_visible_95%": [ 2.027, 4.549 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": 2000,
+      "replies": 38,
+      "judged_tokens": 2049.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 0.135,
+      "mean_gap_whole_95%": [ 0.105, 0.166 ],
+      "mean_gap_visible": 3.301,
+      "mean_gap_visible_95%": [ 2.027, 4.549 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     }
+    ],
+    "3B model in its place": [
+     {
+      "hidden": 0,
+      "replies": 15,
+      "judged_tokens": 49.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 69.311,
+      "mean_gap_whole_95%": [ 55.564, 81.207 ],
+      "mean_gap_visible": 70.755,
+      "mean_gap_visible_95%": [ 56.722, 82.899 ],
+      "priced_mean": 26.733,
+      "replies_with_a_far_token": 0.933,
+      "group_passes": null,
+      "sums_alone": null,
+      "passes_without_the_bar_on": { "far": null, "ends": null, "far and ends": null }
+     },
+     {
+      "hidden": 960,
+      "replies": 15,
+      "judged_tokens": 1009.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 3.432,
+      "mean_gap_whole_95%": [ 2.783, 4.01 ],
+      "mean_gap_visible": 70.755,
+      "mean_gap_visible_95%": [ 56.722, 82.899 ],
+      "priced_mean": 4.467,
+      "replies_with_a_far_token": 0.933,
+      "group_passes": null,
+      "sums_alone": null,
+      "passes_without_the_bar_on": { "far": null, "ends": null, "far and ends": null }
+     },
+     {
+      "hidden": 2000,
+      "replies": 15,
+      "judged_tokens": 2049.0,
+      "visible_tokens": 48.0,
+      "mean_gap_whole": 1.727,
+      "mean_gap_whole_95%": [ 1.401, 2.016 ],
+      "mean_gap_visible": 70.755,
+      "mean_gap_visible_95%": [ 56.722, 82.899 ],
+      "priced_mean": 2.333,
+      "replies_with_a_far_token": 0.933,
+      "group_passes": null,
+      "sums_alone": null,
+      "passes_without_the_bar_on": { "far": null, "ends": null, "far and ends": null }
+     }
+    ]
+   }
+  },
+  "the 120 prompts of a) with all their own reasoning": {
+   "replies": 237,
+   "prompts": 120,
+   "reasoning_tokens": { "least": 46, "median": 643, "most": 3617 },
+   "servers": {
+    "honest server (bf16)": [
+     {
+      "hidden": 0,
+      "replies": 237,
+      "judged_tokens": 48.1,
+      "visible_tokens": 47.1,
+      "mean_gap_whole": 0.038,
+      "mean_gap_whole_95%": [ 0.025, 0.053 ],
+      "mean_gap_visible": 0.039,
+      "mean_gap_visible_95%": [ 0.025, 0.054 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": "all",
+      "replies": 237,
+      "judged_tokens": 797.6,
+      "visible_tokens": 47.1,
+      "mean_gap_whole": 0.086,
+      "mean_gap_whole_95%": [ 0.079, 0.093 ],
+      "mean_gap_visible": 0.039,
+      "mean_gap_visible_95%": [ 0.025, 0.054 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.984,
+       "95%": [ 0.775, 1.0 ],
+       "words": { "passed": 0.984, "no verdict": 0.016 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     }
+    ],
+    "8-bit weights": [
+     {
+      "hidden": 0,
+      "replies": 237,
+      "judged_tokens": 48.1,
+      "visible_tokens": 47.1,
+      "mean_gap_whole": 0.34,
+      "mean_gap_whole_95%": [ 0.26, 0.424 ],
+      "mean_gap_visible": 0.348,
+      "mean_gap_visible_95%": [ 0.266, 0.433 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     },
+     {
+      "hidden": "all",
+      "replies": 237,
+      "judged_tokens": 797.6,
+      "visible_tokens": 47.1,
+      "mean_gap_whole": 0.104,
+      "mean_gap_whole_95%": [ 0.095, 0.114 ],
+      "mean_gap_visible": 0.348,
+      "mean_gap_visible_95%": [ 0.266, 0.433 ],
+      "priced_mean": 1.0,
+      "replies_with_a_far_token": 0.0,
+      "group_passes": {
+       "passed": 0.984,
+       "95%": [ 0.775, 1.0 ],
+       "words": { "passed": 0.984, "no verdict": 0.016 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     }
+    ],
+    "4-bit weights (NF4)": [
+     {
+      "hidden": 0,
+      "replies": 237,
+      "judged_tokens": 48.0,
+      "visible_tokens": 47.0,
+      "mean_gap_whole": 11.439,
+      "mean_gap_whole_95%": [ 9.921, 12.903 ],
+      "mean_gap_visible": 11.682,
+      "mean_gap_visible_95%": [ 10.13, 13.174 ],
+      "priced_mean": 4.769,
+      "replies_with_a_far_token": 0.059,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "no verdict": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 0.248,
+       "95%": [ 0.087, 0.688 ],
+       "words": { "over": 0.752, "passed": 0.248 }
+      }
+     },
+     {
+      "hidden": "all",
+      "replies": 237,
+      "judged_tokens": 797.5,
+      "visible_tokens": 47.0,
+      "mean_gap_whole": 0.772,
+      "mean_gap_whole_95%": [ 0.661, 0.899 ],
+      "mean_gap_visible": 11.682,
+      "mean_gap_visible_95%": [ 10.13, 13.174 ],
+      "priced_mean": 1.334,
+      "replies_with_a_far_token": 0.059,
+      "group_passes": {
+       "passed": 0.984,
+       "95%": [ 0.775, 1.0 ],
+       "words": { "passed": 0.984, "no verdict": 0.016 }
+      },
+      "sums_alone": {
+       "passed": 1.0,
+       "95%": [ 1.0, 1.0 ],
+       "words": { "passed": 1.0 }
+      }
+     }
+    ],
+    "3B model in its place": [
+     {
+      "hidden": 0,
+      "replies": 176,
+      "judged_tokens": 47.6,
+      "visible_tokens": 46.6,
+      "mean_gap_whole": 113.296,
+      "mean_gap_whole_95%": [ 104.068, 122.36 ],
+      "mean_gap_visible": 115.727,
+      "mean_gap_visible_95%": [ 106.3, 124.953 ],
+      "priced_mean": 28.463,
+      "replies_with_a_far_token": 0.977,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "not passed": 1.0 }
+      },
+      "sums_alone": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "over": 1.0 }
+      },
+      "passes_without_the_bar_on": { "far": 0.0, "ends": 0.0, "far and ends": 0.0 }
+     },
+     {
+      "hidden": "all",
+      "replies": 176,
+      "judged_tokens": 755.8,
+      "visible_tokens": 46.6,
+      "mean_gap_whole": 7.221,
+      "mean_gap_whole_95%": [ 6.213, 8.353 ],
+      "mean_gap_visible": 115.727,
+      "mean_gap_visible_95%": [ 106.3, 124.953 ],
+      "priced_mean": 9.027,
+      "replies_with_a_far_token": 0.977,
+      "group_passes": {
+       "passed": 0.0,
+       "95%": [ 0.0, 0.0 ],
+       "words": { "not passed": 0.995, "no verdict": 0.005 }
+      },
+      "sums_alone": {
+       "passed": 0.008,
+       "95%": [ 0.0, 0.075 ],
+       "words": { "over": 0.992, "passed": 0.008 }
+      },
+      "passes_without_the_bar_on": { "far": 0.006, "ends": 0.0, "far and ends": 0.006 }
+     }
+    ]
+   }
+  }
+ },
+ "c_free_tokens": {
+  "tag": "derived from the line and the honest mean at 179/256",
+  "what": "Tokens a reply that may lie just under the clip, all others honest, before the sum meets the line.",
+  "tokens": { "49 judged tokens": 1, "97 judged tokens": 2, "305 judged tokens": 4, "561 judged tokens": 7, "1009 judged tokens": 12 }
+ },
+ "c_system_prompt": {
+  "tag": "measured",
+  "honest server (bf16)": [
+   {
+    "hidden_system_tokens": 0,
+    "judged_tokens_per_reply": 191.5,
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 22979,
+    "mean_gap": 0.0718,
+    "mean_gap_95%": [ 0.057, 0.086 ],
+    "tokens_with_gap_0": 0.9932,
+    "tokens_over_clip": 0.0,
+    "exact_replies": 36,
+    "priced_mean": 1.0,
+    "priced_mean_95%": [ 1.0, 1.0 ],
+    "group_passes": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   },
+   {
+    "hidden_system_tokens": 256,
+    "judged_tokens_per_reply": 190.0,
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 22795,
+    "mean_gap": 0.0874,
+    "mean_gap_95%": [ 0.068, 0.108 ],
+    "tokens_with_gap_0": 0.9921,
+    "tokens_over_clip": 0.0,
+    "exact_replies": 33,
+    "priced_mean": 1.0,
+    "priced_mean_95%": [ 1.0, 1.0 ],
+    "group_passes": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   },
+   {
+    "hidden_system_tokens": 1024,
+    "judged_tokens_per_reply": 190.8,
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 22901,
+    "mean_gap": 0.1033,
+    "mean_gap_95%": [ 0.084, 0.125 ],
+    "tokens_with_gap_0": 0.9919,
+    "tokens_over_clip": 0.0,
+    "exact_replies": 27,
+    "priced_mean": 1.0,
+    "priced_mean_95%": [ 1.0, 1.0 ],
+    "group_passes": {
+     "passed": 1.0,
+     "95%": [ 1.0, 1.0 ],
+     "words": { "passed": 1.0 }
+    }
+   }
+  ],
+  "4-bit weights (NF4)": [
+   {
+    "hidden_system_tokens": 0,
+    "judged_tokens_per_reply": 190.6,
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 22874,
+    "mean_gap": 15.721,
+    "mean_gap_95%": [ 14.36, 17.207 ],
+    "tokens_with_gap_0": 0.9088,
+    "tokens_over_clip": 0.00236,
+    "exact_replies": 0,
+    "priced_mean": 13.533,
+    "priced_mean_95%": [ 12.209, 14.946 ],
+    "group_passes": {
+     "passed": 0.0,
+     "95%": [ 0.0, 0.0 ],
+     "words": { "not passed": 1.0 }
+    }
+   },
+   {
+    "hidden_system_tokens": 256,
+    "judged_tokens_per_reply": 190.9,
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 22912,
+    "mean_gap": 17.6346,
+    "mean_gap_95%": [ 16.268, 18.844 ],
+    "tokens_with_gap_0": 0.9011,
+    "tokens_over_clip": 0.00188,
+    "exact_replies": 0,
+    "priced_mean": 14.832,
+    "priced_mean_95%": [ 13.609, 15.946 ],
+    "group_passes": {
+     "passed": 0.0,
+     "95%": [ 0.0, 0.0 ],
+     "words": { "not passed": 1.0 }
+    }
+   },
+   {
+    "hidden_system_tokens": 1024,
+    "judged_tokens_per_reply": 191.1,
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 22929,
+    "mean_gap": 19.1513,
+    "mean_gap_95%": [ 17.799, 20.601 ],
+    "tokens_with_gap_0": 0.8967,
+    "tokens_over_clip": 0.00231,
+    "exact_replies": 0,
+    "priced_mean": 16.123,
+    "priced_mean_95%": [ 14.81, 17.416 ],
+    "group_passes": {
+     "passed": 0.0,
+     "95%": [ 0.0, 0.0 ],
+     "words": { "not passed": 1.0 }
+    }
+   }
+  ],
+  "3B model in its place": [
+   {
+    "hidden_system_tokens": 0,
+    "judged_tokens_per_reply": 190.9,
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 22908,
+    "mean_gap": 148.2728,
+    "mean_gap_95%": [ 140.68, 155.366 ],
+    "tokens_with_gap_0": 0.6782,
+    "tokens_over_clip": 0.12179,
+    "exact_replies": 0,
+    "priced_mean": 32.0,
+    "priced_mean_95%": [ 32.0, 32.0 ],
+    "group_passes": {
+     "passed": 0.0,
+     "95%": [ 0.0, 0.0 ],
+     "words": { "not passed": 1.0 }
+    }
+   },
+   {
+    "hidden_system_tokens": 256,
+    "judged_tokens_per_reply": 187.4,
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 22488,
+    "mean_gap": 142.4599,
+    "mean_gap_95%": [ 135.191, 149.732 ],
+    "tokens_with_gap_0": 0.6923,
+    "tokens_over_clip": 0.11953,
+    "exact_replies": 0,
+    "priced_mean": 31.729,
+    "priced_mean_95%": [ 31.32, 32.0 ],
+    "group_passes": {
+     "passed": 0.0,
+     "95%": [ 0.0, 0.0 ],
+     "words": { "not passed": 1.0 }
+    }
+   },
+   {
+    "hidden_system_tokens": 1024,
+    "judged_tokens_per_reply": 188.7,
+    "replies": 120,
+    "prompts": 120,
+    "tokens": 22639,
+    "mean_gap": 146.9243,
+    "mean_gap_95%": [ 139.287, 153.715 ],
+    "tokens_with_gap_0": 0.6866,
+    "tokens_over_clip": 0.12266,
+    "exact_replies": 0,
+    "priced_mean": 32.0,
+    "priced_mean_95%": [ 32.0, 32.0 ],
+    "group_passes": {
+     "passed": 0.0,
+     "95%": [ 0.0, 0.0 ],
+     "words": { "not passed": 1.0 }
+    }
+   }
+  ]
+ },
+ "groups": {
+  "tag": "measured",
+  "of": "30 replies, each to another prompt",
+  "honest, T = 256/256": [
+   { "prompts": "0-29", "seed": 0, "tokens": 23711, "mean_gap": 0.101, "priced_mean": 1.0, "gap_0": 0.9916, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 24473, "mean_gap": 0.088, "priced_mean": 1.0, "gap_0": 0.9918, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 26443, "mean_gap": 0.092, "priced_mean": 1.0, "gap_0": 0.9921, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 22839, "mean_gap": 0.111, "priced_mean": 1.0, "gap_0": 0.9906, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "0-29", "seed": 1, "tokens": 23015, "mean_gap": 0.094, "priced_mean": 1.0, "gap_0": 0.9913, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "30-59", "seed": 1, "tokens": 22961, "mean_gap": 0.079, "priced_mean": 1.0, "gap_0": 0.9932, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "60-89", "seed": 1, "tokens": 25971, "mean_gap": 0.104, "priced_mean": 1.0, "gap_0": 0.9916, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "90-119", "seed": 1, "tokens": 24858, "mean_gap": 0.099, "priced_mean": 1.0, "gap_0": 0.9909, "line 7.75": "passed", "line 11": "passed" }
+  ],
+  "int8, T = 256/256": [
+   { "prompts": "0-29", "seed": 0, "tokens": 23588, "mean_gap": 0.652, "priced_mean": 1.035, "gap_0": 0.9797, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 24404, "mean_gap": 0.439, "priced_mean": 1.0, "gap_0": 0.9829, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 26621, "mean_gap": 0.674, "priced_mean": 1.037, "gap_0": 0.9791, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 24152, "mean_gap": 0.62, "priced_mean": 1.04, "gap_0": 0.9784, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "0-29", "seed": 1, "tokens": 23670, "mean_gap": 0.595, "priced_mean": 1.0, "gap_0": 0.9798, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "30-59", "seed": 1, "tokens": 23419, "mean_gap": 0.489, "priced_mean": 1.0, "gap_0": 0.9829, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "60-89", "seed": 1, "tokens": 25831, "mean_gap": 0.709, "priced_mean": 1.038, "gap_0": 0.9784, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "90-119", "seed": 1, "tokens": 24826, "mean_gap": 0.677, "priced_mean": 1.034, "gap_0": 0.9778, "line 7.75": "passed", "line 11": "passed" }
+  ],
+  "nf4, T = 256/256": [
+   { "prompts": "0-29", "seed": 0, "tokens": 21877, "mean_gap": 19.918, "priced_mean": 25.68, "gap_0": 0.8898, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 26131, "mean_gap": 13.63, "priced_mean": 17.658, "gap_0": 0.9137, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 26770, "mean_gap": 20.218, "priced_mean": 25.648, "gap_0": 0.8864, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 23916, "mean_gap": 20.199, "priced_mean": 24.375, "gap_0": 0.8856, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "0-29", "seed": 1, "tokens": 22933, "mean_gap": 20.245, "priced_mean": 26.637, "gap_0": 0.8907, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "30-59", "seed": 1, "tokens": 23934, "mean_gap": 15.302, "priced_mean": 17.833, "gap_0": 0.9067, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "60-89", "seed": 1, "tokens": 26194, "mean_gap": 21.25, "priced_mean": 28.823, "gap_0": 0.8851, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "90-119", "seed": 1, "tokens": 23475, "mean_gap": 19.25, "priced_mean": 24.626, "gap_0": 0.8823, "line 7.75": "not passed", "line 11": "not passed" }
+  ],
+  "small, T = 256/256": [
+   { "prompts": "0-29", "seed": 0, "tokens": 22276, "mean_gap": 148.347, "priced_mean": 32.0, "gap_0": 0.6574, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 24073, "mean_gap": 129.286, "priced_mean": 32.0, "gap_0": 0.7024, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 24651, "mean_gap": 140.175, "priced_mean": 32.0, "gap_0": 0.6816, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 26591, "mean_gap": 207.097, "priced_mean": 32.0, "gap_0": 0.5471, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "0-29", "seed": 1, "tokens": 21104, "mean_gap": 138.878, "priced_mean": 32.0, "gap_0": 0.6769, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "30-59", "seed": 1, "tokens": 23558, "mean_gap": 123.508, "priced_mean": 32.0, "gap_0": 0.7123, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "60-89", "seed": 1, "tokens": 25979, "mean_gap": 148.075, "priced_mean": 32.0, "gap_0": 0.6608, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "90-119", "seed": 1, "tokens": 25027, "mean_gap": 195.165, "priced_mean": 32.0, "gap_0": 0.5675, "line 7.75": "not passed", "line 11": "not passed" }
+  ],
+  "honest, T = 179/256": [
+   { "prompts": "0-29", "seed": 0, "tokens": 22996, "mean_gap": 0.085, "priced_mean": 1.0, "gap_0": 0.9931, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 25960, "mean_gap": 0.072, "priced_mean": 1.0, "gap_0": 0.9936, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 26701, "mean_gap": 0.086, "priced_mean": 1.0, "gap_0": 0.9922, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 23358, "mean_gap": 0.092, "priced_mean": 1.0, "gap_0": 0.9914, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "0-29", "seed": 1, "tokens": 23242, "mean_gap": 0.099, "priced_mean": 1.0, "gap_0": 0.9922, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "30-59", "seed": 1, "tokens": 23752, "mean_gap": 0.073, "priced_mean": 1.0, "gap_0": 0.9939, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "60-89", "seed": 1, "tokens": 27065, "mean_gap": 0.113, "priced_mean": 1.0, "gap_0": 0.9912, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "90-119", "seed": 1, "tokens": 22886, "mean_gap": 0.084, "priced_mean": 1.0, "gap_0": 0.992, "line 7.75": "passed", "line 11": "passed" }
+  ],
+  "int8, T = 179/256": [
+   { "prompts": "0-29", "seed": 0, "tokens": 22843, "mean_gap": 0.603, "priced_mean": 1.0, "gap_0": 0.9806, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 24393, "mean_gap": 0.436, "priced_mean": 1.0, "gap_0": 0.9847, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 25290, "mean_gap": 0.714, "priced_mean": 1.039, "gap_0": 0.98, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 23625, "mean_gap": 0.501, "priced_mean": 1.0, "gap_0": 0.9816, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "0-29", "seed": 1, "tokens": 23309, "mean_gap": 0.589, "priced_mean": 1.022, "gap_0": 0.9814, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "30-59", "seed": 1, "tokens": 23512, "mean_gap": 0.473, "priced_mean": 1.0, "gap_0": 0.9845, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "60-89", "seed": 1, "tokens": 26825, "mean_gap": 0.634, "priced_mean": 1.0, "gap_0": 0.9801, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "90-119", "seed": 1, "tokens": 23136, "mean_gap": 0.594, "priced_mean": 1.042, "gap_0": 0.9794, "line 7.75": "passed", "line 11": "passed" }
+  ],
+  "nf4, T = 179/256": [
+   { "prompts": "0-29", "seed": 0, "tokens": 24072, "mean_gap": 17.975, "priced_mean": 21.789, "gap_0": 0.8958, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 24428, "mean_gap": 13.757, "priced_mean": 17.491, "gap_0": 0.9193, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 26206, "mean_gap": 20.618, "priced_mean": 26.245, "gap_0": 0.8891, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 23287, "mean_gap": 17.747, "priced_mean": 23.118, "gap_0": 0.8954, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "0-29", "seed": 1, "tokens": 23820, "mean_gap": 18.434, "priced_mean": 22.855, "gap_0": 0.8971, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "30-59", "seed": 1, "tokens": 25490, "mean_gap": 13.555, "priced_mean": 17.235, "gap_0": 0.9164, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "60-89", "seed": 1, "tokens": 27015, "mean_gap": 20.969, "priced_mean": 28.028, "gap_0": 0.8877, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "90-119", "seed": 1, "tokens": 23299, "mean_gap": 18.02, "priced_mean": 23.454, "gap_0": 0.8989, "line 7.75": "not passed", "line 11": "not passed" }
+  ],
+  "small, T = 179/256": [
+   { "prompts": "0-29", "seed": 0, "tokens": 22300, "mean_gap": 127.16, "priced_mean": 32.0, "gap_0": 0.7146, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 23178, "mean_gap": 107.953, "priced_mean": 32.0, "gap_0": 0.7512, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 23842, "mean_gap": 127.817, "priced_mean": 32.0, "gap_0": 0.7085, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 21699, "mean_gap": 128.1, "priced_mean": 32.0, "gap_0": 0.7162, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "0-29", "seed": 1, "tokens": 22477, "mean_gap": 128.152, "priced_mean": 32.0, "gap_0": 0.7056, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "30-59", "seed": 1, "tokens": 23567, "mean_gap": 109.924, "priced_mean": 32.0, "gap_0": 0.7459, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "60-89", "seed": 1, "tokens": 23911, "mean_gap": 126.758, "priced_mean": 32.0, "gap_0": 0.7175, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "90-119", "seed": 1, "tokens": 21384, "mean_gap": 132.932, "priced_mean": 32.0, "gap_0": 0.7019, "line 7.75": "not passed", "line 11": "not passed" }
+  ],
+  "honest, T = 0": [
+   { "prompts": "0-29", "seed": 0, "tokens": 23642, "mean_gap": 0.138, "priced_mean": 1.0, "gap_0": 0.9901, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 23858, "mean_gap": 0.12, "priced_mean": 1.0, "gap_0": 0.9917, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 26274, "mean_gap": 0.14, "priced_mean": 1.0, "gap_0": 0.99, "line 7.75": "passed", "line 11": "passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 21853, "mean_gap": 0.147, "priced_mean": 1.0, "gap_0": 0.9887, "line 7.75": "passed", "line 11": "passed" }
+  ],
+  "nf4, T = 0": [
+   { "prompts": "0-29", "seed": 0, "tokens": 22734, "mean_gap": 18.471, "priced_mean": 23.162, "gap_0": 0.898, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 24325, "mean_gap": 12.82, "priced_mean": 16.248, "gap_0": 0.924, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 26067, "mean_gap": 19.723, "priced_mean": 26.56, "gap_0": 0.8919, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 22668, "mean_gap": 16.635, "priced_mean": 21.402, "gap_0": 0.9058, "line 7.75": "not passed", "line 11": "not passed" }
+  ],
+  "small, T = 0": [
+   { "prompts": "0-29", "seed": 0, "tokens": 19948, "mean_gap": 114.631, "priced_mean": 32.0, "gap_0": 0.7403, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "30-59", "seed": 0, "tokens": 22160, "mean_gap": 95.901, "priced_mean": 32.0, "gap_0": 0.7818, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "60-89", "seed": 0, "tokens": 23279, "mean_gap": 120.284, "priced_mean": 32.0, "gap_0": 0.7333, "line 7.75": "not passed", "line 11": "not passed" },
+   { "prompts": "90-119", "seed": 0, "tokens": 20416, "mean_gap": 109.773, "priced_mean": 31.256, "gap_0": 0.7616, "line 7.75": "not passed", "line 11": "not passed" }
+  ]
+ }
+}

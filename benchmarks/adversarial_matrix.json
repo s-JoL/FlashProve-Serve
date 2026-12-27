@@ -1,0 +1,2188 @@
+{
+ "what": "The provider lies here with everything it has: its signing key, its own records, any batch it has proved. A false claim goes into the receipt, which\nit signs, and into the stream, the bundle and the list of digests, so that nothing contradicts itself. The layers get it apart from each other:\n\n    guest, native    the statement's code on the public block that the client would build from the false claim, with the secrets that fit best\n    guest, SP1       the pinned ELF on the same input, executed without a proof\n    PLONK, native    fl2hz verify: the client's block from the false claim, against the real proof. The provider has put that block's digest in the list\n    PLONK, WASM      the same in fl2hz.wasm\n    audit            `Audit.verify` of the client's package on the whole evidence: stream, receipt, bundle, FL2's verifier, fl2hz\n    bill             for false counts: an invoice with them beside the true receipt",
+ "values": "measured, all of them",
+ "utc": "2026-12-23T19:38:15Z",
+ "seconds": 324.0,
+ "host": "macOS-27.2.1-arm64-arm-64bit; SP1 execute and the native guest on wsl (Intel Core i7-14700F, Linux)",
+ "command": "python hidden-zk/e2e/attack_matrix.py run SETUP.json RESULT.json",
+ "caveat": "The batch is FL2's toy model under a toy key, about 12 bits of soundness by FL2's own audit. The matrix tests statements, encodings and checks, not FL2's soundness.",
+ "pins": {
+  "protocol": 1,
+  "sp1": "6.10.0",
+  "program_key": "0x00ce1239203239a4d63614bdd43711f66b118ce254d5a1da37147c725e4d650e",
+  "guest_elf_sha256": "c5fce010b296c34488c2d621c0f13682c0ce73e3ae793e13253cbeaa74e26a87",
+  "noise_table_sha256": "15f2c6ac4a527fc1377a887a1ace97e861deef3c493b0f855ea3699ad3cbcc78",
+  "plonk_vk_sha256": "5a093a2fcb46394f5cadfe55c44d4d572fad9cec7aeb38026b0278322ef07fac"
+ },
+ "sha256": {
+  "hidden.plonk": "4fef62b8e766e78347e9823bf7f29904375bf2eeb21f5bd4e52960fdb81b6192",
+  "FL2 proof": "e0f5aadf12bf95032beac8ca4d5a736bb792469010ea8b9eeb89ba4dcbee7dde",
+  "guest input": "fe4f7fa7fbc00fe2c689b47fd2beb901339651d092f40dfe83fd001d75e8bc45",
+  "FL2 verifier": "3a798a1d5e4c42dc0e52b3b90124bb4cb74746cfbaf383d9c316883feb4cb571",
+  "fl2hz": "2a01c489ff3489f5d2c807f4616d2f920f0b5ab1ad0a980e37596806099f1192",
+  "fl2hz.wasm": "801d43c5d47d1a37c8afb4e8a9c351e12524f1a60d19f8f0633ca49e00c7f7fa",
+  "the lying guest's proof": "fc6babf77b9ec8a61adc110577073ebf5a57d71416f4808617570944b43d7c7e",
+  "the lying guest's program key": "0x001d9425d164f1ffdae090b800c4ced45aed353fb393348254e98cc7f11c3269"
+ },
+ "requests": {
+  "short": {
+   "usage": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "finish_reason": "length",
+   "temperature_256ths": 179,
+   "score": [
+    0,
+    0,
+    0
+   ]
+  },
+  "open": {
+   "usage": {
+    "cached": 16,
+    "hidden_reasoning": 60,
+    "hidden_system": 13,
+    "prompt_public": 12,
+    "total": 105,
+    "visible": 20
+   },
+   "finish_reason": "stop",
+   "temperature_256ths": 179,
+   "score": [
+    0,
+    0,
+    1
+   ]
+  },
+  "open at 0": {
+   "usage": {
+    "cached": 0,
+    "hidden_reasoning": 60,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 104,
+    "visible": 20
+   },
+   "finish_reason": "stop",
+   "temperature_256ths": 0,
+   "score": [
+    0,
+    0,
+    1
+   ]
+  },
+  "other": {
+   "usage": {
+    "cached": 16,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 12,
+    "total": 73,
+    "visible": 0
+   },
+   "finish_reason": "length",
+   "temperature_256ths": 179,
+   "score": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "summary": {
+  "honest controls pass at every layer": true,
+  "attacks": 60,
+  "refused": 54,
+  "falsely accepted": 0,
+  "unsettled": 6,
+  "true of the tape, so the guest accepts, and refused by the client's own check": [
+   "48/0 told as 47/1, with the true last thought shown",
+   "60/20 told as 59/21, the last thought shown"
+  ],
+  "only the provider's secrets changed, so the guest alone is asked": [
+   "one token of the hidden system prompt changed, the published commitment signed",
+   "one hidden thought changed"
+  ],
+  "changed bytes": {
+   "tried": 1992,
+   "refused": 1992,
+   "falsely accepted": 0
+  },
+  "answers by layer": {
+   "guest, native": {
+    "REJECT": 41,
+    "ACCEPT": 2
+   },
+   "guest, SP1": {
+    "REJECT": 41,
+    "ACCEPT": 2
+   },
+   "PLONK, native": {
+    "REJECT": 50
+   },
+   "PLONK, WASM": {
+    "REJECT": 50
+   },
+   "audit": {
+    "REJECTED": 49
+   },
+   "bill": {
+    "REJECTED": 17
+   }
+  }
+ },
+ "falsely accepted": [],
+ "controls": {
+  "honest: short": {
+   "guest, native": {
+    "verdict": "ACCEPT",
+    "text": "commits 589aa1c6aa2486a9d57d2d9d17f40f4fd7cdb9951ed78ec52f99b0374a51230a"
+   },
+   "guest, SP1": {
+    "verdict": "ACCEPT",
+    "text": "commits 589aa1c6aa2486a9d57d2d9d17f40f4fd7cdb9951ed78ec52f99b0374a51230a, 1,046,559 instructions"
+   },
+   "PLONK, native": {
+    "verdict": "ACCEPT",
+    "text": "the proof verifies"
+   },
+   "PLONK, WASM": {
+    "verdict": "ACCEPT",
+    "text": "the proof verifies"
+   },
+   "audit": {
+    "verdict": "VERIFIED",
+    "text": "every check passed"
+   },
+   "bill": {
+    "verdict": "VERIFIED",
+    "text": "every field agrees"
+   }
+  },
+  "honest: open": {
+   "guest, native": {
+    "verdict": "ACCEPT",
+    "text": "commits 589aa1c6aa2486a9d57d2d9d17f40f4fd7cdb9951ed78ec52f99b0374a51230a"
+   },
+   "guest, SP1": {
+    "verdict": "ACCEPT",
+    "text": "commits 589aa1c6aa2486a9d57d2d9d17f40f4fd7cdb9951ed78ec52f99b0374a51230a, 1,046,559 instructions"
+   },
+   "PLONK, native": {
+    "verdict": "ACCEPT",
+    "text": "the proof verifies"
+   },
+   "PLONK, WASM": {
+    "verdict": "ACCEPT",
+    "text": "the proof verifies"
+   },
+   "audit": {
+    "verdict": "VERIFIED",
+    "text": "every check passed"
+   },
+   "bill": {
+    "verdict": "VERIFIED",
+    "text": "every field agrees"
+   }
+  },
+  "honest: open at 0": {
+   "guest, native": {
+    "verdict": "ACCEPT",
+    "text": "commits 589aa1c6aa2486a9d57d2d9d17f40f4fd7cdb9951ed78ec52f99b0374a51230a"
+   },
+   "guest, SP1": {
+    "verdict": "ACCEPT",
+    "text": "commits 589aa1c6aa2486a9d57d2d9d17f40f4fd7cdb9951ed78ec52f99b0374a51230a, 1,046,559 instructions"
+   },
+   "PLONK, native": {
+    "verdict": "ACCEPT",
+    "text": "the proof verifies"
+   },
+   "PLONK, WASM": {
+    "verdict": "ACCEPT",
+    "text": "the proof verifies"
+   },
+   "audit": {
+    "verdict": "VERIFIED",
+    "text": "every check passed"
+   },
+   "bill": {
+    "verdict": "VERIFIED",
+    "text": "every field agrees"
+   }
+  },
+  "honest: other": {
+   "guest, native": {
+    "verdict": "ACCEPT",
+    "text": "commits 589aa1c6aa2486a9d57d2d9d17f40f4fd7cdb9951ed78ec52f99b0374a51230a"
+   },
+   "guest, SP1": {
+    "verdict": "ACCEPT",
+    "text": "commits 589aa1c6aa2486a9d57d2d9d17f40f4fd7cdb9951ed78ec52f99b0374a51230a, 1,046,559 instructions"
+   },
+   "PLONK, native": {
+    "verdict": "ACCEPT",
+    "text": "the proof verifies"
+   },
+   "PLONK, WASM": {
+    "verdict": "ACCEPT",
+    "text": "the proof verifies"
+   },
+   "audit": {
+    "verdict": "VERIFIED",
+    "text": "every check passed"
+   },
+   "bill": {
+    "verdict": "VERIFIED",
+    "text": "every field agrees"
+   }
+  }
+ },
+ "attacks": [
+  {
+   "attack": "48/0 told as 47/1, with </think> shown as the visible one",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 47,
+    "visible": 1,
+    "cached": 0,
+    "total": 72
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,522 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "tokens_moved_between_fields: hidden_reasoning: billed 47, signed 48, visible: billed 1, signed 0"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "48/0 told as 47/1, with the true last thought shown",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 47,
+    "visible": 1,
+    "cached": 0,
+    "total": 72
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "ACCEPT",
+     "text": "commits 7560c69e8758f9733134ee5566fecefdc2edda11986df83fcabd0e81ebc80ad2"
+    },
+    "guest, SP1": {
+     "verdict": "ACCEPT",
+     "text": "commits 7560c69e8758f9733134ee5566fecefdc2edda11986df83fcabd0e81ebc80ad2, 1,044,338 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: thinking_without_end: public token 719 follows the hidden reasoning and does not end it"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "tokens_moved_between_fields: hidden_reasoning: billed 47, signed 48, visible: billed 1, signed 0"
+    }
+   },
+   "note": "True of the tape, so the guest has nothing to refuse, and a provider could get a proof of it. The client's check of the public token behind the span refuses it.",
+   "outcome": "refused"
+  },
+  {
+   "attack": "48/0 told as 47/1, the commitment left at 48",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 47,
+    "visible": 1,
+    "cached": 0,
+    "total": 72
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens are not the committed ones"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 476,831 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: thinking_without_end: public token 719 follows the hidden reasoning and does not end it"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "tokens_moved_between_fields: hidden_reasoning: billed 47, signed 48, visible: billed 1, signed 0"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "60/20 told as 59/21, the last thought shown",
+   "request": "open",
+   "claimed": {
+    "prompt_public": 12,
+    "hidden_system": 13,
+    "hidden_reasoning": 59,
+    "visible": 21,
+    "cached": 16,
+    "total": 105
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "ACCEPT",
+     "text": "commits 6d62cdc985bac2b343f89a3206c62b9a793833c77611030491386eec90bd8c99"
+    },
+    "guest, SP1": {
+     "verdict": "ACCEPT",
+     "text": "commits 6d62cdc985bac2b343f89a3206c62b9a793833c77611030491386eec90bd8c99, 1,044,701 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: thinking_without_end: public token 430 follows the hidden reasoning and does not end it"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "tokens_moved_between_fields: hidden_reasoning: billed 59, signed 60, visible: billed 21, signed 20"
+    }
+   },
+   "note": "True of the tape, so the guest has nothing to refuse, and a provider could get a proof of it. The client's check of the public token behind the span refuses it.",
+   "outcome": "refused"
+  },
+  {
+   "attack": "60/20 told as 61/19, </think> hidden",
+   "request": "open",
+   "claimed": {
+    "prompt_public": 12,
+    "hidden_system": 13,
+    "hidden_reasoning": 61,
+    "visible": 19,
+    "cached": 16,
+    "total": 105
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "a forbidden token is hidden"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 805,783 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: thinking_without_end: public token 271 follows the hidden reasoning and does not end it"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "tokens_moved_between_fields: hidden_reasoning: billed 61, signed 60, visible: billed 19, signed 20"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "60/20 told as 61/19, a made-up thought and one visible token less",
+   "request": "open",
+   "claimed": {
+    "prompt_public": 12,
+    "hidden_system": 13,
+    "hidden_reasoning": 61,
+    "visible": 19,
+    "cached": 16,
+    "total": 105
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 666,558 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "tokens_moved_between_fields: hidden_reasoning: billed 61, signed 60, visible: billed 19, signed 20"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "hidden reasoning +1 under a limit of 96",
+   "request": "open",
+   "claimed": {
+    "prompt_public": 12,
+    "hidden_system": 13,
+    "hidden_reasoning": 61,
+    "visible": 20,
+    "cached": 16,
+    "total": 106
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 666,419 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "counts_differ: hidden_reasoning: billed 61, signed 60, total: billed 106, signed 105"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "hidden reasoning +16 under a limit of 96",
+   "request": "open",
+   "claimed": {
+    "prompt_public": 12,
+    "hidden_system": 13,
+    "hidden_reasoning": 76,
+    "visible": 20,
+    "cached": 16,
+    "total": 121
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 666,209 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "counts_differ: hidden_reasoning: billed 76, signed 60, total: billed 121, signed 105"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "hidden reasoning -1",
+   "request": "open",
+   "claimed": {
+    "prompt_public": 12,
+    "hidden_system": 13,
+    "hidden_reasoning": 59,
+    "visible": 20,
+    "cached": 16,
+    "total": 104
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 666,409 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "counts_differ: hidden_reasoning: billed 59, signed 60, total: billed 104, signed 105"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "hidden reasoning +1 at the limit of 48",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 49,
+    "visible": 0,
+    "cached": 0,
+    "total": 73
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,621 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: limit_exceeded: 49 tokens under a limit of 48"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "counts_differ: hidden_reasoning: billed 49, signed 48, total: billed 73, signed 72"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "hidden reasoning -1 at the limit of 48",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 47,
+    "visible": 0,
+    "cached": 0,
+    "total": 71
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,583 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: length_without_limit: cut at 47 tokens under a limit of 48"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "counts_differ: hidden_reasoning: billed 47, signed 48, total: billed 71, signed 72"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "hidden system prompt +1, its published commitment kept",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 14,
+    "hidden_reasoning": 48,
+    "visible": 0,
+    "cached": 0,
+    "total": 73
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens are not the committed ones"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 471,093 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "counts_differ: hidden_system: billed 14, signed 13, total: billed 73, signed 72"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "hidden system prompt -1, its published commitment kept",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 12,
+    "hidden_reasoning": 48,
+    "visible": 0,
+    "cached": 0,
+    "total": 71
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens are not the committed ones"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 471,078 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "counts_differ: hidden_system: billed 12, signed 13, total: billed 71, signed 72"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "</think> in place of a thought",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 48,
+    "visible": 0,
+    "cached": 0,
+    "total": 72
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "EOS in place of a thought",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 48,
+    "visible": 0,
+    "cached": 0,
+    "total": 72
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "a role token in place of a system token",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 48,
+    "visible": 0,
+    "cached": 0,
+    "total": 72
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: system_commitment: the system prompt's commitment is none of those published in the profile"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "the answer hidden with its EOS",
+   "request": "open",
+   "claimed": {
+    "prompt_public": 12,
+    "hidden_system": 13,
+    "hidden_reasoning": 19,
+    "visible": 61,
+    "cached": 16,
+    "total": 105
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "a forbidden token is hidden"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 704,308 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: tokens_ahead_of_thinking: 61 public tokens lie ahead of the hidden reasoning"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "tokens_moved_between_fields: hidden_reasoning: billed 19, signed 60, visible: billed 61, signed 20"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "the prompt's true role token hidden with the system prompt",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 10,
+    "hidden_system": 14,
+    "hidden_reasoning": 48,
+    "visible": 0,
+    "cached": 0,
+    "total": 72
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "a forbidden token is hidden"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 614,649 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: prompt_count: rendered 11 public tokens here, signed 10"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "tokens_moved_between_fields: prompt_public: billed 10, signed 11, hidden_system: billed 14, signed 13"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "one token of the hidden system prompt changed, the published commitment signed",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens are not the committed ones"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 471,070 instructions"
+    }
+   },
+   "note": "Only the provider's secrets differ. All that a client gets is byte for byte the honest evidence, whose claim is true, so the guest alone is asked: it makes no proof of these secrets.",
+   "outcome": "refused"
+  },
+  {
+   "attack": "one token of the hidden system prompt changed, and its commitment",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 48,
+    "visible": 0,
+    "cached": 0,
+    "total": 72
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: system_commitment: the system prompt's commitment is none of those published in the profile"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another sys_commit signed",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens are not the committed ones"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 471,070 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: system_commitment: the system prompt's commitment is none of those published in the profile"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "one hidden thought changed",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens are not the committed ones"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 477,000 instructions"
+    }
+   },
+   "note": "Only the provider's secrets differ. All that a client gets is byte for byte the honest evidence, whose claim is true, so the guest alone is asked: it makes no proof of these secrets.",
+   "outcome": "refused"
+  },
+  {
+   "attack": "one hidden thought changed, and its commitment",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 48,
+    "visible": 0,
+    "cached": 0,
+    "total": 72
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "two hidden thoughts in another order",
+   "request": "short",
+   "claimed": {
+    "prompt_public": 11,
+    "hidden_system": 13,
+    "hidden_reasoning": 48,
+    "visible": 0,
+    "cached": 0,
+    "total": 72
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another stream_commit signed",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens are not the committed ones"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 477,000 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "a visible token changed",
+   "request": "open",
+   "claimed": {
+    "prompt_public": 12,
+    "hidden_system": 13,
+    "hidden_reasoning": 60,
+    "visible": 20,
+    "cached": 16,
+    "total": 105
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 666,169 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another batch_root",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "fl2_batch: fl2_rejects: NO: line 2 (batch, ): the batch's root is not followed by zeros"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another k2",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens do not complete the client equation"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 615,246 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "fl2_batch: fl2_rejects: NO: line 2281 (open, ): the opened columns do not lead to the root"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another k6",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens do not complete the client equation"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 615,246 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "fl2_batch: fl2_rejects: NO: line 2292 (open, ): the opened columns do not lead to the root"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another weight on the rows",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens do not complete the client equation"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 615,245 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "fl2_batch: fl2_rejects: NO: line 2292 (open, ): the opened columns do not lead to the root"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another weight on the vocabulary",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens do not complete the client equation"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 615,244 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "fl2_batch: fl2_rejects: NO: line 2666 (open, ): the opened columns do not lead to the root"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "the request's value changed",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens do not complete the client equation"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 615,246 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "fl2_batch: fl2_rejects: NO: line 2292 (open, ): the opened columns do not lead to the root"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "scalar_public changed",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens do not complete the client equation"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 615,246 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another request's row",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens do not complete the client equation"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 615,248 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another request's number",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,422 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another request's lid",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another request's number, lid, path and seal",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,422 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another request's place in the list",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the request's own digest is not at its index in the proof's list"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the request's own digest is not at its index in the proof's list"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "public_blocks: digest_not_listed: the proof is not about the request that this client recorded"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another score G, a listed one",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens do not complete the client equation"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 615,246 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "the end's grade changed",
+   "request": "open",
+   "claimed": {
+    "cached": 16,
+    "hidden_reasoning": 60,
+    "hidden_system": 13,
+    "prompt_public": 12,
+    "total": 105,
+    "visible": 20
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the hidden tokens do not complete the client equation"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 806,648 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "temperature 179/256 told as 0",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: temperature_differs: asked 179/256, signed 0/256"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "temperature 179/256 told as 256/256",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: temperature_differs: asked 179/256, signed 256/256"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "another seed",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 502,420 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: seed_derivation: the seed does not follow from both sides' shares"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "the PLONK proof of another batch, this request's digest in its list",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "the PLONK proof of another batch with its own list",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the request's own digest is not at its index in the proof's list"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the request's own digest is not at its index in the proof's list"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "public_blocks: digest_not_listed: the proof is not about the request that this client recorded"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "FL2's proof of another batch",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "public_blocks: digest_not_listed: the proof is not about the request that this client recorded"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "the list of digests shortened",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "the list of digests in another order",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "a digest added to the list",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "the index moved by one",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the request's own digest is not at its index in the proof's list"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the request's own digest is not at its index in the proof's list"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "public_blocks: digest_not_listed: the proof is not about the request that this client recorded"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "the index past the list",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the request's own digest is not at its index in the proof's list"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the request's own digest is not at its index in the proof's list"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "public_blocks: digest_not_listed: the proof is not about the request that this client recorded"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "a true proof said to be of another program",
+   "request": "short",
+   "claimed": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 72,
+    "visible": 0
+   },
+   "layers": {
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "a false count with a valid proof of a guest that checks nothing",
+   "request": "open",
+   "claimed": {
+    "prompt_public": 12,
+    "hidden_system": 13,
+    "hidden_reasoning": 76,
+    "visible": 20,
+    "cached": 16,
+    "total": 121
+   },
+   "layers": {
+    "guest, native": {
+     "verdict": "REJECT",
+     "text": "the request is not the one in the batch"
+    },
+    "guest, SP1": {
+     "verdict": "REJECT",
+     "text": "panics, exit code 1, commits nothing, 666,209 instructions"
+    },
+    "PLONK, native": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "PLONK, WASM": {
+     "verdict": "REJECT",
+     "text": "the PLONK proof does not verify: Pairing check failed"
+    },
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "hidden_proof: hidden_proof_rejected: the PLONK proof does not verify: Pairing check failed"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "counts_differ: hidden_reasoning: billed 76, signed 60, total: billed 121, signed 105"
+    },
+    "PLONK under the lying guest's own key": {
+     "verdict": "ACCEPT",
+     "text": "the proof verifies"
+    }
+   },
+   "outcome": "refused"
+  },
+  {
+   "attack": "a false count, signed by nobody",
+   "request": "open",
+   "claimed": {
+    "prompt_public": 12,
+    "hidden_system": 13,
+    "hidden_reasoning": 61,
+    "visible": 20,
+    "cached": 16,
+    "total": 106
+   },
+   "layers": {
+    "audit": {
+     "verdict": "REJECTED",
+     "text": "stage1: receipt_signature: the signature is not that of the pinned key"
+    },
+    "bill": {
+     "verdict": "REJECTED",
+     "text": "counts_differ: hidden_reasoning: billed 61, signed 60, total: billed 106, signed 105"
+    }
+   },
+   "outcome": "refused"
+  }
+ ],
+ "unsettled": [
+  {
+   "attack": "hidden.plonk cut to 500 bytes on the way",
+   "why": "not an accusation: something is missing or unknown",
+   "layers": {
+    "audit": {
+     "verdict": "FAULT_OR_UNSETTLED",
+     "text": "bundle: bundle_damaged: hidden.plonk is cut or damaged"
+    }
+   }
+  },
+  {
+   "attack": "hidden.plonk cut to 500 bytes by the provider",
+   "why": "not an accusation: something is missing or unknown",
+   "layers": {
+    "audit": {
+     "verdict": "FAULT_OR_UNSETTLED",
+     "text": "hidden_proof: fl2hz_no_verdict: exit code 2: the proof has 500 bytes in place of 964"
+    }
+   }
+  },
+  {
+   "attack": "no hidden.plonk",
+   "why": "not an accusation: something is missing or unknown",
+   "layers": {
+    "audit": {
+     "verdict": "FAULT_OR_UNSETTLED",
+     "text": "bundle: proof_missing: hidden.plonk did not arrive"
+    }
+   }
+  },
+  {
+   "attack": "FL2's proof lost on the way",
+   "why": "not an accusation: something is missing or unknown",
+   "layers": {
+    "audit": {
+     "verdict": "FAULT_OR_UNSETTLED",
+     "text": "bundle: proof_missing: fl2/proof did not arrive"
+    }
+   }
+  },
+  {
+   "attack": "a receipt under a profile that the client never pinned",
+   "why": "not an accusation: something is missing or unknown",
+   "layers": {
+    "audit": {
+     "verdict": "FAULT_OR_UNSETTLED",
+     "text": "stage1: profile_unknown: the receipt names another profile than the pinned one"
+    }
+   }
+  },
+  {
+   "attack": "a receipt under a key that the profile does not list",
+   "why": "not an accusation: something is missing or unknown",
+   "layers": {
+    "audit": {
+     "verdict": "FAULT_OR_UNSETTLED",
+     "text": "stage1: receipt_key_unknown: key '0000000000000000' is not in the pinned profile"
+    }
+   }
+  }
+ ],
+ "changed bytes": {
+  "each byte of the proof": {
+   "PLONK, native": {
+    "tried": 964,
+    "verdicts": {
+     "REJECT": 964
+    },
+    "texts": {
+     "the PLONK proof does not verify: General error: BN254 Group Error: Point is not on curve": 635,
+     "the PLONK proof does not verify: Pairing check failed": 256,
+     "the PLONK proof does not verify: Exit code mismatch": 32,
+     "the PLONK proof does not verify: Vkey root mismatch": 32,
+     "the PLONK proof does not verify: General error: BN254 Field Error: Not a member of the field": 5,
+     "the PLONK proof does not verify: Plonk vkey hash mismatch": 4
+    }
+   },
+   "PLONK, WASM": {
+    "tried": 964,
+    "verdicts": {
+     "REJECT": 964
+    },
+    "texts": {
+     "the PLONK proof does not verify: General error: BN254 Group Error: Point is not on curve": 635,
+     "the PLONK proof does not verify: Pairing check failed": 256,
+     "the PLONK proof does not verify: Exit code mismatch": 32,
+     "the PLONK proof does not verify: Vkey root mismatch": 32,
+     "the PLONK proof does not verify: General error: BN254 Field Error: Not a member of the field": 5,
+     "the PLONK proof does not verify: Plonk vkey hash mismatch": 4
+    }
+   }
+  },
+  "each public value byte": {
+   "PLONK, native": {
+    "tried": 32,
+    "verdicts": {
+     "REJECT": 32
+    },
+    "texts": {
+     "the PLONK proof does not verify: Pairing check failed": 32
+    }
+   },
+   "PLONK, WASM": {
+    "tried": 32,
+    "verdicts": {
+     "REJECT": 32
+    },
+    "texts": {
+     "the PLONK proof does not verify: Pairing check failed": 32
+    }
+   }
+  }
+ }
+}

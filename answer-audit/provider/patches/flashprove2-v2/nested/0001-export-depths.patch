@@ -1,0 +1,50 @@
+What a client needs of a batch whose requests share spans (spec/ENDS.md, section 7): --export-client-inputs of patches/flashprove2/0002 no longer
+refuses a nested layout, and each line gets "depths", a list with the number of shared spans of each of its requests. In a flat layout it is null.
+Readers of 0002's export pass over the new key. The verdict does not depend on it.
+
+Order, on FL2 v0.20.0 (c0b9013):
+  1. git apply patches/flashprove2/0002-export-client-equation-inputs.patch
+  2. git apply patches/flashprove2-v2/nested/0001-export-depths.patch
+The other patches of patches/flashprove2 may go before 1, between or after 2.
+
+diff --git a/verifier/src/export.rs b/verifier/src/export.rs
+index 69d8711..195656e 100644
+--- a/verifier/src/export.rs
++++ b/verifier/src/export.rs
+@@ -5,6 +5,7 @@
+ use crate::field::{F, Field};
+ use crate::hash::{Tag, hash, hex, number};
+ use crate::json::Json;
++use crate::requests::numbers;
+ use crate::{Line, Machine};
+ use std::array::from_fn;
+ 
+@@ -46,10 +47,7 @@ impl Machine {
+     fn equation(&self, lines: &[Line]) -> Equation {
+         let (json, own) = (&lines[0].json, lines[0].json["out"].text());
+         let (rows, vocabulary, marked) = (json["rows"].size(), json["vocabulary"].size(), json.or("marked", false));
+-        assert!(
+-            json.get("depths").is_none() && json["w"].get("b").is_some(),
+-            "only requests of one piece without shared turns"
+-        );
++        assert!(json["w"].get("b").is_some(), "only requests of one piece");
+         let sums = || lines.iter().map(|line| &line.json).filter(|x| x.get("dims").is_some());
+         // The sum that reads the client's numbers from this place on, and its other operands.
+         let reading = |place: usize, among: usize| {
+@@ -121,12 +119,15 @@ impl Machine {
+         for lines in client.chunk_by(|_, next| next.op != "input") {
+             crate::move_to(&lines[0].place);
+             let (json, found) = (&lines[0].json, self.equation(lines));
++            // In a nested layout, how many spans of its ancestors each number's request shares.
++            let depths = json.get("depths").map(|spot| self.memory.shared_of("list", spot, numbers(json).len()).read());
++            let depths = depths.map_or("null".into(), |x| format!("{:?}", Vec::from_iter(x.iter().map(|x| x.0))));
+             self.try_out(lines, &found);
+             let [first, count, rows, vocabulary] = ["first", "count", "rows", "vocabulary"].map(|key| json[key].size());
+             let or_null = |x: Option<usize>| x.map_or("null".into(), |x| x.to_string());
+             let listed = [0, 1].map(|i| self.header["listed"].list()[i].size());
+             all.push(format!(
+-                "{{\"first\":{first},\"count\":{count},\"rows\":{rows},\"vocabulary\":{vocabulary},\"spans\":{},\"start\":{},\"marked\":{},\
++                "{{\"first\":{first},\"count\":{count},\"rows\":{rows},\"vocabulary\":{vocabulary},\"spans\":{},\"depths\":{depths},\"start\":{},\"marked\":{},\
+                 \"closing_lag\":{},\"listed\":{listed:?},\"k\":{},\"rh\":{},\"rl\":{},\"wh\":{},\"wl\":{},\"values\":{}}}",
+                 json.or("spans", 1usize),
+                 or_null(json.get("start").map(Json::size)),

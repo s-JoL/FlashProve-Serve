@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src data:">
+<title>Checking a bill for tokens you cannot see</title>
+<meta name="description" content="One API request, its bill, and two proofs of the hidden token counts, checked in the browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/page.mjs"></script>
+</head>
+<body>
+<main>
+  <p id="draft" class="notice" hidden></p>
+  <header>
+    <h1><span id="returned">Nothing visible came back.</span> <span id="billed">Hidden tokens were billed.</span></h1>
+    <p class="lead">The system prompt is secret. Check the bill.</p>
+    <p id="story"></p>
+    <p>The provider sent two proofs along with the bill. This page checks both of them here, in your browser, and sends nothing anywhere.</p>
+    <noscript><p class="notice">The checks are JavaScript and WebAssembly, so this page needs scripts.</p></noscript>
+  </header>
+
+  <section aria-labelledby="record-title">
+    <h2 id="record-title">What you sent and got back</h2>
+    <dl class="record">
+      <dt>Question</dt><dd id="question"></dd>
+      <dt>Reply</dt><dd id="reply"></dd>
+      <dt>Ended</dt><dd id="ended"></dd>
+      <dt>Settings</dt><dd id="settings"></dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="bill-title">
+    <h2 id="bill-title">What the provider bills</h2>
+    <div id="bar" class="bar" role="img"></div>
+    <table>
+      <thead><tr><th scope="col">Tokens</th><th scope="col">Billed</th><th scope="col">Signed</th><th scope="col">Counted here</th></tr></thead>
+      <tbody id="fields"></tbody>
+    </table>
+    <p class="small">The check below fills the last column. It counts the public tokens in your own record. The two hidden lengths stand in the provider's signed receipt, and count only once the proofs confirm them.</p>
+  </section>
+
+  <section aria-labelledby="check-title">
+    <h2 id="check-title">Check the bill</h2>
+    <p><strong>The first proof</strong> comes from FlashProve 2, Anthropic's proof system for language models. It covers a batch of requests and shows how close each reply is to the choices of one fixed model. The tokens of your request are in it too, but only under a hash.</p>
+    <p><strong>The second proof</strong> comes from FlashProve-Serve and has <span id="proof-size">964</span> bytes. It shows that the hidden tokens under that hash have exactly the billed lengths, without showing the tokens.</p>
+    <div class="actions">
+      <button type="button" id="verify" class="primary" aria-disabled="true">Check the bill</button>
+      <span id="loading" class="small" role="status">Loading both verifiers…</span>
+    </div>
+    <div role="group" aria-labelledby="attacks-label" class="ways">
+      <p id="attacks-label" class="small">Or cheat first. Each button changes the evidence as a dishonest provider could, and runs the same checks on it.</p>
+      <div id="attacks" class="buttons"></div>
+    </div>
+    <div role="group" aria-labelledby="accident-label" class="ways">
+      <p id="accident-label" class="small">Or let something go missing, which is no proof of fraud.</p>
+      <div id="accident" class="buttons"></div>
+    </div>
+    <div id="result" class="result" role="status">
+      <svg class="icon" aria-hidden="true"><use href="#waiting"></use></svg>
+      <div><strong id="verdict">Not checked yet</strong><p id="summary">The checks that will run are listed below.</p></div>
+    </div>
+    <ol id="steps" class="steps"></ol>
+    <p class="small">Every time is measured here and now, from your click. Loading is not in it. The verifiers run beside each other in threads of their own, so the rows overlap, as the thin bars show, and do not add up to the total.</p>
+  </section>
+
+  <section aria-labelledby="meaning-title" class="columns">
+    <h2 id="meaning-title">What this shows, and what it does not</h2>
+    <div>
+      <h3>If every check passes</h3>
+      <ul>
+        <li>The hidden tokens exist in exactly the billed numbers, and they are tokens of the same request that FlashProve 2 proved. One token more, less or elsewhere is another statement, and the proof does not cover it.</li>
+        <li>The hidden reasoning holds no end mark and no stop token, and the hidden system prompt holds no control token at all. So neither can swallow visible text or a made-up turn.</li>
+        <li>The hidden system prompt is a version whose commitment stood in the profile that you pinned before the request.</li>
+        <li>You learn the lengths of the hidden parts and commitments to them. The proof is zero-knowledge and tells nothing else about their text.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What stays open</h3>
+      <ul>
+        <li id="toy">The model here is a toy, a small network made for tests that recites a fixed script. It is not a language model. FlashProve 2's own audit gives its key about 12 bits of security, which is far too few for real use, and its verifier prints TOY UNCERTIFIED.</li>
+        <li>FlashProve 2 scores a reply as a whole. Under its unmodified rules hidden reasoning shares that score with the visible tokens, so long reasoning can dilute the evidence on a short visible reply. A hidden system prompt takes no share.</li>
+        <li>The score is a statistical bound. Slight changes of the model, such as some 4-bit weights, can stay below what it detects.</li>
+        <li>FlashProve 2 names the model's weights by a commitment. Which model stands behind it, someone you trust must tell you.</li>
+        <li>Cached tokens are a signed claim. No proof covers them.</li>
+        <li>Nothing here says that the hidden reasoning was useful, or what the system prompt demands.</li>
+        <li>The hidden part rests on PLONK over the curve BN254. In December 2026 the Ethereum Foundation <a href="https://blog.ethereum.org/2026/12/06/bn254-security-warning">advised</a> to treat that curve as insecure. No attack is public, but whoever had one could forge this proof. The hidden tokens would stay hidden.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="repeat-title">
+    <h2 id="repeat-title">Repeat it without this page</h2>
+    <pre tabindex="0">node demo/test.mjs
+
+cp -R demo/data audit
+fl2serve verify --profile audit/profile \
+  --fl2-verifier VERIFIER --fl2hz FL2HZ \
+  audit/record audit/bundle</pre>
+    <p>The first command runs this page's own modules without a browser. The last is our Python client with both verifiers compiled for your machine. It also needs <code>tokenizer.json</code> and <code>tokenizer_config.json</code> of DeepSeek-R1-Distill-Llama-8B in <code>audit/profile</code>, and checks them against the hashes there.</p>
+    <p><a href="fl2/verifier.wasm">verifier.wasm</a> is FlashProve 2's verifier with two small patches of ours, one that lets it run in a browser and one that lets it write down the public numbers of the equation. It is not among the builds that Anthropic published, so trust ours or build it from the patches. It and <a href="fl2/run.mjs">run.mjs</a>, which is unchanged, are under the <a href="fl2/LICENSE">Apache License 2.0</a> (<a href="fl2/NOTICE">notices</a>).</p>
+    <details><summary>All files that the checks read</summary><ul id="files" class="files"></ul></details>
+  </section>
+</main>
+
+<svg hidden>
+  <symbol id="passed" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></symbol>
+  <symbol id="failed" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="unsettled" viewBox="0 0 16 16"><path d="M8 3v6M8 12v.5"/></symbol>
+  <symbol id="skipped" viewBox="0 0 16 16"><path d="M4 8h8"/></symbol>
+  <symbol id="waiting" viewBox="0 0 16 16"><circle cx="8" cy="8" r="1.2"/></symbol>
+</svg>
+</body>
+</html>

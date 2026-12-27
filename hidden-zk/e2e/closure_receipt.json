@@ -1,0 +1,136 @@
+{
+ "what": "one FL2 v0.20.0 batch of a toy model with DeepSeek-R1's vocabulary, proved by its unmodified CPU prover, and each client's checks",
+ "caveat": "a toy key: about 12 bits of soundness by FL2's own audit, and weights that say one scripted answer. No PLONK proof is part of this file",
+ "host": "mac",
+ "utc": "2026-12-23T17:22:49Z",
+ "system": "macOS-27.2.1-arm64-arm-64bit",
+ "command": "python hidden-zk/e2e/closure.py check tmp/fl2-patches/verifier-mac tmp/e2e-example mac hidden-zk/e2e/closure_receipt.json",
+ "values": "measured, all of them. The prover's are of its own machine",
+ "prover": {
+  "utc": "2026-12-23T17:22:17Z",
+  "system": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "cores": 28,
+  "requests": 4,
+  "proof_bytes": 2028722,
+  "seconds": {
+   "waited": 0.0,
+   "prove": 138.67,
+   "verify twice and export": 0.08,
+   "reference": 4.27
+  },
+  "largest_process_gb": 9.73
+ },
+ "sha256": {
+  "verifier": "3a798a1d5e4c42dc0e52b3b90124bb4cb74746cfbaf383d9c316883feb4cb571",
+  "proof": "87f80e1ca09495936b3eb39a06a7f36e8e61725bcbdc8e7eb1f550116bf8e7ec",
+  "kit's program": "0559a96dc3775f130acc88bcb16ffddc1c37ce2546053d44ce88daa50804d111",
+  "export.json": "a14d756fba01752c8d1c4c5dad59fe05bf472cc6309e91e644f250bff4795a44",
+  "hidden.hzin": "4f2d8ef690f0fc420fbcd9b9d3f0cfca8043f2d3cc15081fdaf046d2b3d718f9"
+ },
+ "guest's committed value by reference.py": "e29841b214bce473e5cbd85f789ae7d87a62c616d4a5415cf543a0eef311807a",
+ "clients": {
+  "plain": {
+   "usage": {
+    "cached": 0,
+    "hidden_reasoning": 0,
+    "hidden_system": 0,
+    "prompt_public": 11,
+    "total": 51,
+    "visible": 40
+   },
+   "finish_reason": "length",
+   "score": [
+    0,
+    0,
+    0
+   ],
+   "temperature_256ths": 179,
+   "FL2's verdict": "YES TOY UNCERTIFIED: 2028722 bytes, 4 checks, 1 requests, 0.1 s",
+   "seconds of FL2's verifier, wall clock": 0.075
+  },
+  "system": {
+   "usage": {
+    "cached": 0,
+    "hidden_reasoning": 0,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 104,
+    "visible": 80
+   },
+   "finish_reason": "stop",
+   "score": [
+    0,
+    0,
+    1
+   ],
+   "temperature_256ths": 0,
+   "FL2's verdict": "YES TOY UNCERTIFIED: 2028722 bytes, 4 checks, 0 requests, 0.1 s",
+   "seconds of FL2's verifier, wall clock": 0.068,
+   "digest": "312acea3156ae7375858bd53c79d7920bf9f4a439e41ed077c73ca86ff97c474",
+   "place among the proof's digests": 0,
+   "seconds of reference.py": 0.436
+  },
+  "think": {
+   "usage": {
+    "cached": 0,
+    "hidden_reasoning": 48,
+    "hidden_system": 0,
+    "prompt_public": 11,
+    "total": 59,
+    "visible": 0
+   },
+   "finish_reason": "length",
+   "score": [
+    0,
+    0,
+    0
+   ],
+   "temperature_256ths": 179,
+   "FL2's verdict": "YES TOY UNCERTIFIED: 2028722 bytes, 4 checks, 0 requests, 0.1 s",
+   "seconds of FL2's verifier, wall clock": 0.066,
+   "digest": "c386ef045ceacb99c8c4006fb043f841171531ea1813a621006956dbfc971dd2",
+   "place among the proof's digests": 1,
+   "seconds of reference.py": 0.258
+  },
+  "both": {
+   "usage": {
+    "cached": 0,
+    "hidden_reasoning": 60,
+    "hidden_system": 13,
+    "prompt_public": 11,
+    "total": 104,
+    "visible": 20
+   },
+   "finish_reason": "stop",
+   "score": [
+    0,
+    0,
+    1
+   ],
+   "temperature_256ths": 179,
+   "FL2's verdict": "YES TOY UNCERTIFIED: 2028722 bytes, 4 checks, 0 requests, 0.1 s",
+   "seconds of FL2's verifier, wall clock": 0.066,
+   "digest": "69add7252fec1988a6fbdc011d4f64bbfacd044053fae46d6497deea51530269",
+   "place among the proof's digests": 2,
+   "seconds of reference.py": 0.436
+  }
+ },
+ "changes to the guest's input": {
+  "scalar_public": "refused, the equation does not hold",
+  "value": "refused, the equation does not hold",
+  "lid": "refused, the seal does not lead to the root",
+  "row or number": "refused, the seal does not lead to the root",
+  "seed": "refused, the seal does not lead to the root",
+  "context alone changes the digest": "another digest",
+  "name": "refused, the seal does not lead to the root",
+  "salt": "refused, the seal does not lead to the root",
+  "mask": "refused, the seal does not lead to the root",
+  "blind": "refused, the seal does not lead to the root",
+  "commitment's salt": "refused, the commitment to system does not open",
+  "a hidden token": "refused, the commitment to system does not open",
+  "path": "refused, the seal does not lead to the root",
+  "k2": "refused, not a request block of this batch",
+  "a weight on the rows": "refused, not a request block of this batch",
+  "root": "refused, not a request block of this batch"
+ }
+}

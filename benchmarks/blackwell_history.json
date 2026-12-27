@@ -1,0 +1,714 @@
+{
+  "revision": "0b3c302e3a84a1da87de512d7c0c861d451d81b1",
+  "source_sha256": {
+    "benchmarks/v2_deep_chats.json": "4f6fad2b348daef68ec8a2cddc3c20f38291a10a0b742fc37d37e68ecd019b2c",
+    "benchmarks/v2_real_negative_matrix.json": "752e4c03a9f2e8fa6ff181a3c93a6b874e548542652a81d505500f47ce22602f",
+    "benchmarks/v2_live_service.json": "dc388979ca2f08cc183e1895bbd3a9e2912c3985eab86d03f1fa970289858b9a",
+    "benchmarks/v2_long_context.json": "c15fe6954e9ed1b6e83f47ada91731279ded89ffff9b5a9bf294b38e6b321d8d",
+    "benchmarks/v2_qknorm_qwen3_bench.json": "47ccd44fbef098997e38d244549743b0b414d383abc162f11091f67810c21ded"
+  },
+  "scope": "Historical measurements only. Single RTX PRO 6000 Blackwell, ECC off, research keys. No raw transcripts or proof bundles included.",
+  "workload": "Two chats about one document, of 16 and of 32 turns, from vLLM to the client's verdict. The client had pinned the profile with the key ahead of the first question, each question was asked once, and each chat is one FL2 batch and one PLONK proof. DeepSeek-R1-Distill-Llama-8B, all 32 layers, T = 179/256, one RTX PRO 6000 Blackwell, 24 December 2026.",
+  "chats": [
+    {
+      "turns": 16,
+      "verdict": "VERIFIED",
+      "tokens": {
+        "cached": 20480,
+        "hidden_reasoning": 5176,
+        "hidden_system": 1264,
+        "prompt_public": 21272,
+        "total": 28090,
+        "visible": 378
+      },
+      "turn_lengths": [
+        1384,
+        1474,
+        1566,
+        1575,
+        1376,
+        2122,
+        1745,
+        1685,
+        1659,
+        1564,
+        1632,
+        2121,
+        2279,
+        1934,
+        2019,
+        1955
+      ],
+      "visible": [
+        31,
+        17,
+        27,
+        44,
+        16,
+        69,
+        16,
+        12,
+        11,
+        10,
+        22,
+        29,
+        20,
+        18,
+        11,
+        25
+      ],
+      "nested": {
+        "rows": 8096,
+        "spans": 253,
+        "trees": 1,
+        "turns of each tree": [
+          16
+        ],
+        "spans of each tree": [
+          253
+        ],
+        "batches": 1,
+        "room": "to8K, 2 slots of 8,191 rows",
+        "rows shared, by turn": [
+          0,
+          1088,
+          1152,
+          1152,
+          1216,
+          1280,
+          1312,
+          1376,
+          1408,
+          1440,
+          1440,
+          1472,
+          1536,
+          1568,
+          1600,
+          1632
+        ]
+      },
+      "flat": {
+        "rows": 28768,
+        "spans": 899,
+        "batches in to8K": 2,
+        "batches in the shortest room for each turn": {
+          "4096": 2
+        }
+      },
+      "comparison": {
+        "nested": {
+          "batches": {
+            "8191": 1
+          },
+          "requests": 16,
+          "receipts": 16,
+          "seconds": 59.7,
+          "gpu_wh": 6.34,
+          "proof_bytes": 14736938,
+          "filled": [
+            0.494
+          ],
+          "seconds of each": [
+            59.716
+          ],
+          "crowded": 0,
+          "starts of the prover": 1,
+          "whole starts, with loading and FL2's trials, s": 201.6
+        },
+        "every turn alone, in the shortest room": {
+          "batches": {
+            "4096": 2
+          },
+          "requests": 16,
+          "receipts": 16,
+          "seconds": 83.3,
+          "gpu_wh": 8.76,
+          "proof_bytes": 29698644,
+          "filled": [
+            0.973,
+            0.783
+          ],
+          "seconds of each": [
+            41.713,
+            41.602
+          ],
+          "crowded": 0,
+          "starts of the prover": 1,
+          "whole starts, with loading and FL2's trials, s": 185.9,
+          "times the seconds of nested": 1.4,
+          "times the gpu_wh of nested": 1.38
+        }
+      },
+      "service_fl2": {
+        "batch, s": 59.59,
+        "whole start, with loading and FL2's two trials, s": 201.13,
+        "gpu_wh of the whole start": 19.48,
+        "proof_bytes": 14740570,
+        "waited for the locks, s": 875.73,
+        "ecc": false
+      },
+      "service_plonk": {
+        "proving_wall_s": 287.5,
+        "gpu_wh": 7.26,
+        "proof_bytes": 964,
+        "instructions": 18384338,
+        "peak_vram_gb": 28.0,
+        "peak_container_ram_gb": 86.5,
+        "program_key": "0x00420475f31785ac5a89aa5190f5ac90b2327357438615a531e39c9a2f18a385"
+      },
+      "client": {
+        "whole chat on the node, s": 32.2,
+        "whole chat on the Mac, s": 24.2,
+        "machines": {
+          "node": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+          "mac": "macOS-27.2.1-arm64-arm-64bit-Mach-O, Apple M1"
+        }
+      },
+      "controls": {
+        "on the Mac": {
+          "one bit of the FL2 proof": {
+            "verdict": "REJECTED",
+            "reasons": [
+              "fl2_rejects, by 16 turns"
+            ]
+          },
+          "one bit of the PLONK proof": {
+            "verdict": "REJECTED",
+            "reasons": [
+              "hidden_proof_rejected, by 16 turns"
+            ]
+          },
+          "one bit of the slot layout": {
+            "verdict": "REJECTED",
+            "reasons": [
+              "fl2_rejects, by 16 turns"
+            ]
+          },
+          "a word in an earlier question of the last turn": {
+            "verdict": "REJECTED",
+            "reasons": [
+              "turn 15: request_differs, digest_not_listed"
+            ]
+          },
+          "two turns with each other's proof bundle": {
+            "verdict": "FAULT_OR_UNSETTLED",
+            "reasons": [
+              "turn 1 and turn 2: bundle_of_another_request"
+            ]
+          },
+          "the same, each bundle under the other's name": {
+            "verdict": "REJECTED",
+            "reasons": [
+              "turn 1: score_not_listed",
+              "turn 2: digest_not_listed"
+            ]
+          },
+          "a turn in the middle left out": {
+            "verdict": "FAULT_OR_UNSETTLED",
+            "reasons": [
+              "turn_missing"
+            ]
+          },
+          "the last turn's proof bundle missing": {
+            "verdict": "FAULT_OR_UNSETTLED",
+            "reasons": [
+              "turn 15: bundle_missing"
+            ]
+          }
+        },
+        "on the node": "the same verdicts",
+        "a challenge that leaves one turn out, at the gateway": {
+          "turn left out": 8,
+          "status": 422,
+          "code": "chat_incomplete",
+          "message": "a chat is audited whole, and some of its turns are not named",
+          "names the missing turn": true
+        }
+      }
+    },
+    {
+      "turns": 32,
+      "verdict": "VERIFIED",
+      "tokens": {
+        "cached": 48448,
+        "hidden_reasoning": 8423,
+        "hidden_system": 2528,
+        "prompt_public": 47902,
+        "total": 59483,
+        "visible": 630
+      },
+      "turn_lengths": [
+        1284,
+        1339,
+        1335,
+        1586,
+        1438,
+        1417,
+        1637,
+        1606,
+        1641,
+        1556,
+        1659,
+        1723,
+        1580,
+        1849,
+        1672,
+        1892,
+        1796,
+        1943,
+        1743,
+        2040,
+        1919,
+        1891,
+        2418,
+        2149,
+        2169,
+        2097,
+        2086,
+        2201,
+        2963,
+        2197,
+        2260,
+        2397
+      ],
+      "visible": [
+        17,
+        12,
+        12,
+        53,
+        32,
+        12,
+        12,
+        11,
+        14,
+        13,
+        33,
+        20,
+        24,
+        24,
+        17,
+        23,
+        11,
+        17,
+        8,
+        23,
+        14,
+        34,
+        72,
+        13,
+        18,
+        12,
+        13,
+        16,
+        0,
+        19,
+        18,
+        13
+      ],
+      "nested": {
+        "rows": 14624,
+        "spans": 457,
+        "trees": 2,
+        "turns of each tree": [
+          16,
+          16
+        ],
+        "spans of each tree": [
+          201,
+          256
+        ],
+        "batches": 1,
+        "room": "to8K, 2 slots of 8,191 rows",
+        "rows shared, by turn": [
+          0,
+          1088,
+          1120,
+          1152,
+          1152,
+          1216,
+          1280,
+          1280,
+          1312,
+          1344,
+          1344,
+          1376,
+          1408,
+          1440,
+          1472,
+          1504,
+          0,
+          1568,
+          1600,
+          1632,
+          1632,
+          1664,
+          1696,
+          1728,
+          1824,
+          1856,
+          1856,
+          1888,
+          1920,
+          1952,
+          1952,
+          1984
+        ]
+      },
+      "flat": {
+        "rows": 60864,
+        "spans": 1902,
+        "batches in to8K": 4,
+        "batches in the shortest room for each turn": {
+          "4096": 4
+        }
+      },
+      "comparison": {
+        "nested": {
+          "batches": {
+            "8191": 1
+          },
+          "requests": 32,
+          "receipts": 32,
+          "seconds": 59.7,
+          "gpu_wh": 6.33,
+          "proof_bytes": 14734362,
+          "filled": [
+            0.893
+          ],
+          "seconds of each": [
+            59.707
+          ],
+          "crowded": 0,
+          "starts of the prover": 1,
+          "whole starts, with loading and FL2's trials, s": 204.5
+        },
+        "every turn alone, in the shortest room": {
+          "batches": {
+            "4096": 4
+          },
+          "requests": 32,
+          "receipts": 32,
+          "seconds": 166.4,
+          "gpu_wh": 17.57,
+          "proof_bytes": 59405656,
+          "filled": [
+            0.934,
+            0.982,
+            0.967,
+            0.832
+          ],
+          "seconds of each": [
+            41.619,
+            41.545,
+            41.64,
+            41.571
+          ],
+          "crowded": 0,
+          "starts of the prover": 1,
+          "whole starts, with loading and FL2's trials, s": 270.1,
+          "times the seconds of nested": 2.79,
+          "times the gpu_wh of nested": 2.78
+        }
+      },
+      "service_fl2": {
+        "batch, s": 59.61,
+        "whole start, with loading and FL2's two trials, s": 199.4,
+        "gpu_wh of the whole start": 19.5,
+        "proof_bytes": 14733866,
+        "waited for the locks, s": 1078.09,
+        "ecc": false
+      },
+      "service_plonk": {
+        "proving_wall_s": 282.6,
+        "gpu_wh": 7.18,
+        "proof_bytes": 964,
+        "instructions": 32858599,
+        "peak_vram_gb": 28.1,
+        "peak_container_ram_gb": 85.7,
+        "program_key": "0x00420475f31785ac5a89aa5190f5ac90b2327357438615a531e39c9a2f18a385"
+      },
+      "client": {
+        "whole chat on the node, s": 60.2,
+        "whole chat on the Mac, s": 54.0,
+        "machines": {
+          "node": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+          "mac": "macOS-27.2.1-arm64-arm-64bit-Mach-O, Apple M1"
+        }
+      },
+      "controls": {
+        "on the Mac": {
+          "one bit of the FL2 proof": {
+            "verdict": "REJECTED",
+            "reasons": [
+              "fl2_rejects, by 32 turns"
+            ]
+          },
+          "one bit of the PLONK proof": {
+            "verdict": "REJECTED",
+            "reasons": [
+              "hidden_proof_rejected, by 32 turns"
+            ]
+          },
+          "one bit of the slot layout": {
+            "verdict": "REJECTED",
+            "reasons": [
+              "fl2_rejects, by 32 turns"
+            ]
+          },
+          "a word in an earlier question of the last turn": {
+            "verdict": "REJECTED",
+            "reasons": [
+              "turn 31: request_differs, digest_not_listed"
+            ]
+          },
+          "two turns with each other's proof bundle": {
+            "verdict": "FAULT_OR_UNSETTLED",
+            "reasons": [
+              "turn 1 and turn 2: bundle_of_another_request"
+            ]
+          },
+          "the same, each bundle under the other's name": {
+            "verdict": "REJECTED",
+            "reasons": [
+              "turn 1 and turn 2: score_not_listed"
+            ]
+          },
+          "a turn in the middle left out": {
+            "verdict": "FAULT_OR_UNSETTLED",
+            "reasons": [
+              "turn_missing"
+            ]
+          },
+          "the last turn's proof bundle missing": {
+            "verdict": "FAULT_OR_UNSETTLED",
+            "reasons": [
+              "turn 31: bundle_missing"
+            ]
+          }
+        },
+        "on the node": "the same verdicts",
+        "a challenge that leaves one turn out, at the gateway": {
+          "turn left out": 16,
+          "status": 422,
+          "code": "chat_incomplete",
+          "message": "a chat is audited whole, and some of its turns are not named",
+          "names the missing turn": true
+        }
+      }
+    }
+  ],
+  "disclosures": [
+    "The key is for one card and --unkept: its bits are of FL2's own audit, and no Lean theorem covers it.",
+    "The card's ECC is off. FL2's verifier checked each proof before it left.",
+    "Gateway, provers and the first client ran on one node; the second check ran on a Mac from the client's files alone.",
+    "The document, the questions and the hidden system prompt are ours. `cached` in a bill is the provider's word.",
+    "The questions and the system prompt were settled ahead of the recording, in trials with a 4-bit copy of the model on a Mac. Those trials have no receipts and are in no figure here.",
+    "Turn 28 of the longer chat, counted from 0, spent its 1,000 tokens on its thought and was cut: the customer saw nothing, and the proof and the bill cover those tokens.",
+    "Some answers are wrong, counted from 0 as well. The shorter chat's turns 2 and 15 miss a day and count one deposit in place of two; the longer chat's turns 3, 4 and 22 get an hour, an hour and a price wrong, and its turn 5 says that the note doesn't tell what it tells.",
+    "Other jobs of this project used the node's CPUs and memory during the PLONK proofs, and the container's RAM counts them. Their seconds are of one run each.",
+    "The batches of the comparison were proved once more by bench.py, apart from the service, from the same tokens. `nested` there repeats the batch of the service."
+  ],
+  "limits": {
+    "turns of a chat": "no number is set in the guest or in the client; the gateway takes 256 requests in a challenge",
+    "size of a chat": "the gateway proves a chat in one FL2 batch or not at all: two trees of 256 spans each in to8K, 16,384 rows with the safeguard's questions and the padding"
+  },
+  "controls": {
+    "controls": 16,
+    "controls accepted at every layer": 16,
+    "claims": 64,
+    "refused": 64,
+    "unsettled": 0,
+    "falsely accepted": 0,
+    "claims by group": {
+      "a token of a shared ancestor": 5,
+      "a turn's own rows": 3,
+      "forged sharing": 7,
+      "another chat": 4,
+      "another turn": 1,
+      "a bill moved between turns, both receipts signed anew": 5,
+      "a bill moved between turns, in the invoice alone": 1,
+      "one bit": 38
+    },
+    "claims that FL2's verifier refuses on the batch alone": 31
+  },
+  "controls_scope": [
+    "The key is --unkept: its bits come from FL2's own audit, and no Lean theorem covers a key for one card.",
+    "The card's ECC was off. FL2's verifier checked each proof before it left.",
+    "The chats are older than the key. Their receipts name a profile without one, so the client took the key's pins from a file of its own (engine/nested/audit.py).",
+    "Gateway, provers and client ran on one node, the client on its own records and the bundles alone. Another workload shared the node, though never the card.",
+    "A refusal is a client's REJECTED: a check ran on complete material and failed.",
+    "The table tests statements, encodings and checks with real proofs. It is no measure of FL2's or SP1's soundness."
+  ],
+  "service": {
+    "served": {
+      "requests": 102,
+      "of them eight at a time from vLLM": 100,
+      "while the challenge was queued": 1,
+      "by a bf16 process on the CPU behind the drain": 1,
+      "seconds from the first to the last of the 100": 60,
+      "temperature": "0.7, 179/256",
+      "tokens": {
+        "cached": 7552,
+        "hidden_reasoning": 22769,
+        "hidden_system": 11934,
+        "prompt_public": 1911,
+        "total": 40236,
+        "visible": 3622
+      },
+      "median reply": 252.5,
+      "finish_reason": {
+        "length": 1,
+        "stop": 101
+      }
+    },
+    "verdicts": "6 of 6 VERIFIED by the customer's own client (their report of 24 December, 17:12 CST)",
+    "failed attempts": [
+      {
+        "attempts": 2,
+        "code": "fl2_shares_too_much",
+        "cause": "The key nests. FL2's run/prove.py took five requests without a chat for turns of one, and they shared the rows of their system prompt. Version 1's guest has no statement for that, and the gateway let nothing out",
+        "mend": "prove_site.py names single requests apart (commit 7ec3c61)"
+      },
+      {
+        "attempts": 1,
+        "code": "hidden_zk_failed",
+        "cause": "Another job of ours, FL2's run/setup.py for Qwen3-4B, kept 642 MiB of the card while it waited for the card's lock. The PLONK runner takes no shared card",
+        "mend": "commit_site.sh holds the lock for as long as run/setup.py lives"
+      }
+    ],
+    "limits": [
+      "One evening, one customer, short questions, eight at a time. No load test.",
+      "vLLM and FL2's prover don't fit on this card together. New questions behind the drain went to a process on the CPU, which is slow.",
+      "The key is --unkept, and the card's ECC is off."
+    ],
+    "draw": "5 of the 100, drawn by the client",
+    "first_challenge_s": 814
+  },
+  "context": {
+    "single": {
+      "stage 1": "VERIFIED",
+      "finish_reason": "stop",
+      "tokens": {
+        "cached": 0,
+        "hidden_reasoning": 447,
+        "hidden_system": 83,
+        "prompt_public": 7207,
+        "total": 7791,
+        "visible": 54
+      },
+      "seconds to serve": 6.41
+    },
+    "verdict": "VERIFIED",
+    "chat": "VERIFIED",
+    "previous_failure": "One hidden token of its third turn was 3,775. The key gives this token and the word No (2,822) each other's number, and the service used the checkpoint's",
+    "repair": {
+      "turns": [
+        "VERIFIED",
+        "VERIFIED",
+        "VERIFIED",
+        "VERIFIED"
+      ],
+      "change": "The whole service uses the key's numbers (engine/numbered.py). The chat above was asked behind it, and each of its turns holds token 3,775",
+      "prevalence": {
+        "tokens": [
+          2822,
+          3775
+        ],
+        "requests": 320,
+        "that hold one": 35,
+        "in their own hidden reasoning": 14,
+        "chats": 62,
+        "chats that hold one": 10
+      }
+    }
+  },
+  "qwen3_4b": {
+    "what": "one request to Qwen3-4B in vLLM through the gateway, with a hidden system prompt and hidden reasoning; the profile was pinned before the question",
+    "verdict": "VERIFIED",
+    "tokens": {
+      "cached": 0,
+      "hidden_reasoning": 163,
+      "hidden_system": 104,
+      "prompt_public": 22,
+      "total": 331,
+      "visible": 42
+    },
+    "score": {
+      "G": 1332,
+      "K": 0,
+      "E": 1,
+      "exact": false,
+      "says_nothing": false,
+      "mean_gap_nats_at_most": 0.0063
+    },
+    "limits": [
+      "The key is --unkept: its bits are of FL2's own audit, and no Lean theorem covers one card or the nested layout.",
+      "The card's ECC is off. A flipped bit can spoil a proof, which the check behind it finds. PROVE_WITHOUT_ECC=1 lets the patched prover take such a card.",
+      "The key has one room of 1,024 tokens a request, 996 of them for prompt and reply. Longer requests need another key, and one-card keys of int_general end at 8,191.",
+      "The site gives tokens 2753 (\"No\") and 3775 (\".Point\") each other's number, because FL2's safeguard has a fixed all-clear word. A service in the checkpoint's numbers can't prove requests that hold either, and one in the key's numbers can (engine/numbered.py)."
+    ],
+    "swapped": {
+      "what": "the same later on, with service and client in the key's numbers (engine/numbered.py). The reply holds the word No",
+      "verdict": "VERIFIED",
+      "tokens": {
+        "cached": 0,
+        "hidden_reasoning": 106,
+        "hidden_system": 104,
+        "prompt_public": 25,
+        "total": 283,
+        "visible": 48
+      },
+      "score": {
+        "G": 2256,
+        "K": 0,
+        "E": 1,
+        "exact": false,
+        "says_nothing": false,
+        "mean_gap_nats_at_most": 0.0143
+      }
+    },
+    "gpu_comparison": {
+      "rows24": {
+        "verdict": "NEAR",
+        "tokens": 24552,
+        "the integers": {
+          "gap, 99.5th percentile": 0.07388,
+          "KL": 0.0007364,
+          "other first choice": 0.005661
+        },
+        "bf16": {
+          "gap, 99.5th percentile": 0.06947,
+          "KL": 0.0005658,
+          "other first choice": 0.005336
+        }
+      },
+      "rows24, a kernel without 0005": {
+        "verdict": "TOO FAR",
+        "tokens": 24552,
+        "the integers": {
+          "gap, 99.5th percentile": 0.9957,
+          "KL": 0.7362,
+          "other first choice": 0.2327
+        },
+        "bf16": {
+          "gap, 99.5th percentile": 0.06947,
+          "KL": 0.0005658,
+          "other first choice": 0.005336
+        }
+      }
+    },
+    "batch": {
+      "what": "63 replies of Qwen3-4B, recorded in vLLM through the gateway, as one batch, proved 5 times in one start of the prover. FL2's fillers take the places that are left",
+      "requests": 63,
+      "prompt_tokens": 9267,
+      "reply_tokens": 21778,
+      "seconds": {
+        "median": 61.934,
+        "least": 61.915,
+        "most": 61.962,
+        "n": 5
+      }
+    }
+  }
+}

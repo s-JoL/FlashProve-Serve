@@ -1,13 +1,9 @@
-FlashProve Serve
+FlashProve-Serve
 Copyright 2026 FlashProve Serve contributors
 
-An independent project. FlashProve 2 is a project of Anthropic PBC. The
-included patches and verifier builds modify upstream code for client
-exports, WebAssembly, GPU support, model support and shared chat prefixes.
-Upstream copyright and third-party notices are in demo/fl2/NOTICE.
-See also demo/fl2/THIRD_PARTY.md and demo/notices/RUST.txt.
+Independent of Anthropic PBC. Includes parts of FlashProve 2, copyright
+2026 Anthropic PBC, and modifications for client verification, model
+conversion and WebAssembly. See demo/fl2/NOTICE and THIRD_PARTY.md.
 
 Built with Llama
 Llama 3.1 is licensed under the Llama 3.1 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
-DeepSeek-R1-Distill-Llama-8B tokenizer assets are accompanied by the
-DeepSeek and Llama terms in demo/notices/. No model weights are included.

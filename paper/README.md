@@ -1,7 +1,7 @@
-# FlashProve Serve — Where a Signed LLM Reply Differs
+# FlashProve-Serve
 
-[Paper](main.pdf) · [arXiv record 2611.33741](https://arxiv.org/abs/2611.33741) · [Study data and verification](../online/STUDIES.md)
+**Bringing Verifiable Inference to Real-World LLM APIs** · Liang Song · December 2026
 
-Run `tectonic main.tex` in this directory or use pdfLaTeX, BibTeX and two more pdfLaTeX passes. The [TeX source](main.tex), [bibliography](references.bib), generated bibliography and vector figures are included.
+[Read the paper](main.pdf) · [Verify a reply](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [Follow the proof through the code](../docs/ENGINEERING.md) · [Inspect the measurements](../docs/EVIDENCE.md)
 
-To regenerate the figures, first reproduce and check [the comparison](../online/comparison.json) with the study commands. Install matplotlib and run `python -B online/figures.py` from the repository root. This reads the checked report and writes both PDF and PNG figures.
+The manuscript, bibliography, tables and figures are included. To rebuild the PDF from this directory with Tectonic, run `tectonic -X compile main.tex`. No inference or proving run is required.

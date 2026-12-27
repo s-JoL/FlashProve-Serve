@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+license = {file = "LICENSE"}
+name = "fl2serve-gateway"
+version = "1.0.0"
+description = "OpenAI-compatible gateway in front of a stock vLLM: hides private spans, signs stage-1 receipts, serves FlashProve 2 audits"
+requires-python = ">=3.11"
+dependencies = ["aiohttp>=3.11", "cryptography>=42", "jinja2>=3.1", "tokenizers>=0.20"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+fl2serve-gateway = "fl2serve.run:main"
+
+[tool.setuptools]
+packages = ["fl2serve"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra"

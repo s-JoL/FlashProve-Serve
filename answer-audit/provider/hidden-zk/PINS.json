@@ -1,0 +1,8 @@
+{
+  "protocol": 1,
+  "sp1": "6.10.0",
+  "program_key": "0x00ce1239203239a4d63614bdd43711f66b118ce254d5a1da37147c725e4d650e",
+  "guest_elf_sha256": "c5fce010b296c34488c2d621c0f13682c0ce73e3ae793e13253cbeaa74e26a87",
+  "noise_table_sha256": "15f2c6ac4a527fc1377a887a1ace97e861deef3c493b0f855ea3699ad3cbcc78",
+  "plonk_vk_sha256": "5a093a2fcb46394f5cadfe55c44d4d572fad9cec7aeb38026b0278322ef07fac"
+}

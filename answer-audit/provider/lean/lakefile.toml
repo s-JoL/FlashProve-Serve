@@ -1,0 +1,6 @@
+name = "FlashProveServe"
+version = "0.1.0"
+defaultTargets = ["FlashProveServe"]
+
+[[lean_lib]]
+name = "FlashProveServe"

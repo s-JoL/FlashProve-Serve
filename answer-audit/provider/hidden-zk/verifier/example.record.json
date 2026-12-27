@@ -1,0 +1,19 @@
+{
+  "number": 0,
+  "lid": "38ff042434196a45ab925fd0b1338509f5e1c6d66d24f984a4aba2a57cb057e5",
+  "score": [4736, 0, 0],
+  "temperature": 256,
+  "seed": "3b9f01c73b9f01c73b9f01c73b9f01c73b9f01c73b9f01c73b9f01c73b9f01c7",
+  "prompt_len": 5,
+  "reply_len": 20,
+  "sys_start": 2,
+  "sys_len": 3,
+  "think_start": 5,
+  "think_len": 20,
+  "public_tokens": [5, 7],
+  "sys_commit": "55033db8866c5ed5226d6e2c6a68eb28f0e2ae2f98d7971f6b8cb26f967132df",
+  "stream_commit": "8f5f95e9be09c52393ed362e0792023e00128a9789fd384311176926f457a1e7",
+  "context": "74064b2d200243685bbb367d6d278bf845c8164a5bf2195436e43ff58df24838",
+  "forbidden_sys": [2, 11],
+  "forbidden_think": [2, 11]
+}

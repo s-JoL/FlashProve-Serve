@@ -1,0 +1,6 @@
+# scalar_public hashes the whole vocabulary for each reply token, and gains most from vector instructions.
+[target.'cfg(not(target_arch = "wasm32"))']
+rustflags = ["-C", "target-cpu=native"]
+
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

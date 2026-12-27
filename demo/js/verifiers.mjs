@@ -3,7 +3,7 @@
 //   prove(request)      fl2hz in a standing worker, for the PLONK proof.
 //   build(request)      fl2hz in a second one, for the public half of the equation, which so need not wait for the first.
 
-import { ask } from "../runner.mjs";
+import { ask } from "../fl2/run.mjs";
 
 const node = globalThis.process?.getBuiltinModule;
 const Worker = node?.("worker_threads").Worker ?? globalThis.Worker;

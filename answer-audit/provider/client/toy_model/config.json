@@ -1,0 +1,6 @@
+{
+"model_type": "fl2-toy",
+"vocab_size": 1248,
+"bos_token_id": 5,
+"eos_token_id": 2
+}

@@ -1,0 +1,136 @@
+{
+  "scope": "Separate H800 studies on December 26. Same operator in all roles. Counts from historical reports. No signed records, proofs or benchmark-grade certification in this file.",
+  "runs": {
+    "eval-live": {
+      "summary_sha256": "2b25166264d162f1e7fa59f4c9279dd51622585f0d43d05e7273070703594dcc",
+      "evaluation": {
+        "signed": 5,
+        "selected": 5,
+        "verified_by_deadline": 5,
+        "by_cap": {
+          "768": {
+            "n": 5,
+            "tokens": 1286,
+            "strict": 2,
+            "blank": 0,
+            "length": 0,
+            "single_number": 2
+          },
+          "64": {
+            "n": 0,
+            "tokens": 0,
+            "strict": 0,
+            "blank": 0,
+            "length": 0,
+            "single_number": 0
+          }
+        }
+      },
+      "live": {
+        "signed": 100,
+        "selected": 5,
+        "verified_by_deadline": 0,
+        "by_cap": {
+          "768": {
+            "n": 90,
+            "tokens": 24885,
+            "strict": 32,
+            "blank": 1,
+            "length": 1,
+            "single_number": 32
+          },
+          "64": {
+            "n": 10,
+            "tokens": 640,
+            "strict": 0,
+            "blank": 10,
+            "length": 10,
+            "single_number": 0
+          }
+        }
+      }
+    },
+    "eval-candidate": {
+      "summary_sha256": "c95c9c70db542ca824b4bd123c5f52062734f168e48df15014e661a10853a980",
+      "evaluation": {
+        "signed": 5,
+        "selected": 5,
+        "verified_by_deadline": 5,
+        "by_cap": {
+          "768": {
+            "n": 5,
+            "tokens": 1600,
+            "strict": 3,
+            "blank": 0,
+            "length": 0,
+            "single_number": 3
+          },
+          "64": {
+            "n": 0,
+            "tokens": 0,
+            "strict": 0,
+            "blank": 0,
+            "length": 0,
+            "single_number": 0
+          }
+        }
+      },
+      "live": {
+        "signed": 100,
+        "selected": 5,
+        "verified_by_deadline": 5,
+        "by_cap": {
+          "768": {
+            "n": 90,
+            "tokens": 33181,
+            "strict": 29,
+            "blank": 14,
+            "length": 14,
+            "single_number": 30
+          },
+          "64": {
+            "n": 10,
+            "tokens": 640,
+            "strict": 0,
+            "blank": 10,
+            "length": 10,
+            "single_number": 0
+          }
+        }
+      },
+      "original": {
+        "original_proofs": 10,
+        "original_target": 15,
+        "pass": false,
+        "controls_rejected": 2,
+        "failed_switch": {
+          "attempts": 5,
+          "complete": 0,
+          "verified": 0,
+          "reason": "provider_error"
+        }
+      },
+      "supplement": {
+        "verified": 5,
+        "by_cap": {
+          "768": {
+            "n": 3,
+            "tokens": 2304,
+            "strict": 0,
+            "blank": 3,
+            "length": 3,
+            "single_number": 0
+          },
+          "64": {
+            "n": 2,
+            "tokens": 128,
+            "strict": 0,
+            "blank": 2,
+            "length": 2,
+            "single_number": 0
+          }
+        }
+      }
+    }
+  }
+}

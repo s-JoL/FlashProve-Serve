@@ -1,0 +1,621 @@
+{
+  "command": "python3 -B lean/audit.py",
+  "result": "pass",
+  "lean_version": "Lean (version 4.34.0, arm64-apple-darwin24.6.0, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)",
+  "theorems": 120,
+  "compiled_constants_checked": 1513,
+  "sorry": 0,
+  "native_decide": 0,
+  "axiom_declarations": 0,
+  "axioms_used": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "modules": {
+    "FlashProveServe.lean": {
+      "lines": 10,
+      "theorems": 0,
+      "sha256": "9f31ff765b9977426f64f34b94044f5f46dabb653d541e569560513f4de2bb70"
+    },
+    "FlashProveServe/BillingReference.lean": {
+      "lines": 192,
+      "theorems": 5,
+      "sha256": "7639baf81833bf8249de3435fea5b1312b518072f8ec1a298b10c865a3ddcc95"
+    },
+    "FlashProveServe/CheckAxioms.lean": {
+      "lines": 148,
+      "theorems": 0,
+      "sha256": "52590508bed17646a78a6c1c20093da646e031dfab4fadb0eb35e95a535ca11e"
+    },
+    "FlashProveServe/CustomerBill.lean": {
+      "lines": 188,
+      "theorems": 6,
+      "sha256": "a699eae490ea7c3e1e38d6cd4a983d00353ef5a9ed3573fc8bbf43835ba72f90"
+    },
+    "FlashProveServe/LinearSplitEquivalence.lean": {
+      "lines": 834,
+      "theorems": 31,
+      "sha256": "7348846c448d9c1101ee723308201fd17b0f2c1afe3c47f13793fb911c8aa3b5"
+    },
+    "FlashProveServe/NestedSplitEquivalence.lean": {
+      "lines": 1193,
+      "theorems": 40,
+      "sha256": "945604d0af4f6933db35ea7edbfef46a22bd8fa27e6cccfd1e9f66d7372ba7be"
+    },
+    "FlashProveServe/RangeSum.lean": {
+      "lines": 89,
+      "theorems": 8,
+      "sha256": "e49d467d57653c15f759ea1ef20c504d3bfe27728223caa61653ae121841bd8a"
+    },
+    "FlashProveServe/ReasoningTape.lean": {
+      "lines": 120,
+      "theorems": 5,
+      "sha256": "3d1652207291aeb6d4391c04cfb363fb5bf3f0bbe09607ad736ec4e8948dd037"
+    },
+    "FlashProveServe/Tape.lean": {
+      "lines": 280,
+      "theorems": 15,
+      "sha256": "02aae20f553b6fe37f07dd20c9ef8298d4f287997f59882f87b6a602ccf77e29"
+    },
+    "FlashProveServe/VisibleBytes.lean": {
+      "lines": 112,
+      "theorems": 2,
+      "sha256": "1351d409096af2840c4882764cd3cef5cee4be71818e307ed8570c1e0bd852b3"
+    },
+    "FlashProveServe/VisibleFrames.lean": {
+      "lines": 103,
+      "theorems": 4,
+      "sha256": "a1db46d5e75c358048388ff6f1f95a5390403ef3b1455d0b248ef09fad7a8685"
+    },
+    "FlashProveServe/VisibleUsage.lean": {
+      "lines": 89,
+      "theorems": 4,
+      "sha256": "5acf2a9dd54bb42f34fa58d88788d5b07c66ba4554524ded85e14ddc74090e87"
+    }
+  },
+  "axioms_by_theorem": {
+    "FlashProveServe.Layout.assemble_view": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.Layout.getElem?_assemble": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.Layout.head_public": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.Layout.look_eq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.Layout.usage_conserved": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.Layout.view_assembled": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.Layout.view_length": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.accepted_counts_unique": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.accepted_span_is_reasoning": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.aggregate_gives_own": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.aggregate_iff": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.aggregate_own_or_collision": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.fl2_gives_guest": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.full_value_by_tokens": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.full_value_score": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.guest_accepts_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.guest_accepts_iff_exists": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.guest_accepts_or_collision": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.guest_gives_fl2": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.hidden_span_is_reasoning": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.judged_rows_count": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.moved_token_not_proved": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.moved_token_refused": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.one_mask_per_value": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.request_tape": [],
+    "FlashProveServe.LinearSplit.score_ignores_system": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.split": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.split_fl2": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.sum_from_row0": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.sum_next": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.sum_own": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.system_row_not_judged": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.system_term_linear": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.think_row_judged": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.tokenAt_known": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.tokenAt_outside": [
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.weighed_eq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.LinearSplit.weight_outside": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.Place.Fits.inside": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.bare_head": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.fill_bare": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.fill_congr": [],
+    "FlashProveServe.NestedSplit.fill_public": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.fill_view": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.fl2_gives_turn": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.flat_bill_unchanged": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.hidden_len_le": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.hidden_sides": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.history_is_shared": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.moved_token_not_accepted": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.nested_by_tokens": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.nested_is_history": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.nested_split": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.nested_split_fl2": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.one_ancestor_per_depth": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.one_digest_one_text": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.one_mask_per_turn": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.one_system_prompt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.ordered_inside": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.over_spans_congr": [],
+    "FlashProveServe.NestedSplit.own_thought_is_reasoning": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.sealed_view": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.sees_self": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.sees_step": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.shared_row_not_judged": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.shared_term": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.shared_text_once": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.sum_blocks": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.sum_path": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.sum_public": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.turn_accepts_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.turn_counts_unique": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.turn_gives_fl2": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.turn_in_proof_or_collision": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.turn_usage_conserved": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.unrolled_rows": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.unrolled_weight": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.NestedSplit.weight_mapped": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.Vocabulary.rebuild_count": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.Vocabulary.rebuild_iff": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.altered_bill_rejected": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.bill_cases_hold": [
+      "propext"
+    ],
+    "FlashProveServe.billed_usage_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.check_frames_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.checked_totals": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.derive_usage_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.getElem?_insertAt": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.getElem?_removeAt": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.getElem?_slice": [
+      "propext"
+    ],
+    "FlashProveServe.honest_stream_reads_back": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.insertAt_length": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.insert_removed": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.is_reasoning_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.legal_end_congr": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.legal_end_unique": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.look_stops": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.merged_frames_check": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.merged_stream_reads_same": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.missing_is_unsettled": [
+      "propext"
+    ],
+    "FlashProveServe.no_visible_is_length": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.open_end_is_length": [],
+    "FlashProveServe.reasoning_length_unique": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.rejected_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.removeAt_length": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.remove_inserted": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.scan_frames_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.slice_length": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.stream_determined": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.sum_add": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.sum_append": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.sum_congr": [
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.sum_extend": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.sum_first": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.sum_scale": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.sum_span": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.sum_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.take_while_length_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.verified_bill_of_sealed_tape": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.verified_counts_from_stream": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "FlashProveServe.verified_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  }
+}

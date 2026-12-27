@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+:root{--ink:#132e31;--green:#08644e;--dim:#496463;--line:#c9d6d0;--mint:#9ce9c9;--gold:#ffda97}
+body{background:#f9f8f4;color:var(--ink);font:17px/1.5 system-ui,sans-serif;margin:0}
+main{width:min(92%,900px);margin:auto;padding-bottom:46px}
+nav,footer,.row,.links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+nav,footer{padding:17px 0;font-size:15px}
+nav{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);margin-top:32px}
+button,a{touch-action:manipulation}
+a,summary{color:var(--green);text-underline-offset:4px}
+button,summary{cursor:pointer;font-weight:600}
+button{font:600 15px/1.45 system-ui;border-radius:7px;border:1px solid var(--line);padding:10px 16px;background:white;color:var(--ink)}
+button:disabled{cursor:default;opacity:.75}
+button:enabled:hover{box-shadow:0 0 0 2px #82bba9}
+h1,h2{font:normal clamp(34px,5.7vw,62px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:11px 0}
+h2{font-size:clamp(28px,4vw,38px)}
+p{margin:12px 0}
+.kicker{font:600 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;margin:24px 0 0;color:var(--dim)}
+.lead{font-size:clamp(17px,2vw,21px);max-width:72ch}
+#panel{background:#102e32;color:#fffdf5;border-radius:15px;padding:22px 26px;margin:20px 0 14px}
+.panelTitle{font:600 13px/1.4 ui-monospace,monospace;color:#c7e6db;text-transform:uppercase;letter-spacing:.06em}
+.metrics,.checks{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+.metrics{margin-top:12px}
+.metrics>div{display:grid;gap:4px}
+.metrics b{font-weight:600;font-size:clamp(30px,5.8vw,56px);line-height:1.07;letter-spacing:-.04em}
+.metrics>div:first-child b{color:var(--mint)}
+.metrics>div:nth-child(2) b{color:var(--gold)}
+.track{display:grid;grid-template-columns:572fr 64fr;height:13px;gap:4px;margin:13px 0}
+.track i{background:var(--mint);border-radius:3px}
+.track i:first-child{background:repeating-linear-gradient(120deg,#69523c 0 4px,var(--gold) 4px 6px)}
+.checks{border-top:1px solid #476566;margin:16px 0 0;padding-top:12px}
+.checks>div{display:grid;gap:3px;font-size:15px}
+.checks strong{color:#cadad7;font-size:16px;font-weight:500}
+.checks strong[data-state=passed],#panel[data-state=verified] #message{color:var(--mint)}
+#panel [data-state=missing],#panel[data-state=unresolved] #message,#panel[data-state=error] #message{color:var(--gold)}
+#panel button{background:var(--mint);border-color:var(--mint);margin:0}
+#panel .row{margin-top:19px;justify-content:flex-start}
+#panel small{color:#d4e6de}
+#message{font-size:16px;min-height:2.85em;margin:13px 0 0}
+#experiment{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0}
+#experiment div{background:#1b4246;padding:13px;border-radius:6px;font-size:15px}
+#experiment b{display:block;margin-top:4px;color:var(--mint);font-size:18px}
+#experiment #step1{color:var(--gold)}
+details{padding:14px 0;border-bottom:1px solid var(--line)}
+small,.small{font-size:14px;color:var(--dim)}
+pre,code{font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{padding:14px;background:white}
+.links{margin:20px 0}
+@media(max-width:570px){
+ body{font-size:16px}nav,footer,.links{font-size:14px}#panel{padding:16px 13px}
+ nav{gap:8px}nav button{font-size:13px;padding:7px}
+ .kicker{margin-top:16px;font-size:11px}
+ #panel .row{gap:9px}#panel button{width:100%}
+ .metrics,.checks{gap:5px}.metrics>div,.checks>div,.checks strong,#experiment div,#experiment b{font-size:13px;overflow-wrap:anywhere}
+ #experiment div{padding:8px 5px}
+ #message{font-size:14px}
+}

@@ -1,0 +1,3741 @@
+{
+ "about": "HiddenZK proofs made on one RTX PRO 6000 Blackwell and checked again on a Mac: SP1 6.10.0, core to wrap on the GPU, PLONK on 22 CPU cores with gnark's statistical zero-knowledge option. The statements are the synthetic FL2-shaped instances of hidden_zk_execute.json, not FL2 proofs. Real FL2 batches are in e2e_closure.json, and the check of the zero-knowledge option in hidden_zk_zk_option.json.",
+ "utc": "2026-12-23T22:36:12+00:00",
+ "commands": {
+  "node": "hidden-zk/prover/sweep.sh",
+  "this_file": "python3 hidden-zk/prover/collect_bench.py RUN --fl2hz fl2hz --runs 20 --wasm-runs 5"
+ },
+ "prover": {
+  "host": "NVIDIA RTX PRO 6000 Blackwell Server Edition, autodl-container-tp3sqkq9s1-a9a7756b, cpu.max 2200000 100000",
+  "threads": 22,
+  "cpus": "0-51",
+  "sample_interval_s": 0.1,
+  "versions": {
+   "sp1": "6.10.0",
+   "gnark": "github.com/p4u/gnark v0.0.0-20251217225531-cd7874155e26 + patches/gnark_stat_zk.patch",
+   "driver": "580.95.05",
+   "cuda_runtime": "12.8.90",
+   "kernel": "5.15.0-78-generic",
+   "prover_sha256": "0c40efa51d7e17446a925814554b0163062a07ebe954733a7d951ee3dbd2990c",
+   "runner_sha256": "edbe6839e1649fa262bd50a2edf4f20d1bbacf9ee3451eec5f3922d050466092"
+  },
+  "elf_sha256": "c5fce010b296c34488c2d621c0f13682c0ce73e3ae793e13253cbeaa74e26a87",
+  "program_key": "0x00ce1239203239a4d63614bdd43711f66b118ce254d5a1da37147c725e4d650e",
+  "plonk_vk_sha256": "5a093a2fcb46394f5cadfe55c44d4d572fad9cec7aeb38026b0278322ef07fac",
+  "memory_limit_bytes": 118111600640
+ },
+ "verifier": {
+  "machine": "Apple M1, Darwin 27.2.0, one thread",
+  "node": "v26.13.1",
+  "fl2hz_sha256": "dcc99054149769e6eecbfb7e35c00c93a13a7733fe8448228589d8829d43cdee",
+  "fl2hz_wasm_sha256": "801d43c5d47d1a37c8afb4e8a9c351e12524f1a60d19f8f0633ca49e00c7f7fa"
+ },
+ "definitions": {
+  "tag": "measured, but for `derived`",
+  "seconds.gpu": "core, compress, shrink and wrap: the phases that hold the card",
+  "seconds.shrink_wrap": "the same circuits for every statement. SP1 6.10.0 searches for 22 bits of proof of work in each of the two (SP1_SHRINK_WRAP_POW_BITS), so the time is a matter of luck",
+  "seconds.plonk": "gnark on 22 CPU cores. The card is idle and could begin the next request's core proof; this prover does not",
+  "seconds.proving": "their sum. A provider needs neither the execute phase nor the start of the prover for each proof",
+  "peak_vram_bytes": "NVML, the whole card, sampled each 0.1 s over the case. The prover keeps memory between cases, and the cases of a batch ascend in size",
+  "peak_ram_bytes": "anonymous and shared memory of the whole container, sampled alike",
+  "gpu_energy_wh": "NVML's counter over all proving phases, the idle card beside PLONK included",
+  "verify_ms.mac_rust": "fl2hz bench, 20 runs of the PLONK check in one process",
+  "verify_ms.mac_wasm": "fl2hz.wasm in Node, 5 runs after a first one that compiles the module",
+  "warm_ups": "the first proof of each fresh prover. Its times hold one-time work and stand apart from `runs`"
+ },
+ "runs": [
+  {
+   "name": "think48_T179",
+   "case": "think48_T179",
+   "repeat": 1,
+   "batch": "sweep_T179",
+   "utc": "2026-12-23T20:21:25+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 48,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 763016,
+   "committed": "7fdf000d8ce873d8f5223685ded9a029104c5e2c2857161bb5f901d16adf8d2c",
+   "instructions": 716097,
+   "input_bytes": 17024,
+   "input_sha256": "67370640da643fabbaeabe8d16c8768481c8a37bea8ddfad5ab761a28eed2929",
+   "seconds": {
+    "core_compress": 1.316,
+    "shrink_wrap": 2.537,
+    "gpu": 3.853,
+    "plonk": 177.2,
+    "proving": 181.053
+   },
+   "cpu_s": 2981.13,
+   "gpu_energy_wh": 4.5306,
+   "gpu_energy_wh_of_gpu_phases": 0.1874,
+   "peak_vram_bytes": 13290831872,
+   "peak_ram_bytes": 80932839424,
+   "proof_bytes": 964,
+   "proof_sha256": "dbd6b451529d1588ef32c8a8697d302a930e9d8d2ffc7c9ad86788c60e1e89cb",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 477.2,
+    "mac_rust": {
+     "max": 345.916,
+     "min": 342.813,
+     "p50": 344.435,
+     "p95": 345.766,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 819.056,
+     "p50": 821.059,
+     "max": 823.802
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.04,
+     "cpu_s": 0.06,
+     "peak_vram_bytes": 13290831872,
+     "peak_ram_anon_shmem_bytes": 68041940992,
+     "peak_cgroup_current_bytes": 92011909120,
+     "samples": 1,
+     "gpu_energy_wh": 0.001
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.316,
+     "cpu_s": 3.79,
+     "peak_vram_bytes": 13290831872,
+     "peak_ram_anon_shmem_bytes": 68376133632,
+     "peak_cgroup_current_bytes": 92348551168,
+     "samples": 13,
+     "gpu_energy_wh": 0.0534
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 2.537,
+     "cpu_s": 3.21,
+     "peak_vram_bytes": 13290831872,
+     "peak_ram_anon_shmem_bytes": 68614541312,
+     "peak_cgroup_current_bytes": 92558430208,
+     "samples": 24,
+     "gpu_energy_wh": 0.134
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 177.2,
+     "cpu_s": 2974.13,
+     "peak_vram_bytes": 13290831872,
+     "peak_ram_anon_shmem_bytes": 80932839424,
+     "peak_cgroup_current_bytes": 103913938944,
+     "samples": 1707,
+     "gpu_energy_wh": 4.3432
+    }
+   }
+  },
+  {
+   "name": "think512_T179",
+   "case": "think512_T179",
+   "repeat": 1,
+   "batch": "sweep_T179",
+   "utc": "2026-12-23T20:24:26+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 512,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 1931483,
+   "committed": "a0e859564e1db75ccf48fa0978f8523a604152ae72afa467aad0d93bafdd2d6b",
+   "instructions": 1861193,
+   "input_bytes": 18880,
+   "input_sha256": "fb98d63a5261ce80d053726c9f2ad38a4bd60552d2f73bad9702471aa8eec368",
+   "seconds": {
+    "core_compress": 1.547,
+    "shrink_wrap": 5.625,
+    "gpu": 7.172,
+    "plonk": 181.376,
+    "proving": 188.548
+   },
+   "cpu_s": 2990.35,
+   "gpu_energy_wh": 4.7335,
+   "gpu_energy_wh_of_gpu_phases": 0.2916,
+   "peak_vram_bytes": 15404761088,
+   "peak_ram_bytes": 87996375040,
+   "proof_bytes": 964,
+   "proof_sha256": "8c406201564461a335c5f54c4d51b548981d32c2ff763c7ae7f99a416c229c06",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 464.1,
+    "mac_rust": {
+     "max": 345.118,
+     "min": 338.629,
+     "p50": 340.565,
+     "p95": 343.153,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 811.485,
+     "p50": 814.609,
+     "max": 816.965
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.059,
+     "cpu_s": 0.06,
+     "peak_vram_bytes": 13290831872,
+     "peak_ram_anon_shmem_bytes": 80918585344,
+     "peak_cgroup_current_bytes": 103898689536,
+     "samples": 1,
+     "gpu_energy_wh": 0.0014
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.547,
+     "cpu_s": 4.81,
+     "peak_vram_bytes": 15404761088,
+     "peak_ram_anon_shmem_bytes": 81601056768,
+     "peak_cgroup_current_bytes": 104583757824,
+     "samples": 14,
+     "gpu_energy_wh": 0.0622
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 5.625,
+     "cpu_s": 6.31,
+     "peak_vram_bytes": 15404761088,
+     "peak_ram_anon_shmem_bytes": 81494405120,
+     "peak_cgroup_current_bytes": 104486043648,
+     "samples": 54,
+     "gpu_energy_wh": 0.2294
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 181.376,
+     "cpu_s": 2979.23,
+     "peak_vram_bytes": 15404761088,
+     "peak_ram_anon_shmem_bytes": 87996375040,
+     "peak_cgroup_current_bytes": 110991523840,
+     "samples": 1744,
+     "gpu_energy_wh": 4.4419
+    }
+   }
+  },
+  {
+   "name": "think2048_T179",
+   "case": "think2048_T179",
+   "repeat": 1,
+   "batch": "sweep_T179",
+   "utc": "2026-12-23T20:27:36+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 2048,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 5826953,
+   "committed": "19a9594785354ce97f0d3bb36e097153fe7cde9e265dfeeaf6036d19fac6508e",
+   "instructions": 5680848,
+   "input_bytes": 26560,
+   "input_sha256": "27ccd2fa38e4f12d9d1d2080825e1aaab90b8563a32636ba76d41f12d7a9f512",
+   "seconds": {
+    "core_compress": 2.497,
+    "shrink_wrap": 2.436,
+    "gpu": 4.933,
+    "plonk": 191.354,
+    "proving": 196.287
+   },
+   "cpu_s": 3126.25,
+   "gpu_energy_wh": 4.9145,
+   "gpu_energy_wh_of_gpu_phases": 0.2261,
+   "peak_vram_bytes": 23793369088,
+   "peak_ram_bytes": 87221460992,
+   "proof_bytes": 964,
+   "proof_sha256": "1221d0e4851714f04caf5183fbbd28fe9f3f0b644f4cdcb91b0cc3881fa8d183",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 469.2,
+    "mac_rust": {
+     "max": 345.52,
+     "min": 339.272,
+     "p50": 341.084,
+     "p95": 342.442,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 812.62,
+     "p50": 814.188,
+     "max": 816.711
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.126,
+     "cpu_s": 0.15,
+     "peak_vram_bytes": 15404761088,
+     "peak_ram_anon_shmem_bytes": 85237862400,
+     "peak_cgroup_current_bytes": 108232892416,
+     "samples": 1,
+     "gpu_energy_wh": 0.003
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 2.497,
+     "cpu_s": 8.24,
+     "peak_vram_bytes": 23793369088,
+     "peak_ram_anon_shmem_bytes": 87221460992,
+     "peak_cgroup_current_bytes": 110225432576,
+     "samples": 24,
+     "gpu_energy_wh": 0.0937
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 2.436,
+     "cpu_s": 3.11,
+     "peak_vram_bytes": 23793369088,
+     "peak_ram_anon_shmem_bytes": 85782671360,
+     "peak_cgroup_current_bytes": 108787830784,
+     "samples": 24,
+     "gpu_energy_wh": 0.1324
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 191.354,
+     "cpu_s": 3114.9,
+     "peak_vram_bytes": 23793369088,
+     "peak_ram_anon_shmem_bytes": 85567217664,
+     "peak_cgroup_current_bytes": 108565401600,
+     "samples": 1829,
+     "gpu_energy_wh": 4.6884
+    }
+   }
+  },
+  {
+   "name": "think7000_T179",
+   "case": "think7000_T179",
+   "repeat": 1,
+   "batch": "sweep_T179",
+   "utc": "2026-12-23T20:30:52+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 7000,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 18290499,
+   "committed": "fb3349e6ac59b64e0c6a5567524b0f313bcce05614f8400eabd3c87ffbff42fd",
+   "instructions": 17922839,
+   "input_bytes": 48416,
+   "input_sha256": "ee10760f7b9c086f061e89fe647ec406bab22f44c2f4d4af90fa00294a8b2d37",
+   "seconds": {
+    "core_compress": 3.727,
+    "shrink_wrap": 4.329,
+    "gpu": 8.056,
+    "plonk": 188.641,
+    "proving": 196.697
+   },
+   "cpu_s": 3175.13,
+   "gpu_energy_wh": 4.9866,
+   "gpu_energy_wh_of_gpu_phases": 0.3625,
+   "peak_vram_bytes": 28126085120,
+   "peak_ram_bytes": 86419685376,
+   "proof_bytes": 964,
+   "proof_sha256": "74f0b696fa4d8aa12e56521235959b4a0b53f0a43dba86432e40d586878eccec",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 646.4,
+    "mac_rust": {
+     "max": 343.476,
+     "min": 339.925,
+     "p50": 341.51,
+     "p95": 342.876,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 814.422,
+     "p50": 817.623,
+     "max": 821.686
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.321,
+     "cpu_s": 0.34,
+     "peak_vram_bytes": 23793369088,
+     "peak_ram_anon_shmem_bytes": 81331159040,
+     "peak_cgroup_current_bytes": 104328892416,
+     "samples": 3,
+     "gpu_energy_wh": 0.0076
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 3.727,
+     "cpu_s": 22.44,
+     "peak_vram_bytes": 28121890816,
+     "peak_ram_anon_shmem_bytes": 86419685376,
+     "peak_cgroup_current_bytes": 109445136384,
+     "samples": 36,
+     "gpu_energy_wh": 0.1724
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 4.329,
+     "cpu_s": 4.99,
+     "peak_vram_bytes": 28126085120,
+     "peak_ram_anon_shmem_bytes": 82149679104,
+     "peak_cgroup_current_bytes": 105098948608,
+     "samples": 41,
+     "gpu_energy_wh": 0.1901
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 188.641,
+     "cpu_s": 3147.7,
+     "peak_vram_bytes": 28126085120,
+     "peak_ram_anon_shmem_bytes": 85490700288,
+     "peak_cgroup_current_bytes": 108486217728,
+     "samples": 1814,
+     "gpu_energy_wh": 4.6241
+    }
+   }
+  },
+  {
+   "name": "think16384_T179",
+   "case": "think16384_T179",
+   "repeat": 1,
+   "batch": "sweep_T179",
+   "utc": "2026-12-23T20:34:10+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 16384,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 42110063,
+   "committed": "c57b55f3f950924a02f866c1e2f53819889a5223c025863bd567487a4039d647",
+   "instructions": 41321163,
+   "input_bytes": 98240,
+   "input_sha256": "de22665a73702a98cb16b64690a308f288166f482d2901c29d773e8c5f7c235f",
+   "seconds": {
+    "core_compress": 10.918,
+    "shrink_wrap": 7.06,
+    "gpu": 17.978,
+    "plonk": 213.694,
+    "proving": 231.672
+   },
+   "cpu_s": 3300.93,
+   "gpu_energy_wh": 5.931,
+   "gpu_energy_wh_of_gpu_phases": 0.6958,
+   "peak_vram_bytes": 28126085120,
+   "peak_ram_bytes": 81567604736,
+   "proof_bytes": 964,
+   "proof_sha256": "7648240f9ca34a33fe9fe0eb7aabead5366e38db58a984481786db2d9ce1d6d5",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 469.9,
+    "mac_rust": {
+     "max": 344.91,
+     "min": 340.999,
+     "p50": 342.802,
+     "p95": 344.74,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 816.928,
+     "p50": 822.523,
+     "max": 824.939
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 1.718,
+     "cpu_s": 1.73,
+     "peak_vram_bytes": 28126085120,
+     "peak_ram_anon_shmem_bytes": 64344932352,
+     "peak_cgroup_current_bytes": 87356133376,
+     "samples": 16,
+     "gpu_energy_wh": 0.0432
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 10.918,
+     "cpu_s": 62.08,
+     "peak_vram_bytes": 28126085120,
+     "peak_ram_anon_shmem_bytes": 73587879936,
+     "peak_cgroup_current_bytes": 96611823616,
+     "samples": 105,
+     "gpu_energy_wh": 0.4312
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 7.06,
+     "cpu_s": 8.03,
+     "peak_vram_bytes": 28126085120,
+     "peak_ram_anon_shmem_bytes": 64918122496,
+     "peak_cgroup_current_bytes": 87946170368,
+     "samples": 67,
+     "gpu_energy_wh": 0.2646
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 213.694,
+     "cpu_s": 3230.82,
+     "peak_vram_bytes": 28126085120,
+     "peak_ram_anon_shmem_bytes": 81567604736,
+     "peak_cgroup_current_bytes": 104593518592,
+     "samples": 2055,
+     "gpu_energy_wh": 5.2352
+    }
+   }
+  },
+  {
+   "name": "think48_T0",
+   "case": "think48_T0",
+   "repeat": 1,
+   "batch": "sweep_T0",
+   "utc": "2026-12-23T20:41:56+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 48,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 659279,
+   "committed": "23eaa4fcfcec8063ee95d0055ee1857ed16c932df8db79bd8f36ea8377abe384",
+   "instructions": 615821,
+   "input_bytes": 17024,
+   "input_sha256": "59aef590b73f9b382360790e7c7147d95d6031f2cf971a235f00da8978e94bd6",
+   "seconds": {
+    "core_compress": 1.186,
+    "shrink_wrap": 3.265,
+    "gpu": 4.451,
+    "plonk": 159.32,
+    "proving": 163.771
+   },
+   "cpu_s": 2755.36,
+   "gpu_energy_wh": 4.1097,
+   "gpu_energy_wh_of_gpu_phases": 0.2075,
+   "peak_vram_bytes": 13223723008,
+   "peak_ram_bytes": 85549260800,
+   "proof_bytes": 964,
+   "proof_sha256": "70fda5fae83b790dbd641eb2a9a3a9d8b91a155f67785af0b0541ee1c81d5688",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 464.4,
+    "mac_rust": {
+     "max": 343.792,
+     "min": 340.489,
+     "p50": 342.188,
+     "p95": 343.136,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 816.969,
+     "p50": 817.246,
+     "max": 820.91
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.036,
+     "cpu_s": 0.06,
+     "peak_vram_bytes": 13156614144,
+     "peak_ram_anon_shmem_bytes": 70124470272,
+     "peak_cgroup_current_bytes": 93087342592,
+     "samples": 1,
+     "gpu_energy_wh": 0.0009
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.186,
+     "cpu_s": 3.42,
+     "peak_vram_bytes": 13156614144,
+     "peak_ram_anon_shmem_bytes": 70319284224,
+     "peak_cgroup_current_bytes": 93287366656,
+     "samples": 11,
+     "gpu_energy_wh": 0.0491
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 3.265,
+     "cpu_s": 3.89,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 70507823104,
+     "peak_cgroup_current_bytes": 93474652160,
+     "samples": 32,
+     "gpu_energy_wh": 0.1584
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 159.32,
+     "cpu_s": 2748.05,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 85549260800,
+     "peak_cgroup_current_bytes": 108544000000,
+     "samples": 1532,
+     "gpu_energy_wh": 3.9022
+    }
+   }
+  },
+  {
+   "name": "think512_T0",
+   "case": "think512_T0",
+   "repeat": 1,
+   "batch": "sweep_T0",
+   "utc": "2026-12-23T20:44:40+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 512,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 825905,
+   "committed": "e0316a17a1b5950b71797a77970cb1eecb97537ea5e2886a0277240b034f4775",
+   "instructions": 791624,
+   "input_bytes": 18880,
+   "input_sha256": "b89efa3931bb07cfcab29bf9cbd72224415b133a7dc767f9d19fbd2607c5d6fa",
+   "seconds": {
+    "core_compress": 1.332,
+    "shrink_wrap": 5.155,
+    "gpu": 6.487,
+    "plonk": 166.301,
+    "proving": 172.788
+   },
+   "cpu_s": 2786.88,
+   "gpu_energy_wh": 4.3373,
+   "gpu_energy_wh_of_gpu_phases": 0.2676,
+   "peak_vram_bytes": 13257277440,
+   "peak_ram_bytes": 90072453120,
+   "proof_bytes": 964,
+   "proof_sha256": "c523725fe2c9f76d63e15ca1a86cf73d339162cded53f71a9c06aab795bd0248",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 465.7,
+    "mac_rust": {
+     "max": 352.032,
+     "min": 343.595,
+     "p50": 345.643,
+     "p95": 347.534,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 822.55,
+     "p50": 826.587,
+     "max": 831.363
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.038,
+     "cpu_s": 0.06,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 85528973312,
+     "peak_cgroup_current_bytes": 108524118016,
+     "samples": 1,
+     "gpu_energy_wh": 0.0009
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.332,
+     "cpu_s": 3.94,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 85848616960,
+     "peak_cgroup_current_bytes": 108810121216,
+     "samples": 13,
+     "gpu_energy_wh": 0.0492
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 5.155,
+     "cpu_s": 5.83,
+     "peak_vram_bytes": 13257277440,
+     "peak_ram_anon_shmem_bytes": 86052311040,
+     "peak_cgroup_current_bytes": 109075206144,
+     "samples": 49,
+     "gpu_energy_wh": 0.2184
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 166.301,
+     "cpu_s": 2777.11,
+     "peak_vram_bytes": 13257277440,
+     "peak_ram_anon_shmem_bytes": 90072453120,
+     "peak_cgroup_current_bytes": 113074040832,
+     "samples": 1602,
+     "gpu_energy_wh": 4.0697
+    }
+   }
+  },
+  {
+   "name": "think2048_T0",
+   "case": "think2048_T0",
+   "repeat": 1,
+   "batch": "sweep_T0",
+   "utc": "2026-12-23T20:47:33+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 2048,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 1410181,
+   "committed": "f1ca3ce09e3fb5f2c8f6c5a3c74f9bd975d5e8f2d3b31807841d841e050b0612",
+   "instructions": 1402589,
+   "input_bytes": 26560,
+   "input_sha256": "c59f9a3d54e43416e9ce98dc9c9460cb564038a63705c692c6f027fb6e6e4069",
+   "seconds": {
+    "core_compress": 1.492,
+    "shrink_wrap": 7.504,
+    "gpu": 8.996,
+    "plonk": 164.325,
+    "proving": 173.321
+   },
+   "cpu_s": 2784.31,
+   "gpu_energy_wh": 4.3697,
+   "gpu_energy_wh_of_gpu_phases": 0.3441,
+   "peak_vram_bytes": 14331019264,
+   "peak_ram_bytes": 85853462528,
+   "proof_bytes": 964,
+   "proof_sha256": "bdb4fa5c7f9d7076d52d71b065622e07c18b540137f8370c1dcf379835963c6c",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 461.8,
+    "mac_rust": {
+     "max": 346.611,
+     "min": 340.556,
+     "p50": 341.822,
+     "p95": 343.87,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 817.229,
+     "p50": 818.364,
+     "max": 819.524
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.048,
+     "cpu_s": 0.07,
+     "peak_vram_bytes": 13257277440,
+     "peak_ram_anon_shmem_bytes": 74416197632,
+     "peak_cgroup_current_bytes": 97418981376,
+     "samples": 1,
+     "gpu_energy_wh": 0.0011
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.492,
+     "cpu_s": 4.43,
+     "peak_vram_bytes": 14331019264,
+     "peak_ram_anon_shmem_bytes": 74996338688,
+     "peak_cgroup_current_bytes": 98006736896,
+     "samples": 14,
+     "gpu_energy_wh": 0.0603
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 7.504,
+     "cpu_s": 8.17,
+     "peak_vram_bytes": 14331019264,
+     "peak_ram_anon_shmem_bytes": 74936438784,
+     "peak_cgroup_current_bytes": 97943404544,
+     "samples": 73,
+     "gpu_energy_wh": 0.2838
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 164.325,
+     "cpu_s": 2771.71,
+     "peak_vram_bytes": 14331019264,
+     "peak_ram_anon_shmem_bytes": 85853462528,
+     "peak_cgroup_current_bytes": 108857401344,
+     "samples": 1575,
+     "gpu_energy_wh": 4.0256
+    }
+   }
+  },
+  {
+   "name": "think7000_T0",
+   "case": "think7000_T0",
+   "repeat": 1,
+   "batch": "sweep_T0",
+   "utc": "2026-12-23T20:50:27+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 7000,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 3215406,
+   "committed": "ed891c9112daac18925d57f595b27891d2702fb10c159ae4cf41bbf39c7ec561",
+   "instructions": 3299826,
+   "input_bytes": 48416,
+   "input_sha256": "a406afd5d980ef6bd18e0e353719e70d910c75fcd34a0b7dcf99b70e501f8c61",
+   "seconds": {
+    "core_compress": 1.932,
+    "shrink_wrap": 2.878,
+    "gpu": 4.81,
+    "plonk": 166.367,
+    "proving": 171.177
+   },
+   "cpu_s": 2800.95,
+   "gpu_energy_wh": 4.2966,
+   "gpu_energy_wh_of_gpu_phases": 0.2203,
+   "peak_vram_bytes": 18357551104,
+   "peak_ram_bytes": 85976252416,
+   "proof_bytes": 964,
+   "proof_sha256": "bf79c8bd32b9bbeb6b5302b28cb5a5b8db878fa41cd2b3a0a0728fad45e9dcad",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 480.5,
+    "mac_rust": {
+     "max": 353.184,
+     "min": 341.251,
+     "p50": 342.925,
+     "p95": 346.007,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 816.886,
+     "p50": 819.535,
+     "max": 825.658
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.086,
+     "cpu_s": 0.11,
+     "peak_vram_bytes": 14331019264,
+     "peak_ram_anon_shmem_bytes": 84822470656,
+     "peak_cgroup_current_bytes": 107825565696,
+     "samples": 1,
+     "gpu_energy_wh": 0.0021
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.932,
+     "cpu_s": 6.73,
+     "peak_vram_bytes": 18357551104,
+     "peak_ram_anon_shmem_bytes": 85976252416,
+     "peak_cgroup_current_bytes": 108983037952,
+     "samples": 18,
+     "gpu_energy_wh": 0.0731
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 2.878,
+     "cpu_s": 3.53,
+     "peak_vram_bytes": 18357551104,
+     "peak_ram_anon_shmem_bytes": 85374033920,
+     "peak_cgroup_current_bytes": 108382916608,
+     "samples": 28,
+     "gpu_energy_wh": 0.1472
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 166.367,
+     "cpu_s": 2790.69,
+     "peak_vram_bytes": 18357551104,
+     "peak_ram_anon_shmem_bytes": 85554163712,
+     "peak_cgroup_current_bytes": 108559290368,
+     "samples": 1599,
+     "gpu_energy_wh": 4.0763
+    }
+   }
+  },
+  {
+   "name": "think16384_T0",
+   "case": "think16384_T0",
+   "repeat": 1,
+   "batch": "sweep_T0",
+   "utc": "2026-12-23T20:53:19+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 16384,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 6847472,
+   "committed": "ab2cafaa21d4e48a470e726068e9721c00e5a18ad152b27d251626759c2763be",
+   "instructions": 7094971,
+   "input_bytes": 98240,
+   "input_sha256": "d845a90c2d3005390f2a6ea1d4765c5dec324942e680d2528f7976955b643ef4",
+   "seconds": {
+    "core_compress": 3.051,
+    "shrink_wrap": 4.329,
+    "gpu": 7.38,
+    "plonk": 166.509,
+    "proving": 173.889
+   },
+   "cpu_s": 2804.18,
+   "gpu_energy_wh": 4.3766,
+   "gpu_energy_wh_of_gpu_phases": 0.3,
+   "peak_vram_bytes": 26477723648,
+   "peak_ram_bytes": 84724764672,
+   "proof_bytes": 964,
+   "proof_sha256": "a9d02fa84ffe63730627a0b6f2025218e432b0e8a0c67061cc7d86af293c79a9",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 475.6,
+    "mac_rust": {
+     "max": 344.74,
+     "min": 341.146,
+     "p50": 343.001,
+     "p95": 344.714,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 819.067,
+     "p50": 819.776,
+     "max": 820.309
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.153,
+     "cpu_s": 0.16,
+     "peak_vram_bytes": 18357551104,
+     "peak_ram_anon_shmem_bytes": 78549942272,
+     "peak_cgroup_current_bytes": 101554839552,
+     "samples": 2,
+     "gpu_energy_wh": 0.0037
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 3.051,
+     "cpu_s": 10.54,
+     "peak_vram_bytes": 26477723648,
+     "peak_ram_anon_shmem_bytes": 80970440704,
+     "peak_cgroup_current_bytes": 103981350912,
+     "samples": 29,
+     "gpu_energy_wh": 0.1101
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 4.329,
+     "cpu_s": 5.02,
+     "peak_vram_bytes": 26477723648,
+     "peak_ram_anon_shmem_bytes": 79061487616,
+     "peak_cgroup_current_bytes": 102072639488,
+     "samples": 42,
+     "gpu_energy_wh": 0.1899
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 166.509,
+     "cpu_s": 2788.62,
+     "peak_vram_bytes": 26477723648,
+     "peak_ram_anon_shmem_bytes": 84724764672,
+     "peak_cgroup_current_bytes": 107732148224,
+     "samples": 1598,
+     "gpu_energy_wh": 4.0766
+    }
+   }
+  },
+  {
+   "name": "system256",
+   "case": "system256",
+   "repeat": 1,
+   "batch": "sweep_system_joint",
+   "utc": "2026-12-23T20:59:58+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 456,
+   "hidden_system": 256,
+   "hidden_think": 0,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 696598,
+   "committed": "7f73920cbbd7b33b19b79dc0d4eacf7570f736866445c8dc5ba9003b8a6c23ef",
+   "instructions": 653220,
+   "input_bytes": 17856,
+   "input_sha256": "6c7cfe9c12f0692e02d90414fe568e8f9207a91efdfff3d109cbf613ce3c5e3e",
+   "seconds": {
+    "core_compress": 1.314,
+    "shrink_wrap": 4.823,
+    "gpu": 6.137,
+    "plonk": 170.899,
+    "proving": 177.036
+   },
+   "cpu_s": 2880.21,
+   "gpu_energy_wh": 4.4433,
+   "gpu_energy_wh_of_gpu_phases": 0.2582,
+   "peak_vram_bytes": 13223723008,
+   "peak_ram_bytes": 77007167488,
+   "proof_bytes": 964,
+   "proof_sha256": "d2ea40336c5ed0dee8207d48a1cb04b39bfcb1643c23acd64e59171e7db0f6e2",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 476.4,
+    "mac_rust": {
+     "max": 345.363,
+     "min": 341.691,
+     "p50": 343.589,
+     "p95": 345.083,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 820.86,
+     "p50": 821.353,
+     "max": 822.245
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.035,
+     "cpu_s": 0.03,
+     "peak_vram_bytes": 13190168576,
+     "peak_ram_anon_shmem_bytes": 66166112256,
+     "peak_cgroup_current_bytes": 89121894400,
+     "samples": 1,
+     "gpu_energy_wh": 0.0008
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.314,
+     "cpu_s": 3.74,
+     "peak_vram_bytes": 13190168576,
+     "peak_ram_anon_shmem_bytes": 66491875328,
+     "peak_cgroup_current_bytes": 89459785728,
+     "samples": 12,
+     "gpu_energy_wh": 0.0526
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 4.823,
+     "cpu_s": 5.53,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 66697519104,
+     "peak_cgroup_current_bytes": 89658970112,
+     "samples": 47,
+     "gpu_energy_wh": 0.2056
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 170.899,
+     "cpu_s": 2870.94,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 77007167488,
+     "peak_cgroup_current_bytes": 99986034688,
+     "samples": 1641,
+     "gpu_energy_wh": 4.1851
+    }
+   }
+  },
+  {
+   "name": "system2048",
+   "case": "system2048",
+   "repeat": 1,
+   "batch": "sweep_system_joint",
+   "utc": "2026-12-23T21:02:55+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 2248,
+   "hidden_system": 2048,
+   "hidden_think": 0,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 1108552,
+   "committed": "e261c577d117ba5b0e2258cbb75d0118dd85d6e8c5dc3ee792ba3c9ae775d138",
+   "instructions": 1068869,
+   "input_bytes": 26560,
+   "input_sha256": "84acd7267fb7ae0feb0378da98b5c792fddd4054ac307fa39fbcfec2cd752f90",
+   "seconds": {
+    "core_compress": 1.404,
+    "shrink_wrap": 4.041,
+    "gpu": 5.445,
+    "plonk": 171.11,
+    "proving": 176.555
+   },
+   "cpu_s": 2847.34,
+   "gpu_energy_wh": 4.4319,
+   "gpu_energy_wh_of_gpu_phases": 0.2353,
+   "peak_vram_bytes": 13693485056,
+   "peak_ram_bytes": 82542551040,
+   "proof_bytes": 964,
+   "proof_sha256": "fe19839d62ed50db827ccea1a55da70019acdf3a014ed6751d84d2f4ea198ca5",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 484.0,
+    "mac_rust": {
+     "max": 344.219,
+     "min": 340.988,
+     "p50": 342.872,
+     "p95": 343.796,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 818.822,
+     "p50": 820.838,
+     "max": 825.639
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.041,
+     "cpu_s": 0.05,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 76665430016,
+     "peak_cgroup_current_bytes": 99652341760,
+     "samples": 1,
+     "gpu_energy_wh": 0.001
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.404,
+     "cpu_s": 4.18,
+     "peak_vram_bytes": 13693485056,
+     "peak_ram_anon_shmem_bytes": 77056528384,
+     "peak_cgroup_current_bytes": 100058726400,
+     "samples": 13,
+     "gpu_energy_wh": 0.0523
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 4.041,
+     "cpu_s": 4.74,
+     "peak_vram_bytes": 13693485056,
+     "peak_ram_anon_shmem_bytes": 77153443840,
+     "peak_cgroup_current_bytes": 100145291264,
+     "samples": 39,
+     "gpu_energy_wh": 0.183
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 171.11,
+     "cpu_s": 2838.42,
+     "peak_vram_bytes": 13693485056,
+     "peak_ram_anon_shmem_bytes": 82542551040,
+     "peak_cgroup_current_bytes": 105538097152,
+     "samples": 1641,
+     "gpu_energy_wh": 4.1966
+    }
+   }
+  },
+  {
+   "name": "joint1024_2048_T0",
+   "case": "joint1024_2048_T0",
+   "repeat": 1,
+   "batch": "sweep_system_joint",
+   "utc": "2026-12-23T21:05:52+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 1224,
+   "hidden_system": 1024,
+   "hidden_think": 2048,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 1625121,
+   "committed": "8fb6157e680d79b2f71d7ca4bd15798725ba232e2e9a3765b1b1b36e581366b4",
+   "instructions": 1621827,
+   "input_bytes": 30656,
+   "input_sha256": "dc5f551efb521cb9d532adc7582ef3a4ff8f1dd19c677216b8fcc58ffb04019e",
+   "seconds": {
+    "core_compress": 1.608,
+    "shrink_wrap": 5.69,
+    "gpu": 7.298,
+    "plonk": 168.574,
+    "proving": 175.872
+   },
+   "cpu_s": 2834.86,
+   "gpu_energy_wh": 4.4182,
+   "gpu_energy_wh_of_gpu_phases": 0.293,
+   "peak_vram_bytes": 14800781312,
+   "peak_ram_bytes": 88533413888,
+   "proof_bytes": 964,
+   "proof_sha256": "937d1b6cab6d53290a243e3d8c2f3189c532117ebea6baa7e524d8547c88d51b",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 475.6,
+    "mac_rust": {
+     "max": 345.852,
+     "min": 342.76,
+     "p50": 344.354,
+     "p95": 345.807,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 820.077,
+     "p50": 824.344,
+     "max": 826.583
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.054,
+     "cpu_s": 0.07,
+     "peak_vram_bytes": 13693485056,
+     "peak_ram_anon_shmem_bytes": 82545127424,
+     "peak_cgroup_current_bytes": 105540804608,
+     "samples": 1,
+     "gpu_energy_wh": 0.0013
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.608,
+     "cpu_s": 5.0,
+     "peak_vram_bytes": 14800781312,
+     "peak_ram_anon_shmem_bytes": 83234062336,
+     "peak_cgroup_current_bytes": 106219327488,
+     "samples": 15,
+     "gpu_energy_wh": 0.0593
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 5.69,
+     "cpu_s": 6.36,
+     "peak_vram_bytes": 14800781312,
+     "peak_ram_anon_shmem_bytes": 83089563648,
+     "peak_cgroup_current_bytes": 106089820160,
+     "samples": 55,
+     "gpu_energy_wh": 0.2337
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 168.574,
+     "cpu_s": 2823.5,
+     "peak_vram_bytes": 14800781312,
+     "peak_ram_anon_shmem_bytes": 88533413888,
+     "peak_cgroup_current_bytes": 111539642368,
+     "samples": 1622,
+     "gpu_energy_wh": 4.1252
+    }
+   }
+  },
+  {
+   "name": "system8192",
+   "case": "system8192",
+   "repeat": 1,
+   "batch": "sweep_system_joint",
+   "utc": "2026-12-23T21:08:49+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 8392,
+   "hidden_system": 8192,
+   "hidden_think": 0,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 2538780,
+   "committed": "61b55636bb5b49304d8fb98bd59e18a81de7fb07c2a68c489d0eb4d97a3213ed",
+   "instructions": 2507708,
+   "input_bytes": 57280,
+   "input_sha256": "6ee72faf5127ad833c7966f9f740e9f74bf2534e323296965d8d4269a0f540a5",
+   "seconds": {
+    "core_compress": 1.798,
+    "shrink_wrap": 2.357,
+    "gpu": 4.155,
+    "plonk": 168.619,
+    "proving": 172.774
+   },
+   "cpu_s": 2813.86,
+   "gpu_energy_wh": 4.3306,
+   "gpu_energy_wh_of_gpu_phases": 0.1975,
+   "peak_vram_bytes": 16679829504,
+   "peak_ram_bytes": 86198837248,
+   "proof_bytes": 964,
+   "proof_sha256": "5a44110906bcc885bac2cc01c89a06617eab9724303be5a162b1abbf67de80e9",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 475.8,
+    "mac_rust": {
+     "max": 343.763,
+     "min": 340.135,
+     "p50": 341.65,
+     "p95": 343.6,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 817.788,
+     "p50": 819.313,
+     "max": 830.529
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.071,
+     "cpu_s": 0.08,
+     "peak_vram_bytes": 14800781312,
+     "peak_ram_anon_shmem_bytes": 74575015936,
+     "peak_cgroup_current_bytes": 97583837184,
+     "samples": 1,
+     "gpu_energy_wh": 0.0018
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.798,
+     "cpu_s": 5.87,
+     "peak_vram_bytes": 16679829504,
+     "peak_ram_anon_shmem_bytes": 75487395840,
+     "peak_cgroup_current_bytes": 98498785280,
+     "samples": 17,
+     "gpu_energy_wh": 0.0653
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 2.357,
+     "cpu_s": 3.05,
+     "peak_vram_bytes": 16679829504,
+     "peak_ram_anon_shmem_bytes": 75148754944,
+     "peak_cgroup_current_bytes": 98166128640,
+     "samples": 23,
+     "gpu_energy_wh": 0.1322
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 168.619,
+     "cpu_s": 2804.94,
+     "peak_vram_bytes": 16679829504,
+     "peak_ram_anon_shmem_bytes": 86198837248,
+     "peak_cgroup_current_bytes": 109209124864,
+     "samples": 1617,
+     "gpu_energy_wh": 4.1331
+    }
+   }
+  },
+  {
+   "name": "joint1024_2048_T179",
+   "case": "joint1024_2048_T179",
+   "repeat": 1,
+   "batch": "sweep_system_joint",
+   "utc": "2026-12-23T21:11:42+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 1224,
+   "hidden_system": 1024,
+   "hidden_think": 2048,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 6041820,
+   "committed": "fa2fe36a6f19807a23a8593b25a761187bffddaebe3a4b74b7ece5467c5518f8",
+   "instructions": 5900139,
+   "input_bytes": 30656,
+   "input_sha256": "deced1ebb1fda3626902d04e5ab23d1de0f3700ca3e20f38a0e9fbca59d0e0ca",
+   "seconds": {
+    "core_compress": 2.506,
+    "shrink_wrap": 9.03,
+    "gpu": 11.536,
+    "plonk": 167.29,
+    "proving": 178.826
+   },
+   "cpu_s": 2818.35,
+   "gpu_energy_wh": 4.5257,
+   "gpu_energy_wh_of_gpu_phases": 0.4269,
+   "peak_vram_bytes": 24229576704,
+   "peak_ram_bytes": 86952841216,
+   "proof_bytes": 964,
+   "proof_sha256": "7a864c51d225736e0e3f23d7f028e618817d7782aaa980e985bef4bba86ce3b6",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 462.2,
+    "mac_rust": {
+     "max": 344.374,
+     "min": 341.117,
+     "p50": 342.931,
+     "p95": 344.185,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 819.527,
+     "p50": 822.798,
+     "max": 825.124
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.131,
+     "cpu_s": 0.16,
+     "peak_vram_bytes": 16679829504,
+     "peak_ram_anon_shmem_bytes": 85003538432,
+     "peak_cgroup_current_bytes": 108013666304,
+     "samples": 1,
+     "gpu_energy_wh": 0.0031
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 2.506,
+     "cpu_s": 8.44,
+     "peak_vram_bytes": 24229576704,
+     "peak_ram_anon_shmem_bytes": 86952841216,
+     "peak_cgroup_current_bytes": 109974478848,
+     "samples": 24,
+     "gpu_energy_wh": 0.0962
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 9.03,
+     "cpu_s": 9.73,
+     "peak_vram_bytes": 24229576704,
+     "peak_ram_anon_shmem_bytes": 85587558400,
+     "peak_cgroup_current_bytes": 108599590912,
+     "samples": 88,
+     "gpu_energy_wh": 0.3307
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 167.29,
+     "cpu_s": 2800.18,
+     "peak_vram_bytes": 24229576704,
+     "peak_ram_anon_shmem_bytes": 86550675456,
+     "peak_cgroup_current_bytes": 109544267776,
+     "samples": 1606,
+     "gpu_energy_wh": 4.0988
+    }
+   }
+  },
+  {
+   "name": "joint1024_2048_T256",
+   "case": "joint1024_2048_T256",
+   "repeat": 1,
+   "batch": "sweep_system_joint",
+   "utc": "2026-12-23T21:14:41+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 1224,
+   "hidden_system": 1024,
+   "hidden_think": 2048,
+   "visible": 250,
+   "temperature_256ths": 256,
+   "gas": 6041820,
+   "committed": "519859d70a4646c425632c23662203d9dac5cc14d3b70a0aaea32cfca1f068c9",
+   "instructions": 5900139,
+   "input_bytes": 30656,
+   "input_sha256": "57102c16e9f6c53c0a0055318939f13b55bb610d775c42b5e36a349e595d8771",
+   "seconds": {
+    "core_compress": 2.448,
+    "shrink_wrap": 2.143,
+    "gpu": 4.591,
+    "plonk": 168.626,
+    "proving": 173.217
+   },
+   "cpu_s": 2819.39,
+   "gpu_energy_wh": 4.3467,
+   "gpu_energy_wh_of_gpu_phases": 0.217,
+   "peak_vram_bytes": 24229576704,
+   "peak_ram_bytes": 82630578176,
+   "proof_bytes": 964,
+   "proof_sha256": "19f01f3e05a5d316880c7bbbc88132ecba8496e3ec8e9bc0a5d25093867c997e",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 472.5,
+    "mac_rust": {
+     "max": 345.064,
+     "min": 341.62,
+     "p50": 343.212,
+     "p95": 344.901,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 820.215,
+     "p50": 822.562,
+     "max": 825.285
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.123,
+     "cpu_s": 0.14,
+     "peak_vram_bytes": 24229576704,
+     "peak_ram_anon_shmem_bytes": 77434028032,
+     "peak_cgroup_current_bytes": 100446597120,
+     "samples": 2,
+     "gpu_energy_wh": 0.0029
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 2.448,
+     "cpu_s": 8.01,
+     "peak_vram_bytes": 24229576704,
+     "peak_ram_anon_shmem_bytes": 79278129152,
+     "peak_cgroup_current_bytes": 102291496960,
+     "samples": 23,
+     "gpu_energy_wh": 0.0917
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 2.143,
+     "cpu_s": 2.81,
+     "peak_vram_bytes": 24229576704,
+     "peak_ram_anon_shmem_bytes": 77792645120,
+     "peak_cgroup_current_bytes": 100785573888,
+     "samples": 20,
+     "gpu_energy_wh": 0.1253
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 168.626,
+     "cpu_s": 2808.57,
+     "peak_vram_bytes": 24229576704,
+     "peak_ram_anon_shmem_bytes": 82630578176,
+     "peak_cgroup_current_bytes": 105643376640,
+     "samples": 1621,
+     "gpu_energy_wh": 4.1297
+    }
+   }
+  },
+  {
+   "name": "think48_T256",
+   "case": "think48_T256",
+   "repeat": 1,
+   "batch": "sweep_T256",
+   "utc": "2026-12-23T21:21:13+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 48,
+   "visible": 250,
+   "temperature_256ths": 256,
+   "gas": 763016,
+   "committed": "b8f4b1dbda9e4991b31d9744a8dce2e1204f3a50b96d514c8beaf143a3245ac2",
+   "instructions": 716097,
+   "input_bytes": 17024,
+   "input_sha256": "a0a32d1b364a6607f49a61f9934f08e5874923b58c26f8efb7ed7213f876b776",
+   "seconds": {
+    "core_compress": 1.329,
+    "shrink_wrap": 7.143,
+    "gpu": 8.472,
+    "plonk": 163.522,
+    "proving": 171.994
+   },
+   "cpu_s": 2815.49,
+   "gpu_energy_wh": 4.3303,
+   "gpu_energy_wh_of_gpu_phases": 0.3239,
+   "peak_vram_bytes": 13257277440,
+   "peak_ram_bytes": 77822054400,
+   "proof_bytes": 964,
+   "proof_sha256": "1451e73ac7a4018782d76591d83d969efb1f7d99e579557a997221e7dddd7023",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 469.5,
+    "mac_rust": {
+     "max": 345.296,
+     "min": 341.765,
+     "p50": 343.228,
+     "p95": 344.694,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 820.678,
+     "p50": 822.314,
+     "max": 822.92
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.036,
+     "cpu_s": 0.04,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 70496481280,
+     "peak_cgroup_current_bytes": 93470236672,
+     "samples": 1,
+     "gpu_energy_wh": 0.0009
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.329,
+     "cpu_s": 3.76,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 70786789376,
+     "peak_cgroup_current_bytes": 93763289088,
+     "samples": 13,
+     "gpu_energy_wh": 0.0505
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 7.143,
+     "cpu_s": 7.82,
+     "peak_vram_bytes": 13257277440,
+     "peak_ram_anon_shmem_bytes": 71090204672,
+     "peak_cgroup_current_bytes": 94080933888,
+     "samples": 68,
+     "gpu_energy_wh": 0.2734
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 163.522,
+     "cpu_s": 2803.91,
+     "peak_vram_bytes": 13257277440,
+     "peak_ram_anon_shmem_bytes": 77822054400,
+     "peak_cgroup_current_bytes": 100808912896,
+     "samples": 1573,
+     "gpu_energy_wh": 4.0064
+    }
+   }
+  },
+  {
+   "name": "think512_T256",
+   "case": "think512_T256",
+   "repeat": 1,
+   "batch": "sweep_T256",
+   "utc": "2026-12-23T21:24:05+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 512,
+   "visible": 250,
+   "temperature_256ths": 256,
+   "gas": 1931483,
+   "committed": "a2dfaacb476157248d0f8c34163a16cb6c2bb20c125dc97c486638550ceea4db",
+   "instructions": 1861193,
+   "input_bytes": 18880,
+   "input_sha256": "76f1d69dab81bae53b74366bd330658d216fca888558122e32083527c6cf76e3",
+   "seconds": {
+    "core_compress": 1.55,
+    "shrink_wrap": 2.425,
+    "gpu": 3.975,
+    "plonk": 166.158,
+    "proving": 170.133
+   },
+   "cpu_s": 2789.39,
+   "gpu_energy_wh": 4.264,
+   "gpu_energy_wh_of_gpu_phases": 0.1942,
+   "peak_vram_bytes": 15404761088,
+   "peak_ram_bytes": 77329997824,
+   "proof_bytes": 964,
+   "proof_sha256": "e86e9c76aa0c5bb7b703434980c3d975b83305c488f3ea7127d0125cb0a37da0",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 471.2,
+    "mac_rust": {
+     "max": 344.104,
+     "min": 340.958,
+     "p50": 342.627,
+     "p95": 344.002,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 818.955,
+     "p50": 820.507,
+     "max": 821.398
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.061,
+     "cpu_s": 0.08,
+     "peak_vram_bytes": 13257277440,
+     "peak_ram_anon_shmem_bytes": 76526178304,
+     "peak_cgroup_current_bytes": 99512877056,
+     "samples": 1,
+     "gpu_energy_wh": 0.0014
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.55,
+     "cpu_s": 4.87,
+     "peak_vram_bytes": 15404761088,
+     "peak_ram_anon_shmem_bytes": 77329997824,
+     "peak_cgroup_current_bytes": 100320325632,
+     "samples": 15,
+     "gpu_energy_wh": 0.0616
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 2.425,
+     "cpu_s": 3.1,
+     "peak_vram_bytes": 15404761088,
+     "peak_ram_anon_shmem_bytes": 77114093568,
+     "peak_cgroup_current_bytes": 100132007936,
+     "samples": 23,
+     "gpu_energy_wh": 0.1326
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 166.158,
+     "cpu_s": 2781.42,
+     "peak_vram_bytes": 15404761088,
+     "peak_ram_anon_shmem_bytes": 76834783232,
+     "peak_cgroup_current_bytes": 99823673344,
+     "samples": 1593,
+     "gpu_energy_wh": 4.0698
+    }
+   }
+  },
+  {
+   "name": "think2048_T256",
+   "case": "think2048_T256",
+   "repeat": 1,
+   "batch": "sweep_T256",
+   "utc": "2026-12-23T21:26:56+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 2048,
+   "visible": 250,
+   "temperature_256ths": 256,
+   "gas": 5826953,
+   "committed": "5b7bd3fca9f90e1511bf5963a107a44e5be001a599e76af928a3f792bcfe6bd9",
+   "instructions": 5680848,
+   "input_bytes": 26560,
+   "input_sha256": "3d8518696c47eda6a47791cde1a894226d331e7761db94ad6451843ab15d2ea3",
+   "seconds": {
+    "core_compress": 2.416,
+    "shrink_wrap": 3.126,
+    "gpu": 5.542,
+    "plonk": 167.412,
+    "proving": 172.954
+   },
+   "cpu_s": 2801.63,
+   "gpu_energy_wh": 4.3481,
+   "gpu_energy_wh_of_gpu_phases": 0.2455,
+   "peak_vram_bytes": 23726260224,
+   "peak_ram_bytes": 76327153664,
+   "proof_bytes": 964,
+   "proof_sha256": "40e564f6196e47985cb0111ce4cf919a985ab0e9029371df722ffb10fe576cef",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 468.7,
+    "mac_rust": {
+     "max": 344.798,
+     "min": 341.952,
+     "p50": 343.442,
+     "p95": 344.701,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 822.492,
+     "p50": 824.012,
+     "max": 825.496
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.117,
+     "cpu_s": 0.12,
+     "peak_vram_bytes": 15404761088,
+     "peak_ram_anon_shmem_bytes": 65000259584,
+     "peak_cgroup_current_bytes": 87988310016,
+     "samples": 1,
+     "gpu_energy_wh": 0.0028
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 2.416,
+     "cpu_s": 8.17,
+     "peak_vram_bytes": 23726260224,
+     "peak_ram_anon_shmem_bytes": 66808532992,
+     "peak_cgroup_current_bytes": 89803825152,
+     "samples": 23,
+     "gpu_energy_wh": 0.0917
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 3.126,
+     "cpu_s": 3.79,
+     "peak_vram_bytes": 23726260224,
+     "peak_ram_anon_shmem_bytes": 65544089600,
+     "peak_cgroup_current_bytes": 88517709824,
+     "samples": 30,
+     "gpu_energy_wh": 0.1538
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 167.412,
+     "cpu_s": 2789.67,
+     "peak_vram_bytes": 23726260224,
+     "peak_ram_anon_shmem_bytes": 76327153664,
+     "peak_cgroup_current_bytes": 99320205312,
+     "samples": 1609,
+     "gpu_energy_wh": 4.1026
+    }
+   }
+  },
+  {
+   "name": "think7000_T256",
+   "case": "think7000_T256",
+   "repeat": 1,
+   "batch": "sweep_T256",
+   "utc": "2026-12-23T21:29:50+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 7000,
+   "visible": 250,
+   "temperature_256ths": 256,
+   "gas": 18290499,
+   "committed": "4570f820e55bbc85b06dace02e0ab0ff1e5d468b406f778e7622ffd9e41fba93",
+   "instructions": 17922839,
+   "input_bytes": 48416,
+   "input_sha256": "ca180970321aecc970956cac99142a5553c5f660e6b9bda1ed62007d9127db35",
+   "seconds": {
+    "core_compress": 3.747,
+    "shrink_wrap": 4.564,
+    "gpu": 8.311,
+    "plonk": 166.842,
+    "proving": 175.153
+   },
+   "cpu_s": 2817.64,
+   "gpu_energy_wh": 4.4548,
+   "gpu_energy_wh_of_gpu_phases": 0.3678,
+   "peak_vram_bytes": 28088336384,
+   "peak_ram_bytes": 81315762176,
+   "proof_bytes": 964,
+   "proof_sha256": "a6981b640787e559e2ae0ff9423790f88835d6cab362e650d3c324c37b104c35",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 487.3,
+    "mac_rust": {
+     "max": 346.058,
+     "min": 341.168,
+     "p50": 342.447,
+     "p95": 343.938,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 816.066,
+     "p50": 822.867,
+     "max": 823.614
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.356,
+     "cpu_s": 0.36,
+     "peak_vram_bytes": 23726260224,
+     "peak_ram_anon_shmem_bytes": 76341657600,
+     "peak_cgroup_current_bytes": 99338047488,
+     "samples": 4,
+     "gpu_energy_wh": 0.0083
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 3.747,
+     "cpu_s": 22.27,
+     "peak_vram_bytes": 28088336384,
+     "peak_ram_anon_shmem_bytes": 81315762176,
+     "peak_cgroup_current_bytes": 104336388096,
+     "samples": 35,
+     "gpu_energy_wh": 0.1704
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 4.564,
+     "cpu_s": 5.25,
+     "peak_vram_bytes": 28088336384,
+     "peak_ram_anon_shmem_bytes": 76946505728,
+     "peak_cgroup_current_bytes": 99954237440,
+     "samples": 44,
+     "gpu_energy_wh": 0.1974
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 166.842,
+     "cpu_s": 2790.12,
+     "peak_vram_bytes": 28088336384,
+     "peak_ram_anon_shmem_bytes": 78612938752,
+     "peak_cgroup_current_bytes": 101625708544,
+     "samples": 1605,
+     "gpu_energy_wh": 4.087
+    }
+   }
+  },
+  {
+   "name": "think16384_T256",
+   "case": "think16384_T256",
+   "repeat": 1,
+   "batch": "sweep_T256",
+   "utc": "2026-12-23T21:32:46+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 16384,
+   "visible": 250,
+   "temperature_256ths": 256,
+   "gas": 42110063,
+   "committed": "30133aa6c375ad4d7792e48b643b37ba28460eb9f44d703e3f7f6481ad57a621",
+   "instructions": 41321163,
+   "input_bytes": 98240,
+   "input_sha256": "083eeb0475865372d9992e5d076242c10ee43dfdba8934509f45cca3c799132d",
+   "seconds": {
+    "core_compress": 7.144,
+    "shrink_wrap": 9.42,
+    "gpu": 16.564,
+    "plonk": 166.761,
+    "proving": 183.325
+   },
+   "cpu_s": 2825.93,
+   "gpu_energy_wh": 4.765,
+   "gpu_energy_wh_of_gpu_phases": 0.6794,
+   "peak_vram_bytes": 28128182272,
+   "peak_ram_bytes": 82859978752,
+   "proof_bytes": 964,
+   "proof_sha256": "07db898076def97036532cf0ca4f4a1c0adb4f6368e3ec09a395e7118017a5f2",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 480.5,
+    "mac_rust": {
+     "max": 342.728,
+     "min": 340.114,
+     "p50": 341.673,
+     "p95": 342.722,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 817.489,
+     "p50": 818.778,
+     "max": 819.638
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.777,
+     "cpu_s": 0.8,
+     "peak_vram_bytes": 28088336384,
+     "peak_ram_anon_shmem_bytes": 73432965120,
+     "peak_cgroup_current_bytes": 96438927360,
+     "samples": 8,
+     "gpu_energy_wh": 0.0185
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 7.144,
+     "cpu_s": 45.41,
+     "peak_vram_bytes": 28126085120,
+     "peak_ram_anon_shmem_bytes": 82859978752,
+     "peak_cgroup_current_bytes": 105897410560,
+     "samples": 68,
+     "gpu_energy_wh": 0.3368
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 9.42,
+     "cpu_s": 10.11,
+     "peak_vram_bytes": 28128182272,
+     "peak_ram_anon_shmem_bytes": 74058878976,
+     "peak_cgroup_current_bytes": 97067388928,
+     "samples": 91,
+     "gpu_energy_wh": 0.3426
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 166.761,
+     "cpu_s": 2770.41,
+     "peak_vram_bytes": 28128182272,
+     "peak_ram_anon_shmem_bytes": 81597124608,
+     "peak_cgroup_current_bytes": 104625766400,
+     "samples": 1597,
+     "gpu_energy_wh": 4.0856
+    }
+   }
+  },
+  {
+   "name": "many8x1000_T179",
+   "case": "many8x1000_T179",
+   "repeat": 1,
+   "batch": "sweep_many",
+   "utc": "2026-12-23T21:39:25+00:00",
+   "requests": 8,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 1000,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 21587200,
+   "committed": "b94997531d23a7456f2540a57bf7ea293981d66e6d449ab2b8b4d31205cb32e5",
+   "instructions": 21198912,
+   "input_bytes": 67012,
+   "input_sha256": "404446fbaa20cbef399a9b71bfc4fb840401474fb50dfc393eafc3db3a890305",
+   "seconds": {
+    "core_compress": 4.024,
+    "shrink_wrap": 11.716,
+    "gpu": 15.74,
+    "plonk": 164.777,
+    "proving": 180.517
+   },
+   "cpu_s": 2856.05,
+   "gpu_energy_wh": 4.627,
+   "gpu_energy_wh_of_gpu_phases": 0.5933,
+   "peak_vram_bytes": 28188999680,
+   "peak_ram_bytes": 84599013376,
+   "proof_bytes": 964,
+   "proof_sha256": "a611a89e4d7cfbd56929c7376b8b78c358738b283070c84ed8b979cc32e9b557",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 472.8,
+    "mac_rust": {
+     "max": 344.522,
+     "min": 341.77,
+     "p50": 343.338,
+     "p95": 344.515,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 822.067,
+     "p50": 822.851,
+     "max": 825.541
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.399,
+     "cpu_s": 0.42,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 68385841152,
+     "peak_cgroup_current_bytes": 91348389888,
+     "samples": 4,
+     "gpu_energy_wh": 0.0094
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 4.024,
+     "cpu_s": 24.73,
+     "peak_vram_bytes": 28188999680,
+     "peak_ram_anon_shmem_bytes": 75158511616,
+     "peak_cgroup_current_bytes": 98100457472,
+     "samples": 39,
+     "gpu_energy_wh": 0.1819
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 11.716,
+     "cpu_s": 12.37,
+     "peak_vram_bytes": 28188999680,
+     "peak_ram_anon_shmem_bytes": 69297250304,
+     "peak_cgroup_current_bytes": 92256534528,
+     "samples": 112,
+     "gpu_energy_wh": 0.4114
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 164.777,
+     "cpu_s": 2818.95,
+     "peak_vram_bytes": 28188999680,
+     "peak_ram_anon_shmem_bytes": 84599013376,
+     "peak_cgroup_current_bytes": 107611373568,
+     "samples": 1575,
+     "gpu_energy_wh": 4.0337
+    }
+   }
+  },
+  {
+   "name": "many32x1000_T179",
+   "case": "many32x1000_T179",
+   "repeat": 1,
+   "batch": "sweep_many",
+   "utc": "2026-12-23T21:42:26+00:00",
+   "requests": 32,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 1000,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 84688105,
+   "committed": "39b7f02185cec405922d228974a020cfeef8b6c9b4bfdedc625609837de22749",
+   "instructions": 83334616,
+   "input_bytes": 223588,
+   "input_sha256": "1ec45fb1205ec0f97d7af1b52349734a366165aad64ea435d929ec131f9e7dbf",
+   "seconds": {
+    "core_compress": 11.865,
+    "shrink_wrap": 2.849,
+    "gpu": 14.714,
+    "plonk": 169.226,
+    "proving": 183.94
+   },
+   "cpu_s": 2884.13,
+   "gpu_energy_wh": 4.897,
+   "gpu_energy_wh_of_gpu_phases": 0.7494,
+   "peak_vram_bytes": 28228845568,
+   "peak_ram_bytes": 86868279296,
+   "proof_bytes": 964,
+   "proof_sha256": "698729ccd20ec8b712f2a1ac5f515b1c8dfd6d97e724ede7ec7f41074d3fc22b",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 469.9,
+    "mac_rust": {
+     "max": 345.602,
+     "min": 340.559,
+     "p50": 342.245,
+     "p95": 343.808,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 817.429,
+     "p50": 820.232,
+     "max": 821.776
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 1.435,
+     "cpu_s": 1.43,
+     "peak_vram_bytes": 28188999680,
+     "peak_ram_anon_shmem_bytes": 77513547776,
+     "peak_cgroup_current_bytes": 100526292992,
+     "samples": 14,
+     "gpu_energy_wh": 0.0366
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 11.865,
+     "cpu_s": 87.52,
+     "peak_vram_bytes": 28228845568,
+     "peak_ram_anon_shmem_bytes": 86868279296,
+     "peak_cgroup_current_bytes": 109893885952,
+     "samples": 114,
+     "gpu_energy_wh": 0.603
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 2.849,
+     "cpu_s": 3.54,
+     "peak_vram_bytes": 28228845568,
+     "peak_ram_anon_shmem_bytes": 78141820928,
+     "peak_cgroup_current_bytes": 101172748288,
+     "samples": 27,
+     "gpu_energy_wh": 0.1464
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 169.226,
+     "cpu_s": 2793.07,
+     "peak_vram_bytes": 28228845568,
+     "peak_ram_anon_shmem_bytes": 84152504320,
+     "peak_cgroup_current_bytes": 107182342144,
+     "samples": 1624,
+     "gpu_energy_wh": 4.1476
+    }
+   }
+  },
+  {
+   "name": "many100x1000_T179",
+   "case": "many100x1000_T179",
+   "repeat": 1,
+   "batch": "sweep_many",
+   "utc": "2026-12-23T21:45:32+00:00",
+   "requests": 100,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 1000,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 263447246,
+   "committed": "dfabce4f5dd37e9fd06fcbbf3e7a7a8a7de7e09d4863dd5e279646a8dc91ac7e",
+   "instructions": 259377047,
+   "input_bytes": 667220,
+   "input_sha256": "584d843db5cdc7a15ad522f5326bb6dab141d0f904162cb8e61691601f1c3ad6",
+   "seconds": {
+    "core_compress": 30.788,
+    "shrink_wrap": 4.952,
+    "gpu": 35.74,
+    "plonk": 169.353,
+    "proving": 205.093
+   },
+   "cpu_s": 3077.31,
+   "gpu_energy_wh": 6.0425,
+   "gpu_energy_wh_of_gpu_phases": 1.8814,
+   "peak_vram_bytes": 28228845568,
+   "peak_ram_bytes": 94025592832,
+   "proof_bytes": 964,
+   "proof_sha256": "499e9d90a9ffe86dcbd2f8d75681a31cccbe5e20aeb56d7d75c4567a034c7ba7",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 489.0,
+    "mac_rust": {
+     "max": 345.191,
+     "min": 341.686,
+     "p50": 343.311,
+     "p95": 344.921,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 818.487,
+     "p50": 823.227,
+     "max": 824.022
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 4.39,
+     "cpu_s": 4.42,
+     "peak_vram_bytes": 28228845568,
+     "peak_ram_anon_shmem_bytes": 84356939776,
+     "peak_cgroup_current_bytes": 107386552320,
+     "samples": 42,
+     "gpu_energy_wh": 0.1083
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 30.788,
+     "cpu_s": 267.0,
+     "peak_vram_bytes": 28228845568,
+     "peak_ram_anon_shmem_bytes": 94025592832,
+     "peak_cgroup_current_bytes": 115964010496,
+     "samples": 294,
+     "gpu_energy_wh": 1.6705
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 4.952,
+     "cpu_s": 5.65,
+     "peak_vram_bytes": 28228845568,
+     "peak_ram_anon_shmem_bytes": 84874362880,
+     "peak_cgroup_current_bytes": 106785992704,
+     "samples": 47,
+     "gpu_energy_wh": 0.2109
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 169.353,
+     "cpu_s": 2804.66,
+     "peak_vram_bytes": 28228845568,
+     "peak_ram_anon_shmem_bytes": 85639041024,
+     "peak_cgroup_current_bytes": 107547025408,
+     "samples": 1632,
+     "gpu_energy_wh": 4.1611
+    }
+   }
+  },
+  {
+   "name": "fleet_1K",
+   "case": "fleet_1K",
+   "repeat": 1,
+   "batch": "sweep_fleet",
+   "utc": "2026-12-23T21:52:36+00:00",
+   "requests": 8,
+   "batches": 1,
+   "prompt_len": 406,
+   "hidden_system": 256,
+   "hidden_think": 512,
+   "visible": 82,
+   "temperature_256ths": 179,
+   "gas": 11936500,
+   "committed": "1dd01f61e500f1348faba9706cd976554bc6df2acf873fa83872816a67c525e5",
+   "instructions": 11728526,
+   "input_bytes": 52100,
+   "input_sha256": "4a0f587d58abf3bab4ebe092b45dd3504b30bf40c8eeaa1f16c621b3f37101d6",
+   "seconds": {
+    "core_compress": 3.366,
+    "shrink_wrap": 5.863,
+    "gpu": 9.229,
+    "plonk": 161.864,
+    "proving": 171.093
+   },
+   "cpu_s": 2824.35,
+   "gpu_energy_wh": 4.3369,
+   "gpu_energy_wh_of_gpu_phases": 0.3737,
+   "peak_vram_bytes": 28023324672,
+   "peak_ram_bytes": 84505497600,
+   "proof_bytes": 964,
+   "proof_sha256": "6593556f049408cbecb8f7076b8a31b5bf412797c0e8e7f8839c6a1d48f7e486",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 483.9,
+    "mac_rust": {
+     "max": 344.702,
+     "min": 341.103,
+     "p50": 342.638,
+     "p95": 344.556,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 821.401,
+     "p50": 823.031,
+     "max": 824.136
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.231,
+     "cpu_s": 0.24,
+     "peak_vram_bytes": 13190168576,
+     "peak_ram_anon_shmem_bytes": 68319621120,
+     "peak_cgroup_current_bytes": 90225594368,
+     "samples": 3,
+     "gpu_energy_wh": 0.0056
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 3.366,
+     "cpu_s": 15.49,
+     "peak_vram_bytes": 28021227520,
+     "peak_ram_anon_shmem_bytes": 71835774976,
+     "peak_cgroup_current_bytes": 93760819200,
+     "samples": 32,
+     "gpu_energy_wh": 0.1379
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 5.863,
+     "cpu_s": 6.48,
+     "peak_vram_bytes": 28023324672,
+     "peak_ram_anon_shmem_bytes": 69125332992,
+     "peak_cgroup_current_bytes": 91042947072,
+     "samples": 56,
+     "gpu_energy_wh": 0.2358
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 161.864,
+     "cpu_s": 2802.38,
+     "peak_vram_bytes": 28023324672,
+     "peak_ram_anon_shmem_bytes": 84505497600,
+     "peak_cgroup_current_bytes": 106452373504,
+     "samples": 1552,
+     "gpu_energy_wh": 3.9632
+    }
+   }
+  },
+  {
+   "name": "fleet_agent",
+   "case": "fleet_agent",
+   "repeat": 1,
+   "batch": "sweep_fleet",
+   "utc": "2026-12-23T21:55:28+00:00",
+   "requests": 8,
+   "batches": 4,
+   "prompt_len": 35688,
+   "hidden_system": 2048,
+   "hidden_think": 512,
+   "visible": 300,
+   "temperature_256ths": 179,
+   "gas": 64947042,
+   "committed": "3f0e1df84a66189a0b02368a976e18618751db638d5942832e5c4fb341dda963",
+   "instructions": 64525898,
+   "input_bytes": 1360024,
+   "input_sha256": "76e262af7fe76773dcb513e9db8f0b720bada4aa15cc3edd00a7669312ee8d0e",
+   "seconds": {
+    "core_compress": 9.505,
+    "shrink_wrap": 3.903,
+    "gpu": 13.408,
+    "plonk": 168.52,
+    "proving": 181.928
+   },
+   "cpu_s": 2882.81,
+   "gpu_energy_wh": 4.7874,
+   "gpu_energy_wh_of_gpu_phases": 0.6603,
+   "peak_vram_bytes": 28027518976,
+   "peak_ram_bytes": 89657184256,
+   "proof_bytes": 964,
+   "proof_sha256": "46b5dada485483bb80de90bca4e35f088903ad2f3a729092ac9a7b09dda4c00c",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 467.2,
+    "mac_rust": {
+     "max": 343.183,
+     "min": 339.333,
+     "p50": 341.397,
+     "p95": 342.877,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 814.968,
+     "p50": 817.97,
+     "max": 817.996
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 1.167,
+     "cpu_s": 1.22,
+     "peak_vram_bytes": 28023324672,
+     "peak_ram_anon_shmem_bytes": 79966883840,
+     "peak_cgroup_current_bytes": 101883052032,
+     "samples": 12,
+     "gpu_energy_wh": 0.028
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 9.505,
+     "cpu_s": 68.76,
+     "peak_vram_bytes": 28027518976,
+     "peak_ram_anon_shmem_bytes": 89657184256,
+     "peak_cgroup_current_bytes": 111636324352,
+     "samples": 90,
+     "gpu_energy_wh": 0.4815
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 3.903,
+     "cpu_s": 4.58,
+     "peak_vram_bytes": 28027518976,
+     "peak_ram_anon_shmem_bytes": 80697262080,
+     "peak_cgroup_current_bytes": 102645018624,
+     "samples": 38,
+     "gpu_energy_wh": 0.1788
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 168.52,
+     "cpu_s": 2809.47,
+     "peak_vram_bytes": 28027518976,
+     "peak_ram_anon_shmem_bytes": 83468644352,
+     "peak_cgroup_current_bytes": 105437429760,
+     "samples": 1621,
+     "gpu_energy_wh": 4.1271
+    }
+   }
+  },
+  {
+   "name": "fleet_8K",
+   "case": "fleet_8K",
+   "repeat": 1,
+   "batch": "sweep_fleet",
+   "utc": "2026-12-23T21:58:31+00:00",
+   "requests": 8,
+   "batches": 1,
+   "prompt_len": 456,
+   "hidden_system": 256,
+   "hidden_think": 7000,
+   "visible": 712,
+   "temperature_256ths": 179,
+   "gas": 142982700,
+   "committed": "00218b8cad82d455fc027302bc4173fe73959bcc1cd49b961972d07a3cc4fd26",
+   "instructions": 140568245,
+   "input_bytes": 285060,
+   "input_sha256": "676cd410462c551037568a548903a0624fa75039c585ba3e44b7dab84145cc20",
+   "seconds": {
+    "core_compress": 18.301,
+    "shrink_wrap": 5.467,
+    "gpu": 23.768,
+    "plonk": 168.481,
+    "proving": 192.249
+   },
+   "cpu_s": 2936.1,
+   "gpu_energy_wh": 5.3168,
+   "gpu_energy_wh_of_gpu_phases": 1.1883,
+   "peak_vram_bytes": 28094627840,
+   "peak_ram_bytes": 92975755264,
+   "proof_bytes": 964,
+   "proof_sha256": "9a44241055214cad75b2a43da2a614babcadc8c9ddd9b6d2c1d731a110553154",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 474.6,
+    "mac_rust": {
+     "max": 345.69,
+     "min": 342.565,
+     "p50": 343.999,
+     "p95": 345.658,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 821.613,
+     "p50": 823.511,
+     "max": 827.132
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 2.369,
+     "cpu_s": 2.39,
+     "peak_vram_bytes": 28027518976,
+     "peak_ram_anon_shmem_bytes": 83567726592,
+     "peak_cgroup_current_bytes": 105538150400,
+     "samples": 22,
+     "gpu_energy_wh": 0.0584
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 18.301,
+     "cpu_s": 145.74,
+     "peak_vram_bytes": 28094627840,
+     "peak_ram_anon_shmem_bytes": 92975755264,
+     "peak_cgroup_current_bytes": 114955276288,
+     "samples": 175,
+     "gpu_energy_wh": 0.9633
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 5.467,
+     "cpu_s": 6.16,
+     "peak_vram_bytes": 28094627840,
+     "peak_ram_anon_shmem_bytes": 84064505856,
+     "peak_cgroup_current_bytes": 106042228736,
+     "samples": 53,
+     "gpu_energy_wh": 0.225
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 168.481,
+     "cpu_s": 2784.2,
+     "peak_vram_bytes": 28094627840,
+     "peak_ram_anon_shmem_bytes": 84300357632,
+     "peak_cgroup_current_bytes": 106275332096,
+     "samples": 1615,
+     "gpu_energy_wh": 4.1285
+    }
+   }
+  },
+  {
+   "name": "fleet_32K",
+   "case": "fleet_32K",
+   "repeat": 1,
+   "batch": "sweep_fleet",
+   "utc": "2026-12-23T22:01:46+00:00",
+   "requests": 8,
+   "batches": 2,
+   "prompt_len": 24000,
+   "hidden_system": 2048,
+   "hidden_think": 7000,
+   "visible": 1744,
+   "temperature_256ths": 179,
+   "gas": 177896684,
+   "committed": "c71b60081a3a28478560e14a079503181300b87382550eb33a80dbf2f4bc9c3e",
+   "instructions": 175407718,
+   "input_bytes": 1113952,
+   "input_sha256": "ecc8627959556dc51a787122a08162546dfc0099db74961cc0c449a04554aee8",
+   "seconds": {
+    "core_compress": 22.271,
+    "shrink_wrap": 3.131,
+    "gpu": 25.402,
+    "plonk": 165.747,
+    "proving": 191.149
+   },
+   "cpu_s": 2950.3,
+   "gpu_energy_wh": 5.4139,
+   "gpu_energy_wh_of_gpu_phases": 1.3453,
+   "peak_vram_bytes": 28128182272,
+   "peak_ram_bytes": 82863583232,
+   "proof_bytes": 964,
+   "proof_sha256": "ffa67ca00d38c29866d2ed512f75392d78102bddc07ed131e0baefba0da612f4",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 475.3,
+    "mac_rust": {
+     "max": 344.182,
+     "min": 340.957,
+     "p50": 342.523,
+     "p95": 344.146,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 817.931,
+     "p50": 820.119,
+     "max": 821.313
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 3.002,
+     "cpu_s": 3.24,
+     "peak_vram_bytes": 28094627840,
+     "peak_ram_anon_shmem_bytes": 75938676736,
+     "peak_cgroup_current_bytes": 97911484416,
+     "samples": 30,
+     "gpu_energy_wh": 0.0715
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 22.271,
+     "cpu_s": 185.05,
+     "peak_vram_bytes": 28128182272,
+     "peak_ram_anon_shmem_bytes": 82323623936,
+     "peak_cgroup_current_bytes": 104312266752,
+     "samples": 213,
+     "gpu_energy_wh": 1.1904
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 3.131,
+     "cpu_s": 3.82,
+     "peak_vram_bytes": 28128182272,
+     "peak_ram_anon_shmem_bytes": 73051381760,
+     "peak_cgroup_current_bytes": 95004172288,
+     "samples": 31,
+     "gpu_energy_wh": 0.1549
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 165.747,
+     "cpu_s": 2761.43,
+     "peak_vram_bytes": 28128182272,
+     "peak_ram_anon_shmem_bytes": 82863583232,
+     "peak_cgroup_current_bytes": 104852111360,
+     "samples": 1593,
+     "gpu_energy_wh": 4.0686
+    }
+   }
+  },
+  {
+   "name": "think2048_T179.r2",
+   "case": "think2048_T179",
+   "repeat": 2,
+   "batch": "sweep_repeat",
+   "utc": "2026-12-23T22:08:37+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 2048,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 5826953,
+   "committed": "19a9594785354ce97f0d3bb36e097153fe7cde9e265dfeeaf6036d19fac6508e",
+   "instructions": 5680848,
+   "input_bytes": 26560,
+   "input_sha256": "27ccd2fa38e4f12d9d1d2080825e1aaab90b8563a32636ba76d41f12d7a9f512",
+   "seconds": {
+    "core_compress": 2.395,
+    "shrink_wrap": 2.259,
+    "gpu": 4.654,
+    "plonk": 166.799,
+    "proving": 171.453
+   },
+   "cpu_s": 2796.6,
+   "gpu_energy_wh": 4.3048,
+   "gpu_energy_wh_of_gpu_phases": 0.2192,
+   "peak_vram_bytes": 23759814656,
+   "peak_ram_bytes": 82196406272,
+   "proof_bytes": 964,
+   "proof_sha256": "1664b62361d2078c13eeae18250a2125e51a686b40ede261c37a973640d8779a",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 469.8,
+    "mac_rust": {
+     "max": 345.674,
+     "min": 340.532,
+     "p50": 342.548,
+     "p95": 344.072,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 817.416,
+     "p50": 820.728,
+     "max": 821.69
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.123,
+     "cpu_s": 0.13,
+     "peak_vram_bytes": 13190168576,
+     "peak_ram_anon_shmem_bytes": 70669869056,
+     "peak_cgroup_current_bytes": 92579954688,
+     "samples": 1,
+     "gpu_energy_wh": 0.0029
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 2.395,
+     "cpu_s": 8.03,
+     "peak_vram_bytes": 23759814656,
+     "peak_ram_anon_shmem_bytes": 72570155008,
+     "peak_cgroup_current_bytes": 94487261184,
+     "samples": 23,
+     "gpu_energy_wh": 0.0897
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 2.259,
+     "cpu_s": 2.93,
+     "peak_vram_bytes": 23759814656,
+     "peak_ram_anon_shmem_bytes": 71200718848,
+     "peak_cgroup_current_bytes": 93139107840,
+     "samples": 21,
+     "gpu_energy_wh": 0.1295
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 166.799,
+     "cpu_s": 2785.64,
+     "peak_vram_bytes": 23759814656,
+     "peak_ram_anon_shmem_bytes": 82196406272,
+     "peak_cgroup_current_bytes": 104134270976,
+     "samples": 1598,
+     "gpu_energy_wh": 4.0856
+    }
+   }
+  },
+  {
+   "name": "think2048_T179.r3",
+   "case": "think2048_T179",
+   "repeat": 3,
+   "batch": "sweep_repeat",
+   "utc": "2026-12-23T22:11:30+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 2048,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 5826953,
+   "committed": "19a9594785354ce97f0d3bb36e097153fe7cde9e265dfeeaf6036d19fac6508e",
+   "instructions": 5680848,
+   "input_bytes": 26560,
+   "input_sha256": "27ccd2fa38e4f12d9d1d2080825e1aaab90b8563a32636ba76d41f12d7a9f512",
+   "seconds": {
+    "core_compress": 2.343,
+    "shrink_wrap": 2.137,
+    "gpu": 4.48,
+    "plonk": 165.584,
+    "proving": 170.064
+   },
+   "cpu_s": 2761.26,
+   "gpu_energy_wh": 4.2668,
+   "gpu_energy_wh_of_gpu_phases": 0.2152,
+   "peak_vram_bytes": 23759814656,
+   "peak_ram_bytes": 83886919680,
+   "proof_bytes": 964,
+   "proof_sha256": "e2f636d69e0e9af80b76e5dc4190ea8505af2b182d115aa35eae53ee22bd6a5d",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 465.6,
+    "mac_rust": {
+     "max": 344.562,
+     "min": 341.288,
+     "p50": 342.816,
+     "p95": 344.495,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 819.038,
+     "p50": 821.998,
+     "max": 822.611
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.128,
+     "cpu_s": 0.15,
+     "peak_vram_bytes": 23759814656,
+     "peak_ram_anon_shmem_bytes": 82193682432,
+     "peak_cgroup_current_bytes": 104135827456,
+     "samples": 2,
+     "gpu_energy_wh": 0.003
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 2.343,
+     "cpu_s": 7.7,
+     "peak_vram_bytes": 23759814656,
+     "peak_ram_anon_shmem_bytes": 83886919680,
+     "peak_cgroup_current_bytes": 105843867648,
+     "samples": 22,
+     "gpu_energy_wh": 0.0908
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 2.137,
+     "cpu_s": 2.8,
+     "peak_vram_bytes": 23759814656,
+     "peak_ram_anon_shmem_bytes": 82497060864,
+     "peak_cgroup_current_bytes": 104439148544,
+     "samples": 21,
+     "gpu_energy_wh": 0.1244
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 165.584,
+     "cpu_s": 2750.76,
+     "peak_vram_bytes": 23759814656,
+     "peak_ram_anon_shmem_bytes": 83008839680,
+     "peak_cgroup_current_bytes": 104947032064,
+     "samples": 1592,
+     "gpu_energy_wh": 4.0516
+    }
+   }
+  },
+  {
+   "name": "think16384_T179.r2",
+   "case": "think16384_T179",
+   "repeat": 2,
+   "batch": "sweep_repeat",
+   "utc": "2026-12-23T22:14:20+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 16384,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 42110063,
+   "committed": "c57b55f3f950924a02f866c1e2f53819889a5223c025863bd567487a4039d647",
+   "instructions": 41321163,
+   "input_bytes": 98240,
+   "input_sha256": "de22665a73702a98cb16b64690a308f288166f482d2901c29d773e8c5f7c235f",
+   "seconds": {
+    "core_compress": 6.559,
+    "shrink_wrap": 8.9,
+    "gpu": 15.459,
+    "plonk": 163.815,
+    "proving": 179.274
+   },
+   "cpu_s": 2790.38,
+   "gpu_energy_wh": 4.6576,
+   "gpu_energy_wh_of_gpu_phases": 0.6487,
+   "peak_vram_bytes": 28193193984,
+   "peak_ram_bytes": 92541861888,
+   "proof_bytes": 964,
+   "proof_sha256": "d51a354be23976bb3a7ace5131ee8c703e3fd250f411f7e84373aaa4be1b147f",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 466.7,
+    "mac_rust": {
+     "max": 341.805,
+     "min": 338.595,
+     "p50": 340.147,
+     "p95": 341.591,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 813.222,
+     "p50": 817.441,
+     "max": 818.579
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.71,
+     "cpu_s": 0.72,
+     "peak_vram_bytes": 23759814656,
+     "peak_ram_anon_shmem_bytes": 82876960768,
+     "peak_cgroup_current_bytes": 104816050176,
+     "samples": 7,
+     "gpu_energy_wh": 0.0174
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 6.559,
+     "cpu_s": 45.64,
+     "peak_vram_bytes": 28193193984,
+     "peak_ram_anon_shmem_bytes": 92541861888,
+     "peak_cgroup_current_bytes": 114473213952,
+     "samples": 63,
+     "gpu_energy_wh": 0.3223
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 8.9,
+     "cpu_s": 9.6,
+     "peak_vram_bytes": 28193193984,
+     "peak_ram_anon_shmem_bytes": 83969208320,
+     "peak_cgroup_current_bytes": 105903157248,
+     "samples": 85,
+     "gpu_energy_wh": 0.3264
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 163.815,
+     "cpu_s": 2735.14,
+     "peak_vram_bytes": 28193193984,
+     "peak_ram_anon_shmem_bytes": 85882208256,
+     "peak_cgroup_current_bytes": 107852582912,
+     "samples": 1571,
+     "gpu_energy_wh": 4.0089
+    }
+   }
+  },
+  {
+   "name": "think16384_T179.r3",
+   "case": "think16384_T179",
+   "repeat": 3,
+   "batch": "sweep_repeat",
+   "utc": "2026-12-23T22:17:21+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 16384,
+   "visible": 250,
+   "temperature_256ths": 179,
+   "gas": 42110063,
+   "committed": "c57b55f3f950924a02f866c1e2f53819889a5223c025863bd567487a4039d647",
+   "instructions": 41321163,
+   "input_bytes": 98240,
+   "input_sha256": "de22665a73702a98cb16b64690a308f288166f482d2901c29d773e8c5f7c235f",
+   "seconds": {
+    "core_compress": 7.363,
+    "shrink_wrap": 2.963,
+    "gpu": 10.326,
+    "plonk": 167.033,
+    "proving": 177.359
+   },
+   "cpu_s": 2799.22,
+   "gpu_energy_wh": 4.5763,
+   "gpu_energy_wh_of_gpu_phases": 0.4871,
+   "peak_vram_bytes": 28193193984,
+   "peak_ram_bytes": 89453170688,
+   "proof_bytes": 964,
+   "proof_sha256": "ade33bdb0583229b099b27c404aa41a00b698b444053382bf34284db0f0c73ce",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 464.4,
+    "mac_rust": {
+     "max": 344.034,
+     "min": 339.989,
+     "p50": 341.898,
+     "p95": 343.506,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 816.168,
+     "p50": 817.634,
+     "max": 826.823
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.717,
+     "cpu_s": 0.74,
+     "peak_vram_bytes": 28193193984,
+     "peak_ram_anon_shmem_bytes": 79923539968,
+     "peak_cgroup_current_bytes": 101892980736,
+     "samples": 7,
+     "gpu_energy_wh": 0.0195
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 7.363,
+     "cpu_s": 44.8,
+     "peak_vram_bytes": 28193193984,
+     "peak_ram_anon_shmem_bytes": 89453170688,
+     "peak_cgroup_current_bytes": 111433551872,
+     "samples": 71,
+     "gpu_energy_wh": 0.3382
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 2.963,
+     "cpu_s": 3.67,
+     "peak_vram_bytes": 28193193984,
+     "peak_ram_anon_shmem_bytes": 80496766976,
+     "peak_cgroup_current_bytes": 102472777728,
+     "samples": 28,
+     "gpu_energy_wh": 0.1489
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 167.033,
+     "cpu_s": 2750.75,
+     "peak_vram_bytes": 28193193984,
+     "peak_ram_anon_shmem_bytes": 83463643136,
+     "peak_cgroup_current_bytes": 105433030656,
+     "samples": 1607,
+     "gpu_energy_wh": 4.0892
+    }
+   }
+  }
+ ],
+ "warm_ups": [
+  {
+   "name": "warm-up of sweep_T179",
+   "case": "think48_T0",
+   "repeat": 1,
+   "batch": "sweep_T179",
+   "utc": "2026-12-23T20:18:04+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 48,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 659279,
+   "committed": "23eaa4fcfcec8063ee95d0055ee1857ed16c932df8db79bd8f36ea8377abe384",
+   "instructions": 615821,
+   "input_bytes": 17024,
+   "input_sha256": "59aef590b73f9b382360790e7c7147d95d6031f2cf971a235f00da8978e94bd6",
+   "seconds": {
+    "core_compress": 1.255,
+    "shrink_wrap": 4.939,
+    "gpu": 6.194,
+    "plonk": 194.141,
+    "proving": 200.335
+   },
+   "cpu_s": 3311.25,
+   "gpu_energy_wh": 5.0196,
+   "gpu_energy_wh_of_gpu_phases": 0.2729,
+   "peak_vram_bytes": 13290831872,
+   "peak_ram_bytes": 68057759744,
+   "proof_bytes": 964,
+   "proof_sha256": "cbc1a2c4eb49e68a36360c9e20e856c458b89aa04bd8f2346d849943f8c5837d",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 529.3,
+    "mac_rust": {
+     "max": 349.989,
+     "min": 342.062,
+     "p50": 343.954,
+     "p95": 345.893,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 819.69,
+     "p50": 821.16,
+     "max": 822.997
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.037,
+     "cpu_s": 0.03,
+     "peak_vram_bytes": 11541807104,
+     "peak_ram_anon_shmem_bytes": 12265611264,
+     "peak_cgroup_current_bytes": 36694495232,
+     "samples": 1,
+     "gpu_energy_wh": 0.0009
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.255,
+     "cpu_s": 3.78,
+     "peak_vram_bytes": 12718309376,
+     "peak_ram_anon_shmem_bytes": 12729724928,
+     "peak_cgroup_current_bytes": 37172039680,
+     "samples": 12,
+     "gpu_energy_wh": 0.0518
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 4.939,
+     "cpu_s": 5.67,
+     "peak_vram_bytes": 13290831872,
+     "peak_ram_anon_shmem_bytes": 13395820544,
+     "peak_cgroup_current_bytes": 37830823936,
+     "samples": 48,
+     "gpu_energy_wh": 0.2211
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 194.141,
+     "cpu_s": 3301.8,
+     "peak_vram_bytes": 13290831872,
+     "peak_ram_anon_shmem_bytes": 68057759744,
+     "peak_cgroup_current_bytes": 92264259584,
+     "samples": 1860,
+     "gpu_energy_wh": 4.7467
+    }
+   }
+  },
+  {
+   "name": "warm-up of sweep_T0",
+   "case": "think48_T0",
+   "repeat": 1,
+   "batch": "sweep_T0",
+   "utc": "2026-12-23T20:38:21+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 48,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 659279,
+   "committed": "23eaa4fcfcec8063ee95d0055ee1857ed16c932df8db79bd8f36ea8377abe384",
+   "instructions": 615821,
+   "input_bytes": 17024,
+   "input_sha256": "59aef590b73f9b382360790e7c7147d95d6031f2cf971a235f00da8978e94bd6",
+   "seconds": {
+    "core_compress": 2.313,
+    "shrink_wrap": 12.447,
+    "gpu": 14.76,
+    "plonk": 199.308,
+    "proving": 214.068
+   },
+   "cpu_s": 3287.67,
+   "gpu_energy_wh": 5.3903,
+   "gpu_energy_wh_of_gpu_phases": 0.5093,
+   "peak_vram_bytes": 13156614144,
+   "peak_ram_bytes": 70128246784,
+   "proof_bytes": 964,
+   "proof_sha256": "15ccf02d96b50d2b83615dcdb8b3415e93f0700bad3e9a14c914adac253c7a88",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 471.5,
+    "mac_rust": {
+     "max": 347.436,
+     "min": 339.572,
+     "p50": 341.512,
+     "p95": 343.289,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 815.717,
+     "p50": 816.704,
+     "max": 817.631
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.063,
+     "cpu_s": 0.07,
+     "peak_vram_bytes": 11508252672,
+     "peak_ram_anon_shmem_bytes": 12236427264,
+     "peak_cgroup_current_bytes": 35078455296,
+     "samples": 1,
+     "gpu_energy_wh": 0.0015
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 2.313,
+     "cpu_s": 5.71,
+     "peak_vram_bytes": 12682657792,
+     "peak_ram_anon_shmem_bytes": 12738547712,
+     "peak_cgroup_current_bytes": 35542544384,
+     "samples": 22,
+     "gpu_energy_wh": 0.0787
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 12.447,
+     "cpu_s": 13.61,
+     "peak_vram_bytes": 13156614144,
+     "peak_ram_anon_shmem_bytes": 13373988864,
+     "peak_cgroup_current_bytes": 36245012480,
+     "samples": 120,
+     "gpu_energy_wh": 0.4306
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 199.308,
+     "cpu_s": 3268.35,
+     "peak_vram_bytes": 13156614144,
+     "peak_ram_anon_shmem_bytes": 70128246784,
+     "peak_cgroup_current_bytes": 93090422784,
+     "samples": 1910,
+     "gpu_energy_wh": 4.881
+    }
+   }
+  },
+  {
+   "name": "warm-up of sweep_system_joint",
+   "case": "think48_T0",
+   "repeat": 1,
+   "batch": "sweep_system_joint",
+   "utc": "2026-12-23T20:56:29+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 48,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 659279,
+   "committed": "23eaa4fcfcec8063ee95d0055ee1857ed16c932df8db79bd8f36ea8377abe384",
+   "instructions": 615821,
+   "input_bytes": 17024,
+   "input_sha256": "59aef590b73f9b382360790e7c7147d95d6031f2cf971a235f00da8978e94bd6",
+   "seconds": {
+    "core_compress": 1.347,
+    "shrink_wrap": 12.664,
+    "gpu": 14.011,
+    "plonk": 194.179,
+    "proving": 208.19
+   },
+   "cpu_s": 3288.43,
+   "gpu_energy_wh": 5.2608,
+   "gpu_energy_wh_of_gpu_phases": 0.504,
+   "peak_vram_bytes": 13190168576,
+   "peak_ram_bytes": 66202947584,
+   "proof_bytes": 964,
+   "proof_sha256": "449529fb4b09e746ddbb555974e49addc3cc3a06575c88574264a6e53fbf8f15",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 468.3,
+    "mac_rust": {
+     "max": 346.355,
+     "min": 340.311,
+     "p50": 342.087,
+     "p95": 343.599,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 816.493,
+     "p50": 818.703,
+     "max": 819.808
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.04,
+     "cpu_s": 0.04,
+     "peak_vram_bytes": 11541807104,
+     "peak_ram_anon_shmem_bytes": 12261912576,
+     "peak_cgroup_current_bytes": 35105374208,
+     "samples": 1,
+     "gpu_energy_wh": 0.001
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.347,
+     "cpu_s": 3.98,
+     "peak_vram_bytes": 12716212224,
+     "peak_ram_anon_shmem_bytes": 12702793728,
+     "peak_cgroup_current_bytes": 35568934912,
+     "samples": 12,
+     "gpu_energy_wh": 0.0529
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 12.664,
+     "cpu_s": 13.4,
+     "peak_vram_bytes": 13190168576,
+     "peak_ram_anon_shmem_bytes": 13433851904,
+     "peak_cgroup_current_bytes": 36287385600,
+     "samples": 123,
+     "gpu_energy_wh": 0.4511
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 194.179,
+     "cpu_s": 3271.05,
+     "peak_vram_bytes": 13190168576,
+     "peak_ram_anon_shmem_bytes": 66202947584,
+     "peak_cgroup_current_bytes": 89159294976,
+     "samples": 1867,
+     "gpu_energy_wh": 4.7568
+    }
+   }
+  },
+  {
+   "name": "warm-up of sweep_T256",
+   "case": "think48_T0",
+   "repeat": 1,
+   "batch": "sweep_T256",
+   "utc": "2026-12-23T21:17:52+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 48,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 659279,
+   "committed": "23eaa4fcfcec8063ee95d0055ee1857ed16c932df8db79bd8f36ea8377abe384",
+   "instructions": 615821,
+   "input_bytes": 17024,
+   "input_sha256": "59aef590b73f9b382360790e7c7147d95d6031f2cf971a235f00da8978e94bd6",
+   "seconds": {
+    "core_compress": 1.348,
+    "shrink_wrap": 8.864,
+    "gpu": 10.212,
+    "plonk": 190.581,
+    "proving": 200.793
+   },
+   "cpu_s": 3235.72,
+   "gpu_energy_wh": 5.0575,
+   "gpu_energy_wh_of_gpu_phases": 0.3893,
+   "peak_vram_bytes": 13223723008,
+   "peak_ram_bytes": 70514597888,
+   "proof_bytes": 964,
+   "proof_sha256": "c787202e10a10d13cea10cdd9d20bffc8dd6f7351f99cece1047253036783c23",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 457.1,
+    "mac_rust": {
+     "max": 348.278,
+     "min": 340.013,
+     "p50": 342.04,
+     "p95": 343.333,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 817.027,
+     "p50": 819.317,
+     "max": 819.831
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.036,
+     "cpu_s": 0.03,
+     "peak_vram_bytes": 11508252672,
+     "peak_ram_anon_shmem_bytes": 12272410624,
+     "peak_cgroup_current_bytes": 35127824384,
+     "samples": 1,
+     "gpu_energy_wh": 0.0009
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.348,
+     "cpu_s": 3.95,
+     "peak_vram_bytes": 12716212224,
+     "peak_ram_anon_shmem_bytes": 12740882432,
+     "peak_cgroup_current_bytes": 35603382272,
+     "samples": 13,
+     "gpu_energy_wh": 0.0512
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 8.864,
+     "cpu_s": 9.61,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 13448548352,
+     "peak_cgroup_current_bytes": 36308684800,
+     "samples": 85,
+     "gpu_energy_wh": 0.3381
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 190.581,
+     "cpu_s": 3222.16,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 70514597888,
+     "peak_cgroup_current_bytes": 93486071808,
+     "samples": 1829,
+     "gpu_energy_wh": 4.6682
+    }
+   }
+  },
+  {
+   "name": "warm-up of sweep_many",
+   "case": "think48_T0",
+   "repeat": 1,
+   "batch": "sweep_many",
+   "utc": "2026-12-23T21:36:06+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 48,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 659279,
+   "committed": "23eaa4fcfcec8063ee95d0055ee1857ed16c932df8db79bd8f36ea8377abe384",
+   "instructions": 615821,
+   "input_bytes": 17024,
+   "input_sha256": "59aef590b73f9b382360790e7c7147d95d6031f2cf971a235f00da8978e94bd6",
+   "seconds": {
+    "core_compress": 1.297,
+    "shrink_wrap": 4.181,
+    "gpu": 5.478,
+    "plonk": 193.276,
+    "proving": 198.754
+   },
+   "cpu_s": 3259.19,
+   "gpu_energy_wh": 4.9807,
+   "gpu_energy_wh_of_gpu_phases": 0.2503,
+   "peak_vram_bytes": 13223723008,
+   "peak_ram_bytes": 68380966912,
+   "proof_bytes": 964,
+   "proof_sha256": "f2088b1be3635c9da7e652cd82478ea8670000f001cc8bc3f788fd9b3f3ad022",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 479.2,
+    "mac_rust": {
+     "max": 342.943,
+     "min": 339.168,
+     "p50": 340.942,
+     "p95": 342.476,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 816.863,
+     "p50": 817.375,
+     "max": 818.69
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.035,
+     "cpu_s": 0.03,
+     "peak_vram_bytes": 11508252672,
+     "peak_ram_anon_shmem_bytes": 12286685184,
+     "peak_cgroup_current_bytes": 35142246400,
+     "samples": 1,
+     "gpu_energy_wh": 0.001
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.297,
+     "cpu_s": 3.89,
+     "peak_vram_bytes": 12716212224,
+     "peak_ram_anon_shmem_bytes": 12784263168,
+     "peak_cgroup_current_bytes": 35636469760,
+     "samples": 12,
+     "gpu_energy_wh": 0.0498
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 4.181,
+     "cpu_s": 4.95,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 13492494336,
+     "peak_cgroup_current_bytes": 36358451200,
+     "samples": 40,
+     "gpu_energy_wh": 0.2005
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 193.276,
+     "cpu_s": 3250.35,
+     "peak_vram_bytes": 13223723008,
+     "peak_ram_anon_shmem_bytes": 68380966912,
+     "peak_cgroup_current_bytes": 91343814656,
+     "samples": 1862,
+     "gpu_energy_wh": 4.7304
+    }
+   }
+  },
+  {
+   "name": "warm-up of sweep_fleet",
+   "case": "think48_T0",
+   "repeat": 1,
+   "batch": "sweep_fleet",
+   "utc": "2026-12-23T21:49:19+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 48,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 659279,
+   "committed": "23eaa4fcfcec8063ee95d0055ee1857ed16c932df8db79bd8f36ea8377abe384",
+   "instructions": 615821,
+   "input_bytes": 17024,
+   "input_sha256": "59aef590b73f9b382360790e7c7147d95d6031f2cf971a235f00da8978e94bd6",
+   "seconds": {
+    "core_compress": 1.34,
+    "shrink_wrap": 3.529,
+    "gpu": 4.869,
+    "plonk": 191.835,
+    "proving": 196.704
+   },
+   "cpu_s": 3228.62,
+   "gpu_energy_wh": 4.9265,
+   "gpu_energy_wh_of_gpu_phases": 0.2331,
+   "peak_vram_bytes": 13190168576,
+   "peak_ram_bytes": 68308729856,
+   "proof_bytes": 964,
+   "proof_sha256": "5dd9517f31df4202b1d122720b3131ae62b1b2ef3f5de4f0eccd29bc68f371b4",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 476.4,
+    "mac_rust": {
+     "max": 343.34,
+     "min": 340.043,
+     "p50": 341.87,
+     "p95": 343.191,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 818.911,
+     "p50": 820.619,
+     "max": 822.355
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.037,
+     "cpu_s": 0.04,
+     "peak_vram_bytes": 11541807104,
+     "peak_ram_anon_shmem_bytes": 12234321920,
+     "peak_cgroup_current_bytes": 33926578176,
+     "samples": 1,
+     "gpu_energy_wh": 0.0009
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.34,
+     "cpu_s": 4.0,
+     "peak_vram_bytes": 12716212224,
+     "peak_ram_anon_shmem_bytes": 12757155840,
+     "peak_cgroup_current_bytes": 34427355136,
+     "samples": 13,
+     "gpu_energy_wh": 0.0508
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 3.529,
+     "cpu_s": 4.26,
+     "peak_vram_bytes": 13190168576,
+     "peak_ram_anon_shmem_bytes": 13460041728,
+     "peak_cgroup_current_bytes": 35190915072,
+     "samples": 34,
+     "gpu_energy_wh": 0.1823
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 191.835,
+     "cpu_s": 3220.36,
+     "peak_vram_bytes": 13190168576,
+     "peak_ram_anon_shmem_bytes": 68308729856,
+     "peak_cgroup_current_bytes": 90213654528,
+     "samples": 1847,
+     "gpu_energy_wh": 4.6934
+    }
+   }
+  },
+  {
+   "name": "warm-up of sweep_repeat",
+   "case": "think48_T0",
+   "repeat": 1,
+   "batch": "sweep_repeat",
+   "utc": "2026-12-23T22:05:18+00:00",
+   "requests": 1,
+   "batches": 1,
+   "prompt_len": 200,
+   "hidden_system": 0,
+   "hidden_think": 48,
+   "visible": 250,
+   "temperature_256ths": 0,
+   "gas": 659279,
+   "committed": "23eaa4fcfcec8063ee95d0055ee1857ed16c932df8db79bd8f36ea8377abe384",
+   "instructions": 615821,
+   "input_bytes": 17024,
+   "input_sha256": "59aef590b73f9b382360790e7c7147d95d6031f2cf971a235f00da8978e94bd6",
+   "seconds": {
+    "core_compress": 1.311,
+    "shrink_wrap": 9.043,
+    "gpu": 10.354,
+    "plonk": 189.037,
+    "proving": 199.391
+   },
+   "cpu_s": 3184.07,
+   "gpu_energy_wh": 5.0251,
+   "gpu_energy_wh_of_gpu_phases": 0.3989,
+   "peak_vram_bytes": 13190168576,
+   "peak_ram_bytes": 70679228416,
+   "proof_bytes": 964,
+   "proof_sha256": "f6a75f841c082910577f53a8978547faa60da0b0c69ea784ae31fd083c3678ab",
+   "statistical_zero_knowledge": true,
+   "verify_ms": {
+    "node, in the prover's process, once": 473.5,
+    "mac_rust": {
+     "max": 346.363,
+     "min": 342.577,
+     "p50": 343.993,
+     "p95": 346.078,
+     "runs": 20
+    },
+    "mac_wasm": {
+     "runs": 5,
+     "min": 822.403,
+     "p50": 824.775,
+     "max": 826.2
+    }
+   },
+   "phases": {
+    "execute": {
+     "device": "cpu",
+     "wall_s": 0.034,
+     "cpu_s": 0.03,
+     "peak_vram_bytes": 11541807104,
+     "peak_ram_anon_shmem_bytes": 12251762688,
+     "peak_cgroup_current_bytes": 34045059072,
+     "samples": 1,
+     "gpu_energy_wh": 0.0008
+    },
+    "core_compress": {
+     "device": "gpu",
+     "wall_s": 1.311,
+     "cpu_s": 3.92,
+     "peak_vram_bytes": 12682657792,
+     "peak_ram_anon_shmem_bytes": 12702248960,
+     "peak_cgroup_current_bytes": 34501783552,
+     "samples": 13,
+     "gpu_energy_wh": 0.0508
+    },
+    "shrink_wrap": {
+     "device": "gpu",
+     "wall_s": 9.043,
+     "cpu_s": 9.75,
+     "peak_vram_bytes": 13190168576,
+     "peak_ram_anon_shmem_bytes": 13413969920,
+     "peak_cgroup_current_bytes": 35195904000,
+     "samples": 87,
+     "gpu_energy_wh": 0.3481
+    },
+    "plonk": {
+     "device": "cpu",
+     "wall_s": 189.037,
+     "cpu_s": 3170.4,
+     "peak_vram_bytes": 13190168576,
+     "peak_ram_anon_shmem_bytes": 70679228416,
+     "peak_cgroup_current_bytes": 92575539200,
+     "samples": 1820,
+     "gpu_energy_wh": 4.6262
+    }
+   }
+  }
+ ],
+ "prover_start_s": {
+  "n": 7,
+  "min": 10.243,
+  "median": 10.664,
+  "max": 11.895
+ },
+ "derived": {
+  "gpu_seconds": {
+   "fixed": 6.5651,
+   "per_million_instructions": 0.1171,
+   "largest_distance_s": 6.6924,
+   "points": 32,
+   "from": "least squares over `runs`"
+  },
+  "core_compress_s": {
+   "fixed": 1.7739,
+   "per_million_instructions": 0.1164,
+   "largest_distance_s": 4.3338,
+   "points": 32,
+   "from": "least squares over `runs`"
+  },
+  "shrink_wrap_s": {
+   "n": 39,
+   "min": 2.137,
+   "median": 4.564,
+   "max": 12.664,
+   "mean": 5.377,
+   "sd": 2.958
+  },
+  "plonk_s": {
+   "n": 39,
+   "min": 159.32,
+   "median": 168.52,
+   "max": 213.694
+  },
+  "proving_s": {
+   "n": 32,
+   "min": 163.771,
+   "median": 176.796,
+   "max": 231.672
+  },
+  "plonk_share_of_proving": {
+   "n": 32,
+   "min": 0.826,
+   "median": 0.958,
+   "max": 0.979
+  },
+  "peak_vram_gib": {
+   "n": 32,
+   "min": 12.316,
+   "median": 22.362,
+   "max": 26.29
+  },
+  "peak_ram_gib": {
+   "n": 39,
+   "min": 61.656,
+   "median": 78.126,
+   "max": 87.568
+  },
+  "mac_rust_p50_ms": {
+   "n": 39,
+   "min": 340.147,
+   "median": 342.627,
+   "max": 345.643
+  },
+  "mac_wasm_p50_ms": {
+   "n": 39,
+   "min": 814.188,
+   "median": 820.619,
+   "max": 826.587
+  },
+  "repeats": {
+   "think2048_T179": {
+    "gpu_s": {
+     "n": 3,
+     "min": 4.48,
+     "median": 4.654,
+     "max": 4.933
+    },
+    "plonk_s": {
+     "n": 3,
+     "min": 165.584,
+     "median": 166.799,
+     "max": 191.354
+    }
+   },
+   "think16384_T179": {
+    "gpu_s": {
+     "n": 3,
+     "min": 10.326,
+     "median": 15.459,
+     "max": 17.978
+    },
+    "plonk_s": {
+     "n": 3,
+     "min": 163.815,
+     "median": 167.033,
+     "max": 213.694
+    }
+   }
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,211 @@
+{
+  "profile": "5721273a5b9119692d363501f55c7616f277e0c44ae374f96a5fa5bd93168214",
+  "excluded": [
+    "T11"
+  ],
+  "rows": [
+    {
+      "task": "T01",
+      "name": "merge_outages",
+      "category": "code",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T02",
+      "name": "restock",
+      "category": "code",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T03",
+      "name": "group_by_status",
+      "category": "code",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T04",
+      "name": "missing_parts",
+      "category": "code",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T05",
+      "name": "first_duplicate",
+      "category": "code",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T06",
+      "name": "sort_semver",
+      "category": "code",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T07",
+      "name": "clamp_values",
+      "category": "code",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T08",
+      "name": "invert_roles",
+      "category": "code",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T09",
+      "name": "retry_delays",
+      "category": "code",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T10",
+      "name": "top_k_errors",
+      "category": "code",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T12",
+      "name": "running_total",
+      "category": "code",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T13",
+      "name": "mask_secrets",
+      "category": "code",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T14",
+      "name": "parse_kv_lines",
+      "category": "code",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T15",
+      "name": "window_averages",
+      "category": "code",
+      "reference": false,
+      "substitute": true
+    },
+    {
+      "task": "T16",
+      "name": "sql_top_customers",
+      "category": "sql",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T17",
+      "name": "sql_active_by_plan",
+      "category": "sql",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T18",
+      "name": "sql_daily_net",
+      "category": "sql",
+      "reference": false,
+      "substitute": false
+    },
+    {
+      "task": "T19",
+      "name": "fix_sum_even",
+      "category": "code",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T20",
+      "name": "fix_word_counts",
+      "category": "code",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T21",
+      "name": "fix_unique_preserve",
+      "category": "code",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T22",
+      "name": "extract_hosts",
+      "category": "code",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T23",
+      "name": "parse_ports",
+      "category": "code",
+      "reference": true,
+      "substitute": false
+    },
+    {
+      "task": "T24",
+      "name": "calc_sla_downtime",
+      "category": "json",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T25",
+      "name": "calc_api_bill",
+      "category": "json",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T26",
+      "name": "calc_storage_tb",
+      "category": "json",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T27",
+      "name": "logic_deploy_order",
+      "category": "json",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T28",
+      "name": "calc_audit_catch",
+      "category": "json",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T29",
+      "name": "calc_gpu_batches",
+      "category": "json",
+      "reference": true,
+      "substitute": true
+    },
+    {
+      "task": "T30",
+      "name": "extract_incident_json",
+      "category": "json",
+      "reference": true,
+      "substitute": false
+    }
+  ]
+}

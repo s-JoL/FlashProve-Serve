@@ -1,0 +1,38 @@
+[package]
+name = "fl2hz-tests"
+version = "1.0.0"
+edition = "2021"
+description = "The statement and the client's half of FL2-HiddenZK, run natively: honest cases, attacks, and a real FL2 batch"
+publish = false
+
+[workspace]
+
+[lib]
+path = "lib.rs"
+
+[[test]]
+name = "honest"
+path = "honest.rs"
+
+[[test]]
+name = "attacks"
+path = "attacks.rs"
+
+[[test]]
+name = "fl2"
+path = "fl2.rs"
+
+[[test]]
+name = "proof"
+path = "proof.rs"
+
+[dependencies]
+fl2hz-core = { path = "../core" }
+fl2hz-synth = { path = "../synth" }
+
+[dev-dependencies]
+fl2hz = { path = "../verifier" }
+serde_json = "1"
+
+[profile.test]
+opt-level = 3

@@ -1,0 +1,301 @@
+diff --git a/verifier/src/bill.rs b/verifier/src/bill.rs
+index eaf06223..659df81c 100644
+--- a/verifier/src/bill.rs
++++ b/verifier/src/bill.rs
+@@ -10,17 +10,24 @@ static SUMS: OnceLock<Vec<AtomicU64>> = OnceLock::new();
+ thread_local!(static NOW: Cell<(usize, u64)> = const { Cell::new((0, 0)) });
+ 
+ // SAFETY: libc writes two words or less.
++#[cfg(not(target_family = "wasm"))]
+ unsafe extern "C" {
+     safe fn clock_gettime(which: i32, seconds_and_rest: &mut [u64; 2]) -> i32;
+ }
+ 
+ /// This thread's nanoseconds so far.
++#[cfg(not(target_family = "wasm"))]
+ fn clock() -> u64 {
+     let mut spent = [0, 0];
+     clock_gettime(3, &mut spent);
+     spent.into_iter().fold(0, |whole, part| whole * 10u64.pow(9) + part)
+ }
+ 
++#[cfg(target_family = "wasm")]
++fn clock() -> u64 {
++    0
++}
++
+ pub fn start(lines: usize, asked: bool) {
+     if asked {
+         _ = SUMS.set((0..lines + 2).map(|_| AtomicU64::new(0)).collect());
+diff --git a/verifier/src/browser.rs b/verifier/src/browser.rs
+new file mode 100644
+index 00000000..768838bb
+--- /dev/null
++++ b/verifier/src/browser.rs
+@@ -0,0 +1,48 @@
++// Copyright 2026 Anthropic PBC
++// SPDX-License-Identifier: Apache-2.0
++//! What main.rs takes from the system, in WebAssembly. proved/web/run.mjs is the system there, and proved/web/host.rs speaks to it.
++
++use crate::host;
++use std::time::Duration;
++
++/// There is no clock.
++pub struct Instant;
++
++impl Instant {
++    pub fn now() -> Instant {
++        Instant
++    }
++
++    pub fn elapsed(&self) -> Duration {
++        Duration::ZERO
++    }
++}
++
++pub fn read_file(path: &str) -> &'static [u8] {
++    start_of(path, usize::MAX)
++}
++
++/// So many bytes at most.
++pub fn start_of(path: &str, most: usize) -> &'static [u8] {
++    let size = host::size(path).unwrap_or_else(|| panic!("cannot read {path}"));
++    let mut bytes = vec![0; most.min(size as usize)];
++    host::read(path, 0, &mut bytes).unwrap();
++    bytes.leak()
++}
++
++/// A file that the page gets at the end.
++pub struct Sheet(String);
++
++pub fn create(path: &str) -> Sheet {
++    Sheet(path.into())
++}
++
++impl std::io::Write for Sheet {
++    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
++        host::write(&self.0, bytes).map(|_| bytes.len())
++    }
++
++    fn flush(&mut self) -> std::io::Result<()> {
++        Ok(())
++    }
++}
+diff --git a/verifier/src/main.rs b/verifier/src/main.rs
+index 918fa3c4..7cfd1154 100644
+--- a/verifier/src/main.rs
++++ b/verifier/src/main.rs
+@@ -11,11 +11,18 @@ macro_rules! ensure {
+     ($condition:expr, $($why:tt)*) => { if !$condition { reject!($($why)*) } };
+ }
+ 
++#[cfg(target_family = "wasm")]
++#[macro_use]
++#[path = "../../proved/web/host.rs"]
++mod host; // Its println! takes the place of Rust's.
++
+ mod address;
+ mod arithmetic;
+ mod batch;
+ mod bill;
+ mod binary;
++#[cfg(target_family = "wasm")]
++mod browser;
+ #[cfg(feature = "chain")]
+ mod chain;
+ mod clear;
+@@ -51,6 +58,8 @@ mod words;
+ 
+ #[cfg(feature = "chain")]
+ use chain::{folded, g127, g127::G};
++#[cfg(target_family = "wasm")]
++use browser::{Instant, create, read_file, start_of};
+ use field::F;
+ use flow::{Map, Table};
+ use hash::{Digest, Tag, hash, hex};
+@@ -61,9 +70,13 @@ use requests::{Request, numbers};
+ use residue::R;
+ use std::cell::RefCell;
+ use std::collections::{BTreeMap, HashMap};
+-use std::io::{Read, Write};
++#[cfg(not(target_family = "wasm"))]
++use std::io::Read;
++use std::io::Write;
++#[cfg(not(target_family = "wasm"))]
+ use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
++#[cfg(not(target_family = "wasm"))]
+ use std::time::Instant;
+ use sumcheck::Heard;
+ use transcript::Transcript;
+@@ -107,12 +120,18 @@ static OWN: AtomicBool = AtomicBool::new(true);
+ #[cold]
+ fn stop(code: i32, why: String) -> ! {
+     let code = if OWN.load(Relaxed) { 3 } else { code };
+-    let mut out = std::io::stdout().lock(); // Held to the end, so that only one thread speaks.
+     let said = format!("NO{}: {}: {}", if code == 1 { "" } else { " VERDICT" }, printable(&place().to_string()), printable(&why));
+-    _ = if std::env::args().any(|x| x == "--inputs") { writeln!(std::io::stderr(), "{said}") } else { writeln!(out, "{said}") };
+-    std::process::exit(code)
++    #[cfg(target_family = "wasm")]
++    host::last(&said, code);
++    #[cfg(not(target_family = "wasm"))]
++    {
++        let mut out = std::io::stdout().lock(); // Held to the end, so that only one thread speaks.
++        _ = if std::env::args().any(|x| x == "--inputs") { writeln!(std::io::stderr(), "{said}") } else { writeln!(out, "{said}") };
++        std::process::exit(code)
++    }
+ }
+ 
++#[cfg(not(target_family = "wasm"))]
+ fn read_file(path: &str) -> &'static [u8] {
+     if path == "-" {
+         return read_handed(path);
+@@ -124,6 +143,7 @@ fn read_file(path: &str) -> &'static [u8] {
+ }
+ 
+ /// So many bytes at most.
++#[cfg(not(target_family = "wasm"))]
+ fn start_of(path: &str, most: usize) -> &'static [u8] {
+     let odd = std::fs::metadata(path).is_ok_and(|x| !x.is_file());
+     assert!(!odd || path == "/dev/null", "cannot read {path}: it is no plain file");
+@@ -140,6 +160,7 @@ fn read_handed(path: &str) -> &'static [u8] {
+ }
+ 
+ // SAFETY: this is the signature in libc.
++#[cfg(not(target_family = "wasm"))]
+ unsafe extern "C" {
+     safe fn geteuid() -> u32;
+     #[cfg(target_os = "linux")]
+@@ -147,6 +168,7 @@ unsafe extern "C" {
+ }
+ 
+ /// The mode's bits for other accounts. A group that has this account's name and no members is its own.
++#[cfg(not(target_family = "wasm"))]
+ fn strangers(x: &std::fs::Metadata) -> u32 {
+     let entry = |file, number: u32| {
+         let all = std::fs::read_to_string(file).unwrap_or_default();
+@@ -159,6 +181,7 @@ fn strangers(x: &std::fs::Metadata) -> u32 {
+ }
+ 
+ /// No folder on the way is another account's, or open to others.
++#[cfg(not(target_family = "wasm"))]
+ fn sheltered(path: &str) {
+     use std::path::PathBuf;
+     let parts = |path: &std::path::Path| Vec::from_iter(path.iter().rev().map(PathBuf::from));
+@@ -190,6 +213,7 @@ fn sheltered(path: &str) {
+ }
+ 
+ /// A file to write is no link, has one name and is this account's. It begins anew, since others may have opened it.
++#[cfg(not(target_family = "wasm"))]
+ fn create(path: &str) -> std::fs::File {
+     if std::env::var_os("ONE_USER").is_none() {
+         sheltered(path);
+@@ -699,11 +723,15 @@ fn run() {
+     // SAFETY: the call reads no memory.
+     #[cfg(target_os = "linux")]
+     assert!(unsafe { prctl(4, 0usize) } == 0, "core files can't be turned off");
+-    if std::env::args().skip(1).eq(["--version"]) {
++    #[cfg(target_family = "wasm")]
++    let words = host::args();
++    #[cfg(not(target_family = "wasm"))]
++    let words = Vec::from_iter(std::env::args());
++    if words[1..] == ["--version"] {
+         return println!(env!("CARGO_PKG_VERSION"));
+     }
+     PLACE.set(Place::Text("at the start".into()));
+-    let (start, options) = (Instant::now(), Options::new(std::env::args().skip(1)));
++    let (start, options) = (Instant::now(), Options::new(words.into_iter().skip(1)));
+     let program = read_file(&options.files[0]);
+ 
+     PLACE.set(Place::Text("line 1".into()));
+@@ -720,7 +748,7 @@ fn run() {
+     assert!(!named || transcript::is_blind(), "a verifier program names no other digest");
+     // Only the verifier's own run refuses malformed lines, so no tape is compiled without one.
+     let blind = header.get("tape").is_some() || options.blind.is_some();
+-    let digest = std::thread::spawn(move || {
++    let digest = parallel::beside(move || {
+         let _s = bill::enter(1);
+         hash(&[program], Tag::File)
+     });
+@@ -786,7 +814,7 @@ fn run() {
+         words: options.words.as_deref().map_or(&[], read_file),
+         options: Box::leak(options.into()),
+         header,
+-        program: digest.join().unwrap(),
++        program: digest(),
+         lines: common,
+         memory,
+         transcript: Transcript::new(proof, trace),
+@@ -867,7 +895,7 @@ fn run() {
+     if !machine.firsts.is_empty() {
+         println!("firsts {}", Vec::from_iter(machine.firsts.iter().map(usize::to_string)).join(" "));
+     }
+-    print!("{scores}");
++    scores.lines().for_each(|line| println!("{line}"));
+     machine.bits.iter().flatten().for_each(|(i, bits)| println!("request {i}: bits {bits}"));
+     println!("program {} {}", printable(header["name"].text()), hex(&machine.program));
+     println!("batch {}", hex(&end.state));
+diff --git a/verifier/src/memory.rs b/verifier/src/memory.rs
+index 96a30e18..d2f6320b 100644
+--- a/verifier/src/memory.rs
++++ b/verifier/src/memory.rs
+@@ -50,6 +50,9 @@ pub fn exit(code: i32) -> ! {
+         };
+         (0..crate::parallel::cores()).for_each(|_| _ = std::thread::Builder::new().spawn_scoped(scope, drop_all));
+     });
++    #[cfg(target_family = "wasm")]
++    crate::host::exit(code);
++    #[cfg(not(target_family = "wasm"))]
+     std::process::exit(code)
+ }
+ 
+diff --git a/verifier/src/parallel.rs b/verifier/src/parallel.rs
+index 85670b98..0fd68386 100644
+--- a/verifier/src/parallel.rs
++++ b/verifier/src/parallel.rs
+@@ -67,6 +67,26 @@ pub fn with_g<T>(over_g: bool, work: impl FnOnce() -> T) -> T {
+     result
+ }
+ 
++/// Work on a thread of its own, or at once where a program can't start one.
++#[cfg(not(target_family = "wasm"))]
++pub fn beside<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> impl FnOnce() -> T {
++    let other = thread::spawn(work);
++    || other.join().unwrap()
++}
++
++#[cfg(target_family = "wasm")]
++pub fn beside<T>(work: impl FnOnce() -> T) -> impl FnOnce() -> T {
++    let done = work();
++    || done
++}
++
++/// Rust's locks are for one thread on this target. So a second one stops here, and proved/web/run.mjs asks again with one.
++#[cfg(target_family = "wasm")]
++#[unsafe(export_name = "help")]
++extern "C" fn second() -> ! {
++    std::process::abort()
++}
++
+ pub fn cores() -> usize {
+     let most = if std::env::args().any(|x| x == "--inputs") { 24 } else { usize::MAX }; // A prover waits for their end.
+     thread::available_parallelism().map_or(1, usize::from).min(most)
+@@ -187,12 +207,18 @@ pub fn aside(check: impl FnOnce() + Send + 'static) {
+         thread::spawn(|| from.into_iter().for_each(|check| check()));
+         to
+     });
++    if cfg!(target_family = "wasm") {
++        return check();
++    }
+     let place = crate::place();
+     CHECKS.send(Box::new(move || (crate::move_to(&place), check()).1)).unwrap()
+ }
+ 
+ /// Waits for all of them.
+ pub fn all_checked() {
++    if cfg!(target_family = "wasm") {
++        return;
++    }
+     let (to, from) = channel();
+     aside(move || to.send(()).unwrap());
+     from.recv().unwrap()

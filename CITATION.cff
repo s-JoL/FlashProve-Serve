@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this paper if you use FlashProve-Serve."
+type: software
+title: "FlashProve-Serve: Bringing Verifiable Inference to Real-World LLM APIs"
+authors:
+  - family-names: Song
+    given-names: Liang
+url: "https://s-jol.github.io/FlashProve-Serve/paper.pdf"
+repository-code: "https://github.com/s-JoL/FlashProve-Serve"
+date-released: 2026-12-28

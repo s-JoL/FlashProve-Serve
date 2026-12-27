@@ -1,0 +1,12 @@
+{
+ "positions": 128,
+ "slots": 2,
+ "cards": 2,
+ "layers": 2,
+ "vocabulary": 128256,
+ "start": 128000,
+ "stop": 128001,
+ "texts": [
+  "<think>\nThe user asks why daytime sky looks blue. Sunlight holds every colour, and air molecules scatter short waves far more strongly than long ones; Rayleigh found this goes as one over wavelength to its fourth power (violet bends even further but our eyes barely notice it). So I should answer with that</think>\n\nBlue light is scattered most when crossing the atmosphere: some reaches you from all directions!<｜end▁of▁sentence｜>"
+ ]
+}

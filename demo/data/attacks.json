@@ -1,0 +1,38 @@
+{
+ "move_one": {
+  "stream": "data: {\"id\":\"chatcmpl-d3453e55f4027ab0307f7d59a510721d\",\"object\":\"chat.completion.chunk\",\"created\":1798047974,\"model\":\"toy\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-d3453e55f4027ab0307f7d59a510721d\",\"object\":\"chat.completion.chunk\",\"created\":1798047974,\"model\":\"toy\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\"},\"finish_reason\":\"length\"}]}\n\ndata: {\"id\":\"chatcmpl-d3453e55f4027ab0307f7d59a510721d\",\"object\":\"chat.completion.chunk\",\"created\":1798047974,\"model\":\"toy\",\"choices\":[],\"usage\":{\"cached\":16,\"completion_tokens\":48,\"completion_tokens_details\":{\"reasoning_tokens\":47},\"hidden_reasoning\":47,\"hidden_system\":13,\"prompt_public\":11,\"prompt_tokens\":24,\"prompt_tokens_details\":{\"cached_tokens\":16},\"total\":72,\"total_tokens\":72,\"visible\":1},\"fp\":{\"b\":[]},\"fp_receipt\":{\"client_nonce\":\"7d49b1efb91bf030fab16643b40e00b2191838f71a81eb99524e8b9986184c03\",\"created\":1798047974,\"finish_reason\":\"length\",\"framing\":\"bytes-v1\",\"key_id\":\"69491eb2079b14e8\",\"model\":\"fl2-toy-deepseek\",\"profile_sha256\":\"df59e431e97b197faf4abf6d298f69bf0ea33ddbeb27e96b2e61c647b93259d8\",\"prompt_len\":24,\"reply_len\":48,\"req_id\":\"d3453e55f4027ab0307f7d59a510721d\",\"request_sha256\":\"95bb61727a07bbec59db69fed5619862d73e0967a1203279269b294a3e5db28a\",\"seed\":\"5d0a521c56c09b098ff5748bb1217ff056146d0fbbcb7550f6fa1dc6e4bcd7b1\",\"server_seed\":\"84d56242a589ddb1fb6f12da727e41a1ec8d34f0005b2e40f120cca732f1e55f\",\"server_seed_commit\":\"4d19012309eb76106da245040c0a59f478c8203209f65c1aed8817977cc17b99\",\"stream_commit\":\"f98e4035974ea85d8a23c3530e88ed2805f07524f43e1ab2c8ad8e2ed4a0a33d\",\"sys_commit\":\"66d15f223b84939ea4dc0f8e34b489c0306994920f7c003db7e54b39eacbe28d\",\"sys_len\":13,\"sys_start\":1,\"temperature\":179,\"think_len\":47,\"think_start\":24,\"usage\":{\"cached\":16,\"hidden_reasoning\":47,\"hidden_system\":13,\"prompt_public\":11,\"total\":72,\"visible\":1},\"v\":1,\"visible_commit\":\"a88b0cebe87ed8a1eccc2272ed10479bcd658d179499d0f686b80cf56bdfa8f0\",\"sig\":\"d2330f3adf815111d71d36f3e46d2027a2008f7fb70b47821622681ce41d6d8e5b9024bf0dc8b4023b8ed4412f0c28ef95f86240a6440d194afba0796f158f0e\"}}\n\ndata: [DONE]\n\n",
+  "bill": {
+   "req_id": "d3453e55f4027ab0307f7d59a510721d",
+   "prompt_public": 11,
+   "hidden_system": 13,
+   "hidden_reasoning": 47,
+   "visible": 1,
+   "cached": 16,
+   "total": 72
+  }
+ },
+ "one_more": {
+  "stream": "data: {\"id\":\"chatcmpl-d3453e55f4027ab0307f7d59a510721d\",\"object\":\"chat.completion.chunk\",\"created\":1798047974,\"model\":\"toy\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-d3453e55f4027ab0307f7d59a510721d\",\"object\":\"chat.completion.chunk\",\"created\":1798047974,\"model\":\"toy\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\"},\"finish_reason\":\"length\"}]}\n\ndata: {\"id\":\"chatcmpl-d3453e55f4027ab0307f7d59a510721d\",\"object\":\"chat.completion.chunk\",\"created\":1798047974,\"model\":\"toy\",\"choices\":[],\"usage\":{\"cached\":16,\"completion_tokens\":49,\"completion_tokens_details\":{\"reasoning_tokens\":49},\"hidden_reasoning\":49,\"hidden_system\":13,\"prompt_public\":11,\"prompt_tokens\":24,\"prompt_tokens_details\":{\"cached_tokens\":16},\"total\":73,\"total_tokens\":73,\"visible\":0},\"fp\":{\"b\":[]},\"fp_receipt\":{\"client_nonce\":\"7d49b1efb91bf030fab16643b40e00b2191838f71a81eb99524e8b9986184c03\",\"created\":1798047974,\"finish_reason\":\"length\",\"framing\":\"bytes-v1\",\"key_id\":\"69491eb2079b14e8\",\"model\":\"fl2-toy-deepseek\",\"profile_sha256\":\"df59e431e97b197faf4abf6d298f69bf0ea33ddbeb27e96b2e61c647b93259d8\",\"prompt_len\":24,\"reply_len\":49,\"req_id\":\"d3453e55f4027ab0307f7d59a510721d\",\"request_sha256\":\"95bb61727a07bbec59db69fed5619862d73e0967a1203279269b294a3e5db28a\",\"seed\":\"5d0a521c56c09b098ff5748bb1217ff056146d0fbbcb7550f6fa1dc6e4bcd7b1\",\"server_seed\":\"84d56242a589ddb1fb6f12da727e41a1ec8d34f0005b2e40f120cca732f1e55f\",\"server_seed_commit\":\"4d19012309eb76106da245040c0a59f478c8203209f65c1aed8817977cc17b99\",\"stream_commit\":\"f98e4035974ea85d8a23c3530e88ed2805f07524f43e1ab2c8ad8e2ed4a0a33d\",\"sys_commit\":\"66d15f223b84939ea4dc0f8e34b489c0306994920f7c003db7e54b39eacbe28d\",\"sys_len\":13,\"sys_start\":1,\"temperature\":179,\"think_len\":49,\"think_start\":24,\"usage\":{\"cached\":16,\"hidden_reasoning\":49,\"hidden_system\":13,\"prompt_public\":11,\"total\":73,\"visible\":0},\"v\":1,\"visible_commit\":\"a88b0cebe87ed8a1eccc2272ed10479bcd658d179499d0f686b80cf56bdfa8f0\",\"sig\":\"bfad2c473706d208e53cf7ccca0b6cc6823123bd7c4ea98560967bbf9041d730841ee8c13e490cda534c1a2faf4228fcad4fead7fac1cee11e8e30e34410b807\"}}\n\ndata: [DONE]\n\n",
+  "bill": {
+   "req_id": "d3453e55f4027ab0307f7d59a510721d",
+   "prompt_public": 11,
+   "hidden_system": 13,
+   "hidden_reasoning": 49,
+   "visible": 0,
+   "cached": 16,
+   "total": 73
+  }
+ },
+ "system": {
+  "stream": "data: {\"id\":\"chatcmpl-d3453e55f4027ab0307f7d59a510721d\",\"object\":\"chat.completion.chunk\",\"created\":1798047974,\"model\":\"toy\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-d3453e55f4027ab0307f7d59a510721d\",\"object\":\"chat.completion.chunk\",\"created\":1798047974,\"model\":\"toy\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\"},\"finish_reason\":\"length\"}]}\n\ndata: {\"id\":\"chatcmpl-d3453e55f4027ab0307f7d59a510721d\",\"object\":\"chat.completion.chunk\",\"created\":1798047974,\"model\":\"toy\",\"choices\":[],\"usage\":{\"cached\":16,\"completion_tokens\":48,\"completion_tokens_details\":{\"reasoning_tokens\":48},\"hidden_reasoning\":48,\"hidden_system\":13,\"prompt_public\":11,\"prompt_tokens\":24,\"prompt_tokens_details\":{\"cached_tokens\":16},\"total\":72,\"total_tokens\":72,\"visible\":0},\"fp\":{\"b\":[]},\"fp_receipt\":{\"client_nonce\":\"7d49b1efb91bf030fab16643b40e00b2191838f71a81eb99524e8b9986184c03\",\"created\":1798047974,\"finish_reason\":\"length\",\"framing\":\"bytes-v1\",\"key_id\":\"69491eb2079b14e8\",\"model\":\"fl2-toy-deepseek\",\"profile_sha256\":\"df59e431e97b197faf4abf6d298f69bf0ea33ddbeb27e96b2e61c647b93259d8\",\"prompt_len\":24,\"reply_len\":48,\"req_id\":\"d3453e55f4027ab0307f7d59a510721d\",\"request_sha256\":\"95bb61727a07bbec59db69fed5619862d73e0967a1203279269b294a3e5db28a\",\"seed\":\"5d0a521c56c09b098ff5748bb1217ff056146d0fbbcb7550f6fa1dc6e4bcd7b1\",\"server_seed\":\"84d56242a589ddb1fb6f12da727e41a1ec8d34f0005b2e40f120cca732f1e55f\",\"server_seed_commit\":\"4d19012309eb76106da245040c0a59f478c8203209f65c1aed8817977cc17b99\",\"stream_commit\":\"f98e4035974ea85d8a23c3530e88ed2805f07524f43e1ab2c8ad8e2ed4a0a33d\",\"sys_commit\":\"b8c0898e62d22db6655ee388650114115fd991852c2299079661c4a5f71f1869\",\"sys_len\":13,\"sys_start\":1,\"temperature\":179,\"think_len\":48,\"think_start\":24,\"usage\":{\"cached\":16,\"hidden_reasoning\":48,\"hidden_system\":13,\"prompt_public\":11,\"total\":72,\"visible\":0},\"v\":1,\"visible_commit\":\"a88b0cebe87ed8a1eccc2272ed10479bcd658d179499d0f686b80cf56bdfa8f0\",\"sig\":\"410c4c7dd265f9ad16b23b456830aa2e24b43cfad1e0ed68df946bf7ca620750bbeb5dd8839e6a38b896fa86702b364a48898b3019742c015bffbcb6d6379701\"}}\n\ndata: [DONE]\n\n",
+  "bill": {
+   "req_id": "d3453e55f4027ab0307f7d59a510721d",
+   "prompt_public": 11,
+   "hidden_system": 13,
+   "hidden_reasoning": 48,
+   "visible": 0,
+   "cached": 16,
+   "total": 72
+  }
+ }
+}

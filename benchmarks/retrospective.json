@@ -1,0 +1,134 @@
+{
+  "scope": "Separate historical studies. Aggregate observations only. Sources identified by content, no private requests or original proof bundles included.",
+  "source_sha256": {
+    "linux-replay.json": "e134a4cd794594d678acbefce80515bb3c2551ff87a9bc2ee25dac5a19bd9474",
+    "intervals.json": "60409db983e5427cd886c561a3437c692087e10be0b1645112b601083ee09f3a",
+    "recheck.json": "8ac37c184d9128b3daf08a5a392a03cd88a03dd29937ed7a56114400329ac697"
+  },
+  "replay": {
+    "source": "48a6050699ef30aabe38e562f9572fca7105b956",
+    "fl2": "c0b901329435f3060a9b98720529ef1d5575ae69",
+    "reference": "macOS arm64",
+    "replica": "Linux x86_64 WSL2",
+    "public_calls": 2,
+    "retrospective_intervals": 8,
+    "native_all_fields_equal": true,
+    "limits": [
+      "Whole-second wall timestamps include checks and controls. Not a latency benchmark.",
+      "Existing dependency environment, isolated wheel import, freshly built native binaries. No second operator.",
+      "Public synthetic evidence only. No private receipts or provider credentials transferred. No fresh inference.",
+      "An old verifier yielded no verdict. The pinned build required a portable Rust import fix and both original pin files."
+    ]
+  },
+  "calls": [
+    {
+      "original": {
+        "G": 0,
+        "K": 0,
+        "E": 1
+      },
+      "whole": {
+        "G": 0,
+        "K": 0,
+        "E": 1,
+        "tokens": 93
+      },
+      "reasoning": {
+        "G": 0,
+        "K": 0,
+        "E": 0,
+        "tokens": 80
+      },
+      "suffix": {
+        "G": 0,
+        "K": 0,
+        "E": 1,
+        "tokens": 13
+      },
+      "body": {
+        "G": 0,
+        "K": 0,
+        "E": 0,
+        "tokens": 11
+      }
+    },
+    {
+      "original": {
+        "G": 1612,
+        "K": 0,
+        "E": 1
+      },
+      "whole": {
+        "G": 1612,
+        "K": 0,
+        "E": 1,
+        "tokens": 275
+      },
+      "reasoning": {
+        "G": 1596,
+        "K": 0,
+        "E": 0,
+        "tokens": 271
+      },
+      "suffix": {
+        "G": 0,
+        "K": 0,
+        "E": 1,
+        "tokens": 4
+      },
+      "body": {
+        "G": 0,
+        "K": 0,
+        "E": 0,
+        "tokens": 2
+      }
+    }
+  ],
+  "window_scope": "local retained customer records, shared proof cache, no new inference",
+  "windows": [
+    {
+      "attempts": 100,
+      "failed": 0,
+      "receipts_checked": 100,
+      "nonblank_stop": 66,
+      "selected_nonblank_stop": 1,
+      "proofs_checked": 1,
+      "outcomes": {
+        "VERIFIED": 1
+      }
+    },
+    {
+      "attempts": 100,
+      "failed": 0,
+      "receipts_checked": 100,
+      "nonblank_stop": 100,
+      "selected_nonblank_stop": 1,
+      "proofs_checked": 1,
+      "outcomes": {
+        "VERIFIED": 1
+      }
+    },
+    {
+      "attempts": 100,
+      "failed": 0,
+      "receipts_checked": 100,
+      "nonblank_stop": 59,
+      "selected_nonblank_stop": 0,
+      "proofs_checked": 2,
+      "outcomes": {
+        "VERIFIED": 2
+      }
+    },
+    {
+      "attempts": 100,
+      "failed": 0,
+      "receipts_checked": 100,
+      "nonblank_stop": 70,
+      "selected_nonblank_stop": 4,
+      "proofs_checked": 5,
+      "outcomes": {
+        "VERIFIED": 5
+      }
+    }
+  ]
+}

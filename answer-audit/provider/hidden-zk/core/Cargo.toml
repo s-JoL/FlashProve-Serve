@@ -1,0 +1,8 @@
+[package]
+name = "fl2hz-core"
+version = "1.0.0"
+edition = "2021"
+description = "FL2-HiddenZK: the statement about hidden tokens of a FlashProve 2 request, and the client's public half of it"
+publish = false
+
+[dependencies]

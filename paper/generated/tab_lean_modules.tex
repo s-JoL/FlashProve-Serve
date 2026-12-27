@@ -1,0 +1,18 @@
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Lean 4 Module & Lines & Theorems & Verified Properties \\
+\midrule
+\texttt{LinearSplitEquivalence} & 834 & 31 & \texttt{split\_fl2}, \texttt{guest\_accepts\_or\_collision}, \texttt{moved\_token\_not\_proved}, \texttt{one\_mask\_per\_value} \\
+\texttt{NestedSplitEquivalence} & 1193 & 40 & \texttt{history\_is\_shared}, \texttt{nested\_is\_history}, \texttt{nested\_split\_fl2} \\
+\texttt{Tape} & 280 & 15 & \texttt{assemble\_view}, \texttt{view\_assembled}, \texttt{usage\_conserved} \\
+\texttt{RangeSum} & 89 & 8 & Prefix/interval sum algebra (\texttt{sum\_append}, \texttt{sum\_span}, \texttt{sum\_scale}) \\
+\texttt{CustomerBill} & 188 & 6 & \texttt{verified\_bill\_of\_sealed\_tape}, \texttt{missing\_is\_unsettled}, \texttt{altered\_bill\_rejected} \\
+\texttt{BillingReference} & 192 & 5 & \texttt{derive\_usage\_iff}, \texttt{billed\_usage\_iff}, \texttt{rejected\_iff} \\
+\texttt{ReasoningTape} & 120 & 5 & \texttt{reasoning\_length\_unique}, \texttt{legal\_end\_unique}, \texttt{is\_reasoning\_iff} \\
+\texttt{VisibleFrames} & 103 & 4 & \texttt{check\_frames\_iff}, \texttt{merged\_stream\_reads\_same}, \texttt{honest\_stream\_reads\_back} \\
+\texttt{VisibleUsage} & 89 & 4 & \texttt{verified\_counts\_from\_stream}, \texttt{no\_visible\_is\_length} \\
+\texttt{VisibleBytes} & 112 & 2 & \texttt{rebuild\_iff}, \texttt{rebuild\_count} (UTF-8 chunk boundary injectivity) \\
+\midrule
+\textbf{Total} (incl.\ root + axiom check) & \textbf{3,358} & \textbf{120} & \textbf{0 \texttt{sorry}, 0 \texttt{native\_decide}, 1,513 const checks} \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,14 @@
+[package]
+name = "fl2hz-guest-build"
+version = "1.0.0"
+edition = "2021"
+description = "Builds the guest with every source path replaced, so that the program key does not depend on the directory"
+publish = false
+
+[workspace]
+
+[lib]
+path = "lib.rs"
+
+[build-dependencies]
+sp1-build = "=6.10.0"

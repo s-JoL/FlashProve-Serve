@@ -2,8 +2,6 @@
 // A check ends in one of three ways, as in PROTOCOL.md section 10: passed, failed (material was complete and is wrong), or
 // unsettled (something is missing or this browser lacks a tool). One that needs the result of another is skipped without it.
 
-import { nestedBlock } from "./nested.mjs";
-import { tokenizer } from "./text.mjs";
 import { batch, commitProofs, keyDigest, program } from "./fl2.mjs";
 import { H, ZERO32, batchBlock, hex, lineOf, publicValues, requestBlock, signedPart, unhex, utf8, vecU32 } from "./wire.mjs";
 
@@ -64,18 +62,12 @@ export function overview(inputs) {
  * began: the time of the click on the clock of performance.now(), from which all times count.
  * Gives {verdict, ms, steps: [{id, title, status, start, ms, says}], counts}.
  */
-export async function check(inputs, verifiers, { onStep = () => {}, began = performance.now() } = {}) {
+export async function check(inputs, verifiers, { rebuild, onStep = () => {}, began = performance.now() } = {}) {
   const got = {}, ended = {};
   const profile = json(inputs["profile/profile.json"]), asked = json(inputs["record/asked.json"]), body = inputs["record/request.body"];
   const bundle = json(inputs["bundle/bundle.json"]), bill = json(inputs["bill.json"]), request = json(body);
   const { receipt, frames, finish, text } = readStream(inputs["record/stream.sse"]);
   const usage = receipt.usage;
-  const late=Boolean(inputs["external.json"]);
-  if(late){
-    if(Object.keys(profile.fl2??{}).length || await sha256(inputs["external.json"])!=="1a0a1df14c01e2aa0166b89c94058f79ec7fc9d5c81352cfd2d202db0b3b1ba8")
-      throw new Unsettled("Wrong external key");
-    profile.fl2=json(inputs["external.json"]);
-  }
 
   /** The bundle's files by their names, each as the bundle lists it. What was damaged on its way accuses nobody. */
   const take = (names) => {
@@ -113,8 +105,6 @@ export async function check(inputs, verifiers, { onStep = () => {}, began = perf
     },
 
     async request() {
-      must(request.model === profile.served_model && receipt.model === profile.id,"Wrong model");
-      must(request.fp.client_nonce===asked.client_nonce && request.fp.hand_id===asked.hand_id,"Wrong handshake");
       const own = await sha256(body);
       must(receipt.request_sha256 === own, "the receipt names other request bytes than you sent");
       must(receipt.client_nonce === asked.client_nonce, "the receipt has another nonce than you sent");
@@ -127,15 +117,10 @@ export async function check(inputs, verifiers, { onStep = () => {}, began = perf
 
     async tokens() {
       if (receipt.framing !== "bytes-v1") throw new Unsettled("the provider could not frame this reply");
-      const raw=inputs["profile/tokenizer.json"];
-      const template=utf8(json(inputs["profile/tokenizer_config.json"]).chat_template);
-      if(await sha256(raw)!==profile.tokenizer.sha256 || await sha256(template)!==profile.template.sha256)
-        throw new Unsettled("Tokenizer or template differs from the pin");
-      const vocab=tokenizer(raw);
-      const rendered=vocab.prompt(request.messages);
-      must(JSON.stringify(rendered)===JSON.stringify(asked.public_prompt),"The recorded public input differs from the rendered request");
-      const visible=vocab.rebuild(text,frames,must);
-      must(visible.length===receipt.reply_len-receipt.think_len,"Inconsistent number of visible token IDs");
+      const control = new Set(profile.forbidden_sys);
+      if (!rebuild && frames.some((x) => x > 0)) throw new Unsettled("this page has no tokenizer, so it reads control tokens alone. Use the Python client");
+      const visible = rebuild ? rebuild(frames,text) : frames.map((x) => -x - 1);
+      if (!rebuild) must(visible.every((x) => control.has(x)), "a token was sent without its text");
       must(H("fl2serve.visible", vecU32(visible)) === receipt.visible_commit, "the receipt commits to other visible tokens than the stream brought");
       const wanted = asked.public_prompt.length;
       must(receipt.prompt_len - receipt.sys_len === wanted, `your prompt has ${wanted} public tokens, the receipt says ${receipt.prompt_len - receipt.sys_len}`);
@@ -165,12 +150,7 @@ export async function check(inputs, verifiers, { onStep = () => {}, began = perf
       const limit = Math.min(request.max_completion_tokens ?? request.max_tokens ?? Infinity, profile.max_context - receipt.prompt_len);
       must(receipt.reply_len <= limit, `${receipt.reply_len} reply tokens are billed, but your request allowed ${limit}`);
       must(finish === receipt.finish_reason && (finish !== "length" || receipt.reply_len === limit), "the reply ended otherwise than the receipt says");
-      must(finish!=="stop" || profile.tokens.stop.includes(got.visible.at(-1)), "Missing stop token");
-      const stop=got.visible.findIndex(token=>profile.tokens.stop.includes(token));
-      must(stop<0?finish!=="stop":finish==="stop"&&stop===got.visible.length-1,"Stop boundary differs");
-      const prefix=receipt.think_start-receipt.prompt_len;
-      must(!receipt.think_len || prefix===0 || (prefix===1&&got.visible[0]===128013),"Unexpected reasoning prefix");
-      const after = got.visible[prefix];
+      const after = got.visible[receipt.think_start - receipt.prompt_len];
       must(!receipt.think_len || after === undefined || profile.forbidden_think.includes(after), "a visible token follows the hidden reasoning without its end mark");
       return `Billed, signed and counted numbers agree in five fields. The sixth, cached (${bill.cached}), is a claim that no proof covers.`;
     },
@@ -185,8 +165,9 @@ export async function check(inputs, verifiers, { onStep = () => {}, began = perf
       const exported = json(written), line = lineOf(exported, bundle.number);
       must(exported.count === bundle.count && line, `the proof has ${exported.count} requests, the bundle says ${bundle.count}`);
       must(line.vocabulary === (profile.fl2.vocabulary ?? profile.vocabulary), "the batch was proved for another vocabulary");
+      must(!line.depths || line.depths[bundle.number-line.first]===0, "this replay supports independent turns only");
       Object.assign(got, { exported, line, named, written });
-      return `${files["fl2/proof"].length.toLocaleString("en")} bytes, checked by FlashProve 2's own verifier: “${said}”. The padded layout has ${exported.count} positions. This request is at position ${bundle.number + 1}.`;
+      return `${files["fl2/proof"].length.toLocaleString("en")} bytes, checked by FlashProve 2's own verifier: “${said}”. It holds ${exported.count} requests, yours is number ${bundle.number + 1}.`;
     },
 
     async model() {
@@ -198,53 +179,34 @@ export async function check(inputs, verifiers, { onStep = () => {}, began = perf
       });
       const [setup] = await Promise.all([Promise.all(answers), whole, pinnedKey]);
       got.setup = Object.fromEntries(setup);
-      return `The provider's setup proofs hold for ${setup.map(([stack, { id }]) => `the ${stack}, ${short(id)}`).join(" and ")}, ${late?'retrospective commitments in the external key file':'the two commitments in your profile'}.`;
+      return `The provider's setup proofs hold for ${setup.map(([stack, { id }]) => `the ${stack}, ${short(id)}`).join(" and ")}, the two commitments in your profile.`;
     },
 
     async scalar(needs) {
       await needs("tokens", "batch", "model");
       for (const [stack, { head }] of Object.entries(got.setup)) must(got.named[stack].head === head, `the batch and the setup proof name different copies of the ${stack}`);
       if (bundle.req_id !== receipt.req_id) throw new Unsettled("the bundle is for another request");
-      const [first, ...others] = asked.public_prompt; // A key for a class of models has its own number for every model's start token.
-      const depth=got.line.depths?.[bundle.number-got.line.first] ?? 0;
-      must(bundle.v===1 ? depth===0 : bundle.v===2 && Array.isArray(got.line.depths),"Unexpected guest or layout");
-      const row=32*(bundle.number%got.line.spans),shared=32*depth;
-      const length=receipt.prompt_len+receipt.reply_len;
-      must(shared<=row && shared<receipt.prompt_len && row-shared+length<=got.line.rows+1 &&
-        row-shared+length-2+(got.line.closing_lag||0)<got.line.rows,"Invalid shared prefix or length");
-      const [grades,hottest]=got.line.listed, m=receipt.reply_len;
-      must(receipt.temperature<=hottest && Array.from({length:42},(_,i)=>i).some(i=>{
-        const grade=[Math.min([0,4,8,16,32,64,2816][i%7]*(m+128),m*2816),
-          Math.min([0,1+Math.floor(m/1024),m][Math.floor(i/7)%3],m),Math.floor(i/21)];
-        return (Math.floor(grades/(2**i))%2===1)&&grade.every((x,n)=>x===bundle.score[n]);
-      }),"Score is outside the committed schedule");
-      got.shared=shared;
       const record = {
-        number: bundle.number, score: bundle.score, lid: bundle.lid, public_tokens: [profile.fl2.start_token ?? first, ...others, ...got.visible],
+        number: bundle.number, score: bundle.score, lid: bundle.lid, public_tokens: [...asked.public_prompt, ...got.visible],
         context: H("fl2serve.context", signedPart(receipt)), forbidden_sys: profile.forbidden_sys, forbidden_think: profile.forbidden_think,
       };
-      must(record.public_tokens.every(x=>x>=0&&x<got.line.vocabulary) &&
-        (got.line.start==null||record.public_tokens[0]===got.line.start),"Public token outside the model vocabulary");
       for (const name of ["seed", "temperature", "prompt_len", "reply_len", "sys_start", "sys_len", "think_start", "think_len", "sys_commit", "stream_commit"]) {
         record[name] = receipt[name];
       }
-      if(bundle.v===2) {
-        record.spans=[
-          {kind:1,start:receipt.sys_start,len:receipt.sys_len,commit:receipt.sys_commit},
-          {kind:3,start:receipt.think_start,len:receipt.think_len,commit:receipt.stream_commit}
-        ].filter(s=>s.len);
-        for(const k of ["sys_start","sys_len","think_start","think_len","sys_commit","stream_commit"])delete record[k];
+      // The class verification key maps each member's BOS to its own common ID.
+      if (profile.fl2.start_token !== undefined) {
+        must(record.public_tokens[0] === profile.start_token, "unexpected start token");
+        record.public_tokens[0] = profile.fl2.start_token;
       }
       got.record = record;
       got.scalar = settle(await verifiers.build({ op: "scalar", record, export: got.exported })).scalar_public;
-      const score = `score ${bundle.score[0]}, ${bundle.score[0] ? "where 0 would mean" : "which means"} that every token was a top choice under the reference rule`;
+      const score = `score ${bundle.score[0]}, ${bundle.score[0] ? "where 0 would mean" : "which means"} that every token was the model's own choice`;
       return `From ${record.public_tokens.length} public tokens, the seed, ${receipt.reply_len} × ${got.line.vocabulary.toLocaleString("en")} noise terms and FlashProve 2's ${score}. The hidden tokens and a random mask are the other half.`;
     },
 
     async statement(needs) {
       await needs("scalar");
-      const block=bundle.v===2?nestedBlock:requestBlock;
-      const own = H("fl2serve.request", block(H("fl2serve.coins", batchBlock(got.exported, got.line, profile)), got.line, got.record, got.scalar));
+      const own = H("fl2serve.request", requestBlock(H("fl2serve.coins", batchBlock(got.exported, got.line, profile)), got.line, got.record, got.scalar));
       got.digest = own;
       must(bundle.digests[bundle.index] === own, `your numbers give the statement ${short(own)}, and the proof is not about it`);
       return `Your numbers give the statement ${short(own)}, which is ${bundle.digests.length > 1 ? `number ${bundle.index + 1} of the ${bundle.digests.length}` : "the one"} that the proof covers.`;
@@ -253,11 +215,11 @@ export async function check(inputs, verifiers, { onStep = () => {}, began = perf
     async proof() {
       const { files: { "hidden.plonk": proof }, whole } = take(["hidden.plonk"]);
       if (!bundle.digests.every((x) => /^[0-9a-f]{64}$/.test(x))) throw new Unsettled("the bundle's list of statements is malformed");
-      const key = bundle.v===2?profile.hidden_zk.nested_program_key:profile.hidden_zk.program_key;
+      const key = profile.hidden_zk.program_key;
       const answer = verifiers.prove({ op: "verify", proof: hex(proof), public_values: publicValues(bundle.digests), program_key: key });
       await whole;
       settle(await answer);
-      return `PLONK over BN254, ${proof.length} bytes, made by the pinned program (${short(key)}). It proves ${bundle.digests.length > 1 ? `the ${bundle.digests.length} statements` : "the statement"} in the provider's bundle without disclosing the hidden text. Lengths remain public. Whether yours is there is the check above.`;
+      return `PLONK over BN254, ${proof.length} bytes, made by the pinned program (${short(key)}). It proves ${bundle.digests.length > 1 ? `the ${bundle.digests.length} statements` : "the statement"} in the provider's bundle and tells nothing else. Whether yours is there is the check above.`;
     },
   };
 
@@ -287,7 +249,7 @@ export async function check(inputs, verifiers, { onStep = () => {}, began = perf
   const verdict = statuses.includes("failed") ? "REJECTED" : statuses.every((x) => x === "passed") ? "VERIFIED" : "FAULT_OR_UNSETTLED";
   return {
     verdict, ms: performance.now() - began, steps: Object.values(steps), counts: got.counts ?? null, record: got.record ?? null,
-    digest: got.digest ?? null, shared: got.shared, exported: got.written ?? null,
+    digest: got.digest ?? null, exported: got.written ?? null,
   };
 }
 

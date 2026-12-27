@@ -1,0 +1,9 @@
+[package]
+name = "hidden-guest"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fl2hz-core = { path = "../core" }
+sp1-zkvm = "=6.10.0"

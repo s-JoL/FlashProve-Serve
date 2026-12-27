@@ -1,22 +1,50 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
 .pytest_cache/
-*.egg-info/
-.DS_Store
+
+# Rust / WASM / SP1
 target/
-.env
-*.token
-*.pem
-*.hzin
-*.db*
-private/
-!provider/client/tests/data/fl2_toy_nested.hzin
-*.pass
-*.key
-*.sqlite*
-*.env
-.env.*
-*.log
-*.hzw
-.venv-*/
+**/target/
+*.elf
+*.bin
+!hidden-zk/core/table.bin
+
+# Lean
+lean/.lake/
+
+# Large artifacts / temp
+*.tar.gz
+*.txz
+plonk_pk.bin
+plonk_circuit.bin
+*.tmp
+.DS_Store
+tmp/
+out/
+
+# LaTeX intermediates (keep paper/main.pdf)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+
+# Local linked worktrees and tool caches
+/.claude/worktrees/
+.ruff_cache/
+
+# Generated distribution archives and self-contained site exports.
+# Keep experiment plans, raw data, proofs and source trees visible.
+/output/serve-preview.zip
+/output/*/FlashProve-Serve*.zip
+/output/flashprove-serve*/compare.html
+/output/*/FlashProve-Serve/verify.html
+/output/live-release/verify.html
+/pilot/release/vllm-pilot.zip
+/preview/release/replay.zip
+/preview/release/replay.mp4

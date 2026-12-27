@@ -1,0 +1,11 @@
+# Version 2 of the proved program, with a lock file of its own: it cannot move version 1's program key, nor version 1 its own.
+[workspace]
+resolver = "2"
+members = ["core", "guest"]
+default-members = ["core"]
+exclude = ["guest/build"]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

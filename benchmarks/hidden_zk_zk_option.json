@@ -1,0 +1,67 @@
+{
+ "measured": true,
+ "utc": "2026-12-23T20:00:53+00:00",
+ "host": "autodl-container-tp3sqkq9s1-a9a7756b",
+ "command": "check_zk_option.py run/first/think48_t0 0x00ce1239203239a4d63614bdd43711f66b118ce254d5a1da37147c725e4d650e home/.sp1/bin/sp1-gpu-server run/zk_option.json",
+ "versions": {
+  "sp1": "6.10.0",
+  "gnark": "github.com/p4u/gnark v0.0.0-20251217225531-cd7874155e26"
+ },
+ "inputs": {
+  "wrap_sha256": "8a44997a2442090409fefc4d788915145b7bf0bcdb4ea13c8dfe9b1f6363cb0f",
+  "plonk_vk_sha256": "5a093a2fcb46394f5cadfe55c44d4d572fad9cec7aeb38026b0278322ef07fac",
+  "program_key": "0x00ce1239203239a4d63614bdd43711f66b118ce254d5a1da37147c725e4d650e",
+  "patch_sha256": "1d5a4099588498172f9b31f1f841ee33ae52ca7673bd139aecbcd8e09fe88da3",
+  "zkcheck_sha256": "c7c37b364a146b96e859e1368477178c1a34b71de6006f8063f59c0472b054f5"
+ },
+ "two_proofs_of_one_wrap": {
+  "proofs": [
+   {
+    "sha256": "cdb3b97b640b7fdd8970e61e333be35612b26d524deda14880780aeb1d8142cf",
+    "bytes": 964,
+    "verified_by_sp1_verifier": true,
+    "log": [
+     "gnark plonk: statistical_zero_knowledge=true"
+    ]
+   },
+   {
+    "sha256": "234a398bea3852b0673838084a2be45decc90b99306e41f00cbfb3a2e1830361",
+    "bytes": 964,
+    "verified_by_sp1_verifier": true,
+    "log": [
+     "gnark plonk: statistical_zero_knowledge=true"
+    ]
+   }
+  ],
+  "different": true,
+  "equal_leading_bytes": 100,
+  "note": "They differ without the option too, since gnark always blinds L, R, O and Z. The scripted check separates the two."
+ },
+ "binary": {
+  "prover": {
+   "sha256": "0c40efa51d7e17446a925814554b0163062a07ebe954733a7d951ee3dbd2990c",
+   "option_symbols": [
+    "gnark/sp1.ProvePlonk.WithStatisticalZeroKnowledge.func1"
+   ],
+   "plonk_prove_symbols": 3
+  },
+  "official_sp1_gpu_server": {
+   "sha256": "4043fe250c471515e144f4ae722b7ea3afd9bdc257609d3bcd9fea6247f74537",
+   "option_symbols": [],
+   "plonk_prove_symbols": 3
+  },
+  "distinguished": true
+ },
+ "scripted_randomness": {
+  "H_differs_by_exactly_the_blinding_terms": true,
+  "commitment_count": 1,
+  "domain_size": 33554432,
+  "patched_proof_verifies_with_official_key": true,
+  "random_field_elements_patched": 14,
+  "random_field_elements_stock": 12,
+  "same_H": false,
+  "same_L_R_O_Z": true,
+  "stock_proof_verifies_with_the_same_key": true
+ },
+ "ok": true
+}

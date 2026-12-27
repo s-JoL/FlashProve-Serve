@@ -1,0 +1,502 @@
+@misc{fpnextprior,
+  author={Liang Song},
+  title={{FlashProve-Next}: Verifiable Inference for Production {LLM APIs}},
+  year={2026},
+  note={\href{https://arxiv.org/abs/2611.33741v2}{arXiv:2611.33741v2}}
+}
+@misc{fplocal,
+  author={Liang Song},
+  title={{FlashProve Serve}: Where a Signed {LLM} Reply Differs},
+  year={2026},
+  note={\href{https://github.com/s-JoL/FlashProve-Serve/blob/8c988464c2ad5dfccdce7574a9c6b99e03ecfcfa/paper/main.pdf}{Technical report} and \href{https://github.com/s-JoL/FlashProve-Serve/blob/8c988464c2ad5dfccdce7574a9c6b99e03ecfcfa/online/comparison.json}{matched study data}}
+}
+
+% ---------- FlashProve and what builds on it
+
+@misc{flashprove2,
+  author       = {{Anthropic}},
+  title        = {{FlashProve} 2, version 0.20.0},
+  howpublished = {Software, commit {\tt c0b9013}},
+  month        = dec,
+  year         = {2026},
+  url          = {https://github.com/anthropics/FlashProve}
+}
+
+@misc{flashprove2post,
+  author       = {Allain, Alex and Chiesa, Alessandro and Christ, Miranda and Dalal, Rahul and Fenzi, Giacomo and Mayer, Ben and Rinberg, Roy and Weissenberg, Guy},
+  title        = {Progress on {FlashProve}: New features and improved efficiency},
+  howpublished = {Anthropic research post, December 17, updated December 22},
+  year         = {2026},
+  url          = {https://www.anthropic.com/research/progress-on-flashprove}
+}
+
+@techreport{flashprove,
+  author      = {Rinberg, Roy and Allain, Alex and Chiesa, Alessandro and Christ, Miranda and Dalal, Rahul and Fenzi, Giacomo and Mayer, Ben and Weissenberg, Guy},
+  title       = {{FlashProve}: an open-source library for provable inference},
+  institution = {Anthropic},
+  month       = nov,
+  year        = {2026},
+  url         = {https://www.anthropic.com/document/flashprove-technical-report}
+}
+
+@misc{flashprovenext,
+  author = {Song, Liang},
+  title  = {{FlashProve-Next}: Verifiable Inference for Production {LLM} {APIs}},
+  year   = {2026},
+  note   = {arXiv:2611.33741},
+  url    = {https://arxiv.org/abs/2611.33741}
+}
+
+@misc{verinf,
+  author       = {Petrie, James},
+  title        = {{VerInf}: Zero-Knowledge Proofs of Inference for Frontier-Scale Models on a Single Machine},
+  howpublished = {Draft paper in the project's repository},
+  year         = {2026},
+  url          = {https://github.com/JamesPetrie/VerInf}
+}
+
+@misc{sekisho,
+  author       = {{Succinct}},
+  title        = {{Sekisho}: Verifiable {AI} Inference on {Ethereum} with {SP1}},
+  howpublished = {Blog post, December 21},
+  year         = {2026},
+  url          = {https://blog.succinct.xyz/introduce-sekisho-verifiable-ai-inference/}
+}
+
+% ---------- Statistical and sampled checks of inference
+
+@misc{difr,
+  author = {Karvonen, Adam and Reuter, Daniel and Rinberg, Roy and Marks, Luke and Garriga-Alonso, Adri{\`a} and Warr, Keri},
+  title  = {{DiFR}: Inference Verification Despite Nondeterminism},
+  year   = {2025},
+  note   = {arXiv:2511.20621},
+  url    = {https://arxiv.org/abs/2511.20621}
+}
+
+@inproceedings{modelequality,
+  author    = {Gao, Irena and Liang, Percy and Guestrin, Carlos},
+  title     = {Model Equality Testing: Which Model Is This {API} Serving?},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  note      = {arXiv:2410.20247},
+  url       = {https://arxiv.org/abs/2410.20247}
+}
+
+@misc{payfor,
+  author = {Cai, Will and Shi, Tianneng and Zhao, Xuandong and Song, Dawn},
+  title  = {Are You Getting What You Pay For? {Auditing} Model Substitution in {LLM} {APIs}},
+  year   = {2025},
+  note   = {arXiv:2504.04715},
+  url    = {https://arxiv.org/abs/2504.04715}
+}
+
+@misc{immaculate,
+  author = {Guo, Yanpei and Qu, Wenjie and Wu, Linyu and Zhai, Shengfang and Wang, Lionel Z. and Xu, Ming and Liu, Yue and Yuan, Binhang and Song, Dawn and Zhang, Jiaheng},
+  title  = {{IMMACULATE}: A Practical {LLM} Auditing Framework via Verifiable Computation},
+  year   = {2026},
+  note   = {arXiv:2602.22700},
+  url    = {https://arxiv.org/abs/2602.22700}
+}
+
+@misc{slp,
+  author = {Lim, Youki and Yong, Sam},
+  title  = {Seal, Then Sample: Sampled Layerwise Proofs for Verifiable {LLM} Inference from {GPT-2} to {70B}},
+  year   = {2026},
+  note   = {arXiv:2609.27367},
+  url    = {https://arxiv.org/abs/2609.27367}
+}
+
+% The README names no authors, only Lucid Computing and SASH; the commits are Cankaya's.
+@misc{sampledreplay,
+  author       = {Cankaya, Naci and others},
+  title        = {Sampled replay of {GPU} inference, with zero-knowledge proofs of its elements},
+  howpublished = {Software and documentation, Lucid Computing and SASH},
+  month        = dec,
+  year         = {2026},
+  url          = {https://github.com/NaciCankaya/hardware_rounding_error_zkp_poc}
+}
+
+% ---------- Proof systems for inference
+
+@inproceedings{mystique,
+  author    = {Weng, Chenkai and Yang, Kang and Xie, Xiang and Katz, Jonathan and Wang, Xiao},
+  title     = {{Mystique}: Efficient Conversions for Zero-Knowledge Proofs with Applications to Machine Learning},
+  booktitle = {30th USENIX Security Symposium},
+  pages     = {501--518},
+  year      = {2021},
+  url       = {https://www.usenix.org/conference/usenixsecurity21/presentation/weng}
+}
+
+@inproceedings{zkcnn,
+  author    = {Liu, Tianyi and Xie, Xiang and Zhang, Yupeng},
+  title     = {{zkCNN}: Zero Knowledge Proofs for Convolutional Neural Network Predictions and Accuracy},
+  booktitle = {ACM SIGSAC Conference on Computer and Communications Security (CCS)},
+  pages     = {2968--2985},
+  year      = {2021},
+  doi       = {10.1145/3460120.3485379},
+  url       = {https://eprint.iacr.org/2021/673}
+}
+
+@inproceedings{zkml,
+  author    = {Chen, Bing-Jyue and Waiwitlikhit, Suppakit and Stoica, Ion and Kang, Daniel},
+  title     = {{ZKML}: An Optimizing System for {ML} Inference in Zero-Knowledge Proofs},
+  booktitle = {Nineteenth European Conference on Computer Systems (EuroSys)},
+  pages     = {560--574},
+  year      = {2024},
+  doi       = {10.1145/3627703.3650088},
+  url       = {https://doi.org/10.1145/3627703.3650088}
+}
+
+@misc{ezkl,
+  author       = {{Zkonduit}},
+  title        = {{EZKL}: Easy Zero-Knowledge Inference},
+  howpublished = {Software; the public version is now deprecated},
+  year         = {2026},
+  url          = {https://github.com/zkonduit/ezkl}
+}
+
+@inproceedings{zkllm,
+  author    = {Sun, Haochen and Li, Jason and Zhang, Hongyang},
+  title     = {{zkLLM}: Zero Knowledge Proofs for Large Language Models},
+  booktitle = {ACM SIGSAC Conference on Computer and Communications Security (CCS)},
+  pages     = {4405--4419},
+  year      = {2024},
+  doi       = {10.1145/3658644.3670334},
+  url       = {https://arxiv.org/abs/2404.16109}
+}
+
+@inproceedings{zkgpt,
+  author    = {Qu, Wenjie and Sun, Yijun and Liu, Xuanming and Lu, Tao and Guo, Yanpei and Chen, Kai and Zhang, Jiaheng},
+  title     = {{zkGPT}: An Efficient Non-interactive Zero-knowledge Proof Framework for {LLM} Inference},
+  booktitle = {34th USENIX Security Symposium},
+  pages     = {2045--2063},
+  year      = {2025},
+  url       = {https://www.usenix.org/conference/usenixsecurity25/presentation/qu-zkgpt}
+}
+
+@misc{zkpytorch,
+  author       = {Xie, Tiancheng and Lu, Tao and Fang, Zhiyong and Wang, Siqi and Zhang, Zhenfei and Jia, Yongzheng and Song, Dawn and Zhang, Jiaheng},
+  title        = {{zkPyTorch}: A Hierarchical Optimized Compiler for Zero-Knowledge Machine Learning},
+  howpublished = {Cryptology ePrint Archive, Paper 2025/535},
+  year         = {2025},
+  url          = {https://eprint.iacr.org/2025/535}
+}
+
+@misc{deepprove,
+  author       = {Gailly, Nicolas and Hishon-Rezaizadeh, Ismael and Liu, Tianyi and Mainardi, Nicholas and Papadopoulos, Dimitrios and Papamanthou, Charalampos and Pappas, Christodoulos and Srinivasan, Shravan and Youell, Zack and Zhang, Yupeng},
+  title        = {{DeepProve}: Verifiable End-to-End Large Language Model Inference},
+  howpublished = {Cryptology ePrint Archive, Paper 2026/1112; ACM CCS 2026},
+  year         = {2026},
+  url          = {https://eprint.iacr.org/2026/1112}
+}
+
+@misc{zkagent,
+  author       = {Wang, Lizheng and Lou, Hancheng and Li, Chongrong and Yu, Yu and Hu, Yuncong},
+  title        = {{zkAgent}: Verifiable {LLM} Agent Execution via One-Shot Transcript Proofs},
+  howpublished = {Cryptology ePrint Archive, Paper 2026/199; ACM CCS 2026},
+  year         = {2026},
+  url          = {https://eprint.iacr.org/2026/199}
+}
+
+@misc{zksable,
+  author = {Solberg, Tomer},
+  title  = {{zk-Sable}: Per-Client Zero-Knowledge Proofs of Batched, Bit-Exact {LLM} Inference with Open Weights},
+  year   = {2026},
+  note   = {arXiv:2612.01392},
+  url    = {https://arxiv.org/abs/2612.01392}
+}
+
+@inproceedings{hollowllm,
+  author    = {Gong, Chen and Liu, Beijie and Li, Mengyuan},
+  title     = {{Hollow-LLM} Attack: Computationally Trivial Weights in Zero-Knowledge Verification of {LLM} Inference},
+  booktitle = {IEEE Symposium on Security and Privacy (SP)},
+  pages     = {4339--4355},
+  year      = {2026},
+  doi       = {10.1109/SP63933.2026.00258},
+  url       = {https://arxiv.org/abs/2607.28884}
+}
+
+% ---------- Hidden reasoning, token bills, receipts
+
+@inproceedings{coin,
+  author    = {Sun, Guoheng and Wang, Ziyao and Tian, Bowei and Liu, Meng and Shen, Zheyu and He, Shwai and He, Yexiao and Ye, Wanghao and Wang, Yiting and Li, Ang},
+  title     = {{CoIn}: Counting the Invisible Reasoning Tokens in Commercial Opaque {LLM} {APIs}},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2026},
+  pages     = {7594--7620},
+  year      = {2026},
+  doi       = {10.18653/2026.findings-emnlp.363},
+  url       = {https://aclanthology.org/2026.findings-emnlp.363/}
+}
+
+@misc{invisiblebills,
+  author = {Sun, Guoheng and Wang, Ziyao and Zhao, Xuandong and Tian, Bowei and Shen, Zheyu and He, Yexiao and Xing, Jinming and Li, Ang},
+  title  = {Invisible Tokens, Visible Bills: The Urgent Need to Audit Hidden Operations in Opaque {LLM} Services},
+  year   = {2025},
+  note   = {arXiv:2505.18471},
+  url    = {https://arxiv.org/abs/2505.18471}
+}
+
+@misc{palace,
+  author = {Wang, Ziyao and Sun, Guoheng and He, Yexiao and Shen, Zheyu and Tian, Bowei and Li, Ang},
+  title  = {Predictive Auditing of Hidden Tokens in {LLM} {APIs} via Reasoning Length Estimation},
+  year   = {2025},
+  note   = {arXiv:2508.00912},
+  url    = {https://arxiv.org/abs/2508.00912}
+}
+
+@misc{tokeninflation,
+  author = {Hoque, Shahinul and Zhang, Jinghuai and Sun, Jinyuan and Suya, Fnu},
+  title  = {Token Inflation: How Dishonest Providers Can Overcharge for Large Language Model Usage},
+  year   = {2026},
+  note   = {arXiv:2605.30040},
+  url    = {https://arxiv.org/abs/2605.30040}
+}
+
+@misc{tokenprov,
+  author = {Du, Jiayuan and Feng, Yebo and Zhang, Lin and Zhu, Konglin},
+  title  = {Where Did My Tokens Go? {Verifiable} Token Billing for {LLM} Services},
+  year   = {2026},
+  note   = {arXiv:2611.31806},
+  url    = {https://arxiv.org/abs/2611.31806}
+}
+
+@misc{aex,
+  author = {Guan, Yongjie},
+  title  = {{AEX}: Non-Intrusive Multi-Hop Attestation and Provenance for {LLM} {APIs}},
+  year   = {2026},
+  note   = {arXiv:2603.14283},
+  url    = {https://arxiv.org/abs/2603.14283}
+}
+
+@misc{antidistillation,
+  author = {Savani, Yash and Trockman, Asher and Feng, Zhili and Xu, Yixuan Even and Schwarzschild, Avi and Robey, Alexander and Finzi, Marc and Kolter, J. Zico},
+  title  = {Antidistillation Sampling},
+  year   = {2025},
+  note   = {arXiv:2504.13146},
+  url    = {https://arxiv.org/abs/2504.13146}
+}
+
+% ---------- System prompts
+
+@misc{promptextraction,
+  author = {Zhang, Yiming and Carlini, Nicholas and Ippolito, Daphne},
+  title  = {Effective Prompt Extraction from Language Models},
+  year   = {2023},
+  note   = {arXiv:2307.06865},
+  url    = {https://arxiv.org/abs/2307.06865}
+}
+
+@misc{promptdetective,
+  author = {Levin, Roman and Cherepanova, Valeriia and Hans, Abhimanyu and Schwarzschild, Avi and Goldstein, Tom},
+  title  = {Has My System Prompt Been Used? {Large} Language Model Prompt Membership Inference},
+  year   = {2025},
+  note   = {arXiv:2502.09974},
+  url    = {https://arxiv.org/abs/2502.09974}
+}
+
+% ---------- Trusted hardware
+
+@misc{h100cc,
+  author = {Zhu, Jianwei and Yin, Hang and Deng, Peng and Almeida, Aline and Zhou, Shunfan},
+  title  = {Confidential Computing on {NVIDIA} {Hopper} {GPUs}: A Performance Benchmark Study},
+  year   = {2024},
+  note   = {arXiv:2409.03992},
+  url    = {https://arxiv.org/abs/2409.03992}
+}
+
+@inproceedings{teefail,
+  author    = {Chuang, Jalen and Seto, Alex and Berrios, Nicolas and van Schaik, Stephan and Garman, Christina and Genkin, Daniel},
+  title     = {{TEE.fail}: Breaking Trusted Execution Environments via {DDR5} Memory Bus Interposition},
+  booktitle = {47th IEEE Symposium on Security and Privacy (SP)},
+  year      = {2026},
+  url       = {https://tee.fail}
+}
+
+% ---------- The zkVM, its wrap, and the curve under it
+
+@misc{sp1,
+  author       = {{Succinct Labs}},
+  title        = {{SP1}, release v6.10.0},
+  howpublished = {Software},
+  month        = oct,
+  year         = {2026},
+  url          = {https://github.com/succinctlabs/sp1/releases/tag/v6.10.0}
+}
+
+@misc{sp1security,
+  author       = {{Succinct Labs}},
+  title        = {{SP1} documentation: Security Model},
+  howpublished = {Web page, read on December 24},
+  year         = {2026},
+  url          = {https://docs.succinct.xyz/docs/sp1/security/security-model}
+}
+
+@misc{sp1bn254,
+  author       = {{Succinct}},
+  title        = {Hardening {SP1} After the {EF}'s {BN254} Advisory},
+  howpublished = {Blog post, December 7},
+  year         = {2026},
+  url          = {https://blog.succinct.xyz/sp1-bn254/}
+}
+
+@misc{plonk,
+  author       = {Gabizon, Ariel and Williamson, Zachary J. and Ciobotaru, Oana},
+  title        = {{PLONK}: Permutations over {Lagrange}-bases for Oecumenical Noninteractive arguments of Knowledge},
+  howpublished = {Cryptology ePrint Archive, Paper 2019/953},
+  year         = {2019},
+  url          = {https://eprint.iacr.org/2019/953}
+}
+
+@inproceedings{simulateplonk,
+  author    = {Sefranek, Marek},
+  title     = {How (Not) to Simulate {PLONK}},
+  booktitle = {Security and Cryptography for Networks (SCN)},
+  pages     = {96--117},
+  year      = {2024},
+  doi       = {10.1007/978-3-031-71070-4_5},
+  url       = {https://eprint.iacr.org/2024/848}
+}
+
+@misc{gnark,
+  author       = {Botrel, Gautam and Piellard, Thomas and El Housni, Youssef and Tabaie, Arya and Kubjas, Ivo and others},
+  title        = {{Consensys/gnark}: v0.14.0},
+  howpublished = {Zenodo},
+  month        = aug,
+  year         = {2025},
+  doi          = {10.5281/zenodo.16929663},
+  url          = {https://doi.org/10.5281/zenodo.16929663}
+}
+
+@inproceedings{extnfs,
+  author    = {Kim, Taechan and Barbulescu, Razvan},
+  title     = {Extended Tower Number Field Sieve: A New Complexity for the Medium Prime Case},
+  booktitle = {Advances in Cryptology -- CRYPTO 2016},
+  pages     = {543--571},
+  year      = {2016},
+  doi       = {10.1007/978-3-662-53018-4_20},
+  url       = {https://eprint.iacr.org/2015/1027}
+}
+
+@inproceedings{nfschallenges,
+  author    = {Menezes, Alfred and Sarkar, Palash and Singh, Shashank},
+  title     = {Challenges with Assessing the Impact of {NFS} Advances on the Security of Pairing-Based Cryptography},
+  booktitle = {Paradigms in Cryptology -- Mycrypt 2016},
+  pages     = {83--108},
+  year      = {2017},
+  doi       = {10.1007/978-3-319-61273-7_5},
+  url       = {https://eprint.iacr.org/2016/1102}
+}
+
+@article{pairingkeysizes,
+  author  = {Barbulescu, Razvan and Duquesne, Sylvain},
+  title   = {Updating Key Size Estimations for Pairings},
+  journal = {Journal of Cryptology},
+  volume  = {32},
+  number  = {4},
+  pages   = {1298--1336},
+  year    = {2019},
+  doi     = {10.1007/s00145-018-9280-5},
+  url     = {https://eprint.iacr.org/2017/334}
+}
+
+@misc{twistedtowers,
+  author       = {Botrel, Gautam},
+  title        = {Twisted Towers: Fully Costed Special Tower {NFS} Attacks on {BLS12-381} and {BN254}},
+  howpublished = {Cryptology ePrint Archive, Paper 2026/2831, revised December 2},
+  year         = {2026},
+  url          = {https://eprint.iacr.org/2026/2831}
+}
+
+@misc{bn254warning,
+  author       = {Drake, Justin and Sanso, Antonio},
+  title        = {A security warning about the {BN254} curve},
+  howpublished = {Ethereum Foundation Blog, December 6},
+  year         = {2026},
+  url          = {https://blog.ethereum.org/2026/12/06/bn254-security-warning}
+}
+
+@inproceedings{blake2,
+  author    = {Aumasson, Jean-Philippe and Neves, Samuel and Wilcox-O'Hearn, Zooko and Winnerlein, Christian},
+  title     = {{BLAKE2}: Simpler, Smaller, Fast as {MD5}},
+  booktitle = {Applied Cryptography and Network Security (ACNS)},
+  pages     = {119--135},
+  year      = {2013},
+  doi       = {10.1007/978-3-642-38980-1_8},
+  url       = {https://eprint.iacr.org/2013/322}
+}
+
+@article{ed25519,
+  author  = {Bernstein, Daniel J. and Duif, Niels and Lange, Tanja and Schwabe, Peter and Yang, Bo-Yin},
+  title   = {High-speed high-security signatures},
+  journal = {Journal of Cryptographic Engineering},
+  volume  = {2},
+  number  = {2},
+  pages   = {77--89},
+  year    = {2012},
+  doi     = {10.1007/s13389-012-0027-1},
+  url     = {https://eprint.iacr.org/2011/368}
+}
+
+@inproceedings{pors,
+  author    = {Juels, Ari and Kaliski, Jr., Burton S.},
+  title     = {{PORs}: Proofs of Retrievability for Large Files},
+  booktitle = {14th ACM Conference on Computer and Communications Security (CCS)},
+  pages     = {584--597},
+  year      = {2007},
+  doi       = {10.1145/1315245.1315317},
+  url       = {https://doi.org/10.1145/1315245.1315317}
+}
+
+% ---------- Models, serving, Lean
+
+@article{gumbelmax,
+  author  = {Huijben, Iris A. M. and Kool, Wouter and Paulus, Max B. and van Sloun, Ruud J. G.},
+  title   = {A Review of the {Gumbel}-max Trick and its Extensions for Discrete Stochasticity in Machine Learning},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {45},
+  number  = {2},
+  pages   = {1353--1371},
+  year    = {2023},
+  doi     = {10.1109/TPAMI.2022.3157042},
+  url     = {https://arxiv.org/abs/2110.01515}
+}
+
+@inproceedings{vllm,
+  author    = {Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph E. and Zhang, Hao and Stoica, Ion},
+  title     = {Efficient Memory Management for Large Language Model Serving with {PagedAttention}},
+  booktitle = {29th Symposium on Operating Systems Principles (SOSP)},
+  pages     = {611--626},
+  year      = {2023},
+  doi       = {10.1145/3600006.3613165},
+  url       = {https://arxiv.org/abs/2309.06180}
+}
+
+@article{deepseekr1,
+  author  = {Guo, Daya and Yang, Dejian and Zhang, Haowei and Song, Junxiao and Wang, Peiyi and Zhu, Qihao and others},
+  title   = {{DeepSeek-R1} incentivizes reasoning in {LLMs} through reinforcement learning},
+  journal = {Nature},
+  volume  = {645},
+  number  = {8081},
+  pages   = {633--638},
+  year    = {2025},
+  doi     = {10.1038/s41586-025-09422-z},
+  url     = {https://arxiv.org/abs/2501.12948}
+}
+
+@misc{llama3,
+  author = {Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and Pandey, Abhinav and Kadian, Abhishek and others},
+  title  = {The {Llama} 3 Herd of Models},
+  year   = {2024},
+  note   = {arXiv:2407.21783},
+  url    = {https://arxiv.org/abs/2407.21783}
+}
+
+@inproceedings{lean4,
+  author    = {de Moura, Leonardo and Ullrich, Sebastian},
+  title     = {The {Lean} 4 Theorem Prover and Programming Language},
+  booktitle = {Automated Deduction -- CADE 28},
+  pages     = {625--635},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-79876-5_37},
+  url       = {https://doi.org/10.1007/978-3-030-79876-5_37}
+}
