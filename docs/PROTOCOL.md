@@ -1,20 +1,20 @@
 # How a hidden token gets proved and billed
 
 This page follows one request from the customer's question to a checked invoice, and says why each step is there. The bytes on the wire are fixed
-in [hidden-zk/PROTOCOL.md](../hidden-zk/PROTOCOL.md), and that file wins wherever the two differ. "FL2" is FlashProve 2 v0.20.0 (commit `c0b9013`).
+in [hidden-zk/PROTOCOL.md](../hidden-zk/PROTOCOL.md), and that file wins wherever the two differ. The reference implementation is FlashProve 2 v0.20.0 (commit `c0b90132`).
 
 ## 1. The problem in one equation
 
-FL2 turns a batch of requests into one proof. Each request is a *tape*: the prompt's tokens and the reply's tokens in one row. The provider first hashes each tape into a
+FlashProve 2 turns a batch of requests into one proof. Each request is a *tape*: the prompt's tokens and the reply's tokens in one row. The provider first hashes each tape into a
 *seal* and commits to all seals of the batch by the root of a Merkle tree. The proof gives one field element for each request, its *value*. The client accepts its own request if
 the seal of its tape lies under that root and its value equals
 
     mask + k0·G + k1·K + Σ_t r[t]·( k2·x[t] + k3·x[t+1] + k4·judged[t] + k5·end[t] + k6·S[t] )
 
 `x` is the tape, `(G, K, E)` the score, and the `k` and `r` are random coins that a hash gives after the provider has committed to the tape. `S[t]` runs
-over the whole vocabulary and ties each reply token to FL2's sampling noise. (A key with a safeguard adds one more public term.)
+over the whole vocabulary and ties each reply token to FlashProve 2's sampling noise. (A key with a safeguard adds one more public term.)
 
-For the seal and for that sum, FL2's client needs every `x[t]`. A commercial API keeps two spans of the tape to itself: its system prompt and the model's
+For the seal and for that sum, FlashProve 2's client needs every `x[t]`. A commercial API keeps two spans of the tape to itself: its system prompt and the model's
 reasoning. So its customers can't run the check, and the bill for those spans rests on trust.
 
 ## 2. The split
@@ -34,7 +34,7 @@ never see. So the sum falls in two:
 A toy case with small numbers, as a program that runs:
 
 ```python
-p = 97                                             # FL2's field has p = 2^128 - 9*2^32 + 1
+p = 97                                             # FlashProve 2's field has p = 2^128 - 9*2^32 + 1
 V, k2, k3, k4, k5, k6 = 4, 5, 7, 11, 13, 17        # vocabulary and coins
 r = [2, 3, 5, 8, 13, 21]                           # row weights
 w = [4, 9, 6, 1]                                   # vocabulary weights
@@ -50,7 +50,7 @@ nxt = lambda t: x[t + 1] if t + 1 < n else 0
 scan = lambda t: sum(w[u] * N(t, u) for u in range(V))       # the part of S[t] without a token
 own = lambda t, v: sum(w[:v]) - sum(w) * N(t, v)             # the part of S[t] that the next token adds
 
-# FL2's client, which holds every token
+# FlashProve 2's client, which holds every token
 value = mask + k0 * G + k1 * K + sum(
     r[t] * (k2 * x[t] + k3 * nxt(t) + judged(t) * (k4 + k5 * end(t) + k6 * (scan(t) + own(t, nxt(t))))) for t in range(n))
 
@@ -65,7 +65,7 @@ assert (value - scalar_public - mask - secret) % p == 0
 print(value % p, scalar_public % p, secret % p)              # 88 91 34
 ```
 
-`mask` is a random field element that FL2 already puts into every sealed request, to hide it from the other customers of the batch. It serves here
+`mask` is a random field element that FlashProve 2 already puts into every sealed request, to hide it from the other customers of the batch. It serves here
 unchanged: what the customer can compute, `value − scalar_public`, is uniformly random whatever the hidden tokens say.
 
 ## 3. One request
@@ -75,7 +75,7 @@ sequenceDiagram
     participant C as Customer
     participant G as Gateway
     participant V as vLLM
-    participant P as FL2 prover and HiddenZK
+    participant P as FlashProve 2 prover and HiddenZK
     C->>G: ask for a fresh seed commitment (a "hand")
     G-->>C: commitment to the server's half of the seed
     C->>G: request and nonce
@@ -87,7 +87,7 @@ sequenceDiagram
     Note over C: later, draws 1% to 5% of its tokens
     C->>G: challenge
     G->>P: the drawn requests, batched with others
-    P-->>G: FL2 batch proof, one PLONK proof
+    P-->>G: FlashProve 2 batch proof, one PLONK proof
     G-->>C: bundle
     Note over C: runs both verifiers, computes scalar_public, checks the invoice
 ```
@@ -112,10 +112,10 @@ The PLONK proof covers a program, the *guest*, that runs these checks on every h
 1. The spans lie where the public part of the statement says, with those lengths.
 2. No hidden token is on the list forbidden for its span: `</think>` and the stop tokens in reasoning, and all role, turn and stop tokens in a system prompt.
 3. The hidden tokens open the two commitments of the receipt.
-4. FL2's own seal of the whole tape, hidden tokens and mask included, lies under the batch root at this request's number.
+4. FlashProve 2's own seal of the whole tape, hidden tokens and mask included, lies under the batch root at this request's number.
 5. The equation of section 2 holds.
 
-The customer builds the public part itself, from its own record and from what FL2's verifier writes out after a YES. From the provider's bundle it takes only the request's
+The customer builds the public part itself, from its own record and from what FlashProve 2's verifier writes out after a YES. From the provider's bundle it takes only the request's
 number, its score and the safeguard's hash, and the proof fails if one of them is false. It then
 checks what the guest can't know: that the public token right behind the hidden reasoning really ends it, that a reply cut for its length is as long as the
 customer's own limit, that the system prompt's commitment was published beforehand, and that the score is one that the key lists.
@@ -145,33 +145,33 @@ material and failed. `FAULT_OR_UNSETTLED`: something is missing, late, cut or un
 
 ## 6. What VERIFIED does not say
 
-- **Which model it was.** FL2's proof names weights by a commitment. Somebody has to vouch that they are the weights of the named model.
-- **That the model wrote these tokens.** VERIFIED is about counts. The audit prints FL2's score beside it, and FL2 lists a grade that every reply meets, so a provider
+- **Which model it was.** FlashProve 2's proof names weights by a commitment. Somebody has to vouch that they are the weights of the named model.
+- **That the model wrote these tokens.** VERIFIED is about counts. The audit prints FlashProve 2's score beside it, and FlashProve 2 lists a grade that every reply meets, so a provider
   could seal junk as reasoning and take that grade. The client marks such a score as saying nothing. Evidence about the model comes from good scores over a group of
-  30 or more replies, as in FL2, and has FL2's limits: a server with int8 weights passes, and so does one that cheats on a small share of its replies.
-- **That the visible reply is as good as the score.** FL2 gives one score to the whole reply, hidden reasoning included. Long honest reasoning can cover for a short
+  at least 30 replies under the group rule. A server using 8-bit weights or altering only a few replies can still pass.
+- **That the visible reply is as good as the score.** FlashProve 2 gives one score to the whole reply, hidden reasoning included. Long honest reasoning can cover for a short
   false answer. A hidden system prompt takes no share of the score, because prompt tokens aren't scored.
 - **That the reasoning was needed.** A provider can let the right model think longer than it has to.
 - **`cached`.**
 
 ## 7. What the proof rests on
 
-*Soundness.* FL2's theorem bounds a false score by about q/2^128 + 2^-119 a request after q hash queries, and its authors note that the prover's own proof of work
-leaves at most 97.6 bits behind a batch. The theorem is about FL2's verifier in Lean, which a second theorem ties to the Rust verifier that FL2's clients run. Ours runs FL2's
-other one, the direct verifier, with an option that writes out the public values. FL2 tests that one and has no theorem about it. Requests with hidden spans rest on SP1 as
+*Soundness.* FlashProve 2's theorem bounds a false score by about q/2^128 + 2^-119 a request after q hash queries, and its authors note that the prover's own proof of work
+leaves at most 97.6 bits behind a batch. The theorem is about FlashProve 2's verifier in Lean, which a second theorem ties to the Rust verifier that FlashProve 2's clients run. Ours runs FlashProve 2's
+other one, the direct verifier, with an option that writes out the public values. FlashProve 2 tests that one and has no theorem about it. Requests with hidden spans rest on SP1 as
 well: on its inner proofs, which use a curve of their own in the memory argument, and on its last step, PLONK over the curve BN254. Published estimates put that
 curve near 100 bits. On 6 December 2026 the Ethereum Foundation went further and advised to treat it as insecure, without showing an attack. Whoever breaks it could
-forge the hidden half. FL2's own proof has no curve in it.
+forge the hidden half. FlashProve 2's own proof has no curve in it.
 
 *Privacy.* The customer sees the lengths of the hidden spans, the score, which covers the hidden reasoning too, salted commitments, a uniformly masked difference, and a PLONK proof made with gnark's option for
-statistical zero knowledge, which SP1's stock prover leaves off. A break of the curve wouldn't uncover hidden tokens. FL2's seal opening would let the customer test
+statistical zero knowledge, which SP1's stock prover leaves off. A break of the curve wouldn't uncover hidden tokens. FlashProve 2's seal opening would let the customer test
 guesses, so for a request with hidden spans the provider keeps it.
 
 *What leaks anyway.* The customer knows the seed. If the weights are public and there is no hidden system prompt, anybody can run the model again and read the same
 reasoning. The pause before the first visible token shows about how long the model thought. A model can be talked into repeating its system prompt.
 
 *Machine-checked.* The algebra of section 2, the uniqueness of the counts, the byte framing and the sum of the bill are theorems in [lean/](../lean/FlashProveServe).
-That the Rust and Python code compute what the theorems speak of is tested on FL2 batches of toy models, and not proved.
+That the Rust and Python code compute what the theorems speak of is tested on FlashProve 2 batches of toy models, and not proved.
 
 ## 8. Where each part lives
 
@@ -180,10 +180,10 @@ That the Rust and Python code compute what the theorems speak of is tested on FL
 | statement and its split | `hidden-zk/core/src/check.rs`, `client.rs` |
 | guest, prover, verifier | `hidden-zk/guest`, `prover`, `verifier` (native and WebAssembly) |
 | stream, receipt, audit pool | `gateway/fl2serve` |
-| FL2's noise in vLLM | `gateway/vllm_noise` |
+| FlashProve 2's noise in vLLM | `gateway/vllm_noise` |
 | record, draw, verdicts, invoice | `client/fl2serve_client` |
-| public values after FL2's YES | `patches/flashprove2/0002-export-client-equation-inputs.patch` |
+| public values after FlashProve 2's YES | `patches/flashprove2/0002-export-client-equation-inputs.patch` |
 | the same check in a browser | `demo/` |
 
-Two kinds of FL2 keys are outside version 1, and the export refuses them: keys whose requests share parts of a chat (`depths`), and the long keys in bf16, whose requests
+Two kinds of FlashProve 2 keys are outside version 1, and the export refuses them: keys whose requests share parts of a chat (`depths`), and the long keys in bf16, whose requests
 are cut into pieces with coins of their own.

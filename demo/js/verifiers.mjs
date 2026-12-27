@@ -1,5 +1,5 @@
 // The two verifiers, off the page's own thread, in a browser or Node.
-//   fl2(words, files)   FlashProve 2's verifier under FL2's own run.mjs: a new worker for each call. files maps names to bytes.
+//   fl2(words, files)   FlashProve 2's verifier under FlashProve 2's own run.mjs: a new worker for each call. files maps names to bytes.
 //   prove(request)      fl2hz in a standing worker, for the PLONK proof.
 //   build(request)      fl2hz in a second one, for the public half of the equation, which so need not wait for the first.
 

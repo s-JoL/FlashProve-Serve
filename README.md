@@ -2,11 +2,11 @@
 
 **Bringing verifiable inference to real-world LLM APIs**
 
-[**Verify a reply in your browser**](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [Paper](paper/main.pdf) · [Code walkthrough](docs/ENGINEERING.md) · [Download the proofs](https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0) · [中文](https://s-jol.github.io/FlashProve-Serve/zh.html)
+[**Project website**](https://s-jol.github.io/FlashProve-Serve/) · [Verify a reply in your browser](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [Paper](paper/main.pdf) · [Code walkthrough](docs/ENGINEERING.md) · [Download the proofs](https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0) · [中文](https://s-jol.github.io/FlashProve-Serve/zh.html)
 
-**Did you get the model service you paid for?** The name in the API response is a claim. A week later, rerunning the prompt tells you about a different request.
+**Did you get the model service you paid for?** An API can label a reply with any model name. Rerunning your prompt a week later only tests the service you get that day.
 
-FlashProve-Serve gives providers a gateway in front of vLLM and customers a way to **audit a reply they already received**. The customer pins a model profile, saves the signed stream and chooses what to challenge later. The provider proves a bound on how far the recorded token choices deviate from the committed model. The customer checks it locally, even when the system prompt and reasoning stay private.
+FlashProve-Serve gives providers a gateway in front of vLLM and customers a way to **audit a reply they already received**. Before the call, the customer fixes the model and settings to check. They save the signed stream and choose which replies to audit later. The provider proves a bound on how far the recorded token choices deviate from the committed model. The customer checks it locally, even when the system prompt and reasoning stay private.
 
 [![Verify 636 reply tokens, including 572 private reasoning tokens, in your browser](paper/figures/hero_x_card.png)](https://s-jol.github.io/FlashProve-Serve/hidden.html)
 
@@ -16,7 +16,7 @@ This is a local replay of a real experiment. No account, model weights or GPU re
 
 ## Explore the evidence
 
-- **How an audit differs from a code test.** [Compare two identical Python functions](https://s-jol.github.io/FlashProve-Serve/index.html#Q06) whose replies received different grades. Then [inspect the bug that passed the audit](https://s-jol.github.io/FlashProve-Serve/index.html#Q08).
+- **How an audit differs from a code test.** [Compare two identical Python functions](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) whose replies received different grades. Then [inspect the bug that passed the audit](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08).
 - **An integration.** See the [Python client](client/README.md), [vLLM gateway](gateway/README.md), [wire protocol](hidden-zk/PROTOCOL.md) and [single-token audit toolkit](https://github.com/s-JoL/FlashProve-Serve/tree/main/answer-audit/provider). The gateway needs a prepared proving site and keys for live audits.
 - **The research.** Read the [paper](paper/main.pdf), follow [one equation from the client to the proof](docs/ENGINEERING.md), or inspect the [Lean specifications](lean/FlashProveServe) and [evidence by claim](docs/EVIDENCE.md).
 
@@ -45,19 +45,19 @@ python3 eval/paired.py   # recount the 29 matched outcomes
 
 The proof bounds how far the recorded token choices deviate from a committed reference. You need a trusted link between that commitment and the advertised model. A score cannot identify the backend, establish how much computation ran, judge an answer or settle a price.
 
-[![Ten tasks per configuration. Original 0, smaller model 10, 4-bit 1 over the limit.](paper/figures/experiment.png)](https://s-jol.github.io/FlashProve-Serve/index.html#ten)
+[![Ten tasks per configuration. Original 0, smaller model 10, 4-bit 1 over the limit.](paper/figures/experiment.png)](https://s-jol.github.io/FlashProve-Serve/compare.html#ten)
 
 In our [five-condition study](benchmarks/h800_8k_5arm/results.json), we audited the same ten programming tasks under each configuration. We used greedy decoding, an 8B reference and a single H800 with a research key. We controlled the service and recorded the routes. We did not test commercial APIs.
 
-| Service configuration | Programs passing tests | Replies over the FL2 limit |
+| Service configuration | Programs passing tests | Replies over the FlashProve 2 limit |
 |---|---:|---:|
-| Original 8B BF16 | 10/10 | 0/10 |
-| 4-bit W4A16 | 9/10 | 1/10 |
-| Substituted 1.5B route | 6/10 | 10/10 |
+| Original 8B model (bfloat16) | 10/10 | 0/10 |
+| 4-bit weights, 16-bit activations | 9/10 | 1/10 |
+| Smaller model (1.5B parameters) | 6/10 | 10/10 |
 | Changed system prompt, scored under the original commitment | 9/10 | 0/10 |
 | Reasoning cut at 128 tokens | 10/10 | 0/10 |
 
-We highlight T06 and T08 because they are the only quantized replies that failed the score rule and the program tests respectively. All 50 audits verified. The first three rows have complete downloadable replays. [See the other two rows, 40 negative controls and selection limits](docs/EVIDENCE.md#what-the-recorded-results-can-establish).
+With 4-bit weights, only the version sorter (T06) exceeded the score limit. Only the role lookup (T08) failed its code tests. All 50 audits verified. The first three rows have complete downloadable replays. [See the other two rows, 40 negative controls and selection limits](docs/EVIDENCE.md#what-the-recorded-results-can-establish).
 
 **Can a single token disagree even when the reply passes?** Yes. In a [separate study of 58 receipts](https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched), 11 of 13 deliberately edited replies passed the whole-reply rule. A check at a specific prefix certified a different token choice on all 11. Three of 43 untreated controls also had local disagreements. Numerical differences can matter. [Earlier report and controls](https://github.com/s-JoL/FlashProve-Serve/blob/8c988464c2ad5dfccdce7574a9c6b99e03ecfcfa/paper/main.pdf)
 
@@ -67,8 +67,8 @@ We highlight T06 and T08 because they are the only quantized replies that failed
 
 ![The gateway signs the stream. A separate job generates evidence. The customer rebuilds the public statement locally.](paper/figures/fig_arch_split.png)
 
-- **Private context.** LinearSplit moves the vocabulary scan to the customer. For sampled reasoning with 128,256 vocabulary entries, computing the noise term inside the proof takes one BLAKE2b compression per hidden token instead of 8,016. The greedy demo skips this term. In the five-condition study each group of ten requests shared a 964-byte HiddenZK proof in addition to the FL2 proofs.
-- **Shared history.** Reusing prompt rows for the same 32 turns reduced warm FL2 proving time from 166.4 to 59.7 seconds. The Mac client verified the chat in 54 seconds. Including startup reversed the gain for 16 turns. [Both comparisons](docs/EVIDENCE.md#prefix-sharing-and-the-historical-experiments)
+- **Private context.** LinearSplit moves the vocabulary scan to the customer. For sampled reasoning with 128,256 vocabulary entries, computing the noise term inside the proof takes one BLAKE2b compression per hidden token instead of 8,016. The greedy demo skips this term. In the five-condition study each group of ten requests shared a 964-byte HiddenZK proof in addition to the FlashProve 2 proofs.
+- **Shared history.** Reusing prompt rows for the same 32 turns reduced warm FlashProve 2 proving time from 166.4 to 59.7 seconds. The Mac client verified the chat in 54 seconds. Including startup reversed the gain for 16 turns. [Both comparisons](docs/EVIDENCE.md#prefix-sharing-and-the-historical-experiments)
 - **Model support.** The same workflow verified requests under R1-Distill-Llama-8B and Qwen3-4B profiles. Across 21 models the converter patch increased passing configuration checks from 9/46 to 35/46. These preflight checks precede numerical validation and proving. [Model-specific requirements](docs/EVIDENCE.md#model-adaptation)
 
 **A verifier can pass while an important privacy setting is off.** In the SP1 v6.10.0 wrapper we examined, both the default and patched prover produced proofs that verified under the same key. The [wrapper patch](hidden-zk/prover/patches/gnark_stat_zk.patch) enables statistical zero knowledge. A [controlled comparison](benchmarks/hidden_zk_zk_option.json) checks the change in randomness and commitments. The [120 Lean theorems](benchmarks/lean_audit.json) cover selected specification properties, including both splits. They do not certify the deployed stack.
@@ -77,7 +77,7 @@ We highlight T06 and T08 because they are the only quantized replies that failed
 
 [Online delivery](benchmarks/gateway_live_bench.json) retained 99.5% of generated-token throughput at concurrency 64 without inline proofs. Every request hit the 256-token cap. In a separate, longer test, 384/384 gateway replies and 382/384 native replies reached nonempty text.
 
-[Proving ten requests](benchmarks/h800_8k_5arm/results.json) took 11.2 minutes on average. Offline verification averaged 0.71 seconds per request. [Fleet projections](benchmarks/fleet_cost.json) put additional GPU time at 6.1–11.4% for a 1% token audit budget on single-turn workloads under one prefill baseline. A separate 30-turn agent model projects 61.3%. Concurrent production costs remain unmeasured.
+[Proving ten requests](benchmarks/h800_8k_5arm/results.json) took 11.2 minutes on average. Offline verification averaged 0.71 seconds per request. [Fleet projections](benchmarks/fleet_cost.json) put additional GPU time at 6.1–11.4% for a 1% token audit budget on single-turn workloads under one prefill baseline. For a 30-turn agent workload with a different baseline, the projection rises to 61.3%. Concurrent production costs remain unmeasured.
 
 Customers must track selection, quota admission and completion separately. An invoice can match a signed receipt while the proof is missing. [Audit policy and open questions](docs/EVIDENCE.md#project-goals-and-current-coverage)
 

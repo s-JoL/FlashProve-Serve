@@ -59,12 +59,12 @@ export function signedPart(receipt) {
   return utf8(canonical(rest));
 }
 
-/** The input line of FL2's export that serves this request. */
+/** The input line of FlashProve 2's export that serves this request. */
 export function lineOf(exported, number) {
   return exported.lines.find((line) => line.first <= number && number < line.first + line.count);
 }
 
-/** What the requests of one FL2 batch share. */
+/** What the requests of one FlashProve 2 batch share. */
 export function batchBlock(exported, line, profile) {
   const [k2, k3, k6] = [2, 3, 6].map((i) => unhex(line.k[i]));
   return join(

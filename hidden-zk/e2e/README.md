@@ -1,16 +1,16 @@
-# One real FL2 batch, end to end
+# One real FlashProve 2 batch, end to end
 
-FL2 v0.20.0 proves a batch on the CPU with none of its files changed. Its verifier has `patches/flashprove2/0002`, which writes the public values
+FlashProve 2 v0.20.0 proves a batch on the CPU with none of its files changed. Its verifier has `patches/flashprove2/0002`, which writes the public values
 of the client's equation after a YES. The model is a toy that speaks DeepSeek-R1's vocabulary and says one scripted answer by its own argmax.
 
-**A toy proves nothing to a client.** FL2's own audit of this key leaves it about 12 bits of soundness, and the verifier marks each YES `TOY UNCERTIFIED`.
+**A toy proves nothing to a client.** FlashProve 2's own audit of this key leaves it about 12 bits of soundness, and the verifier marks each YES `TOY UNCERTIFIED`.
 
-Needs x86-64 Linux with AVX2, FL2's route 3 (g++ 13, make, torch, its pinned Rust) and 18 GB of free memory:
+Needs x86-64 Linux with AVX2, FlashProve 2's route 3 (g++ 13, make, torch, its pinned Rust) and 18 GB of free memory:
 
-    make -C FL2/cpu -j                                             # an unmodified checkout
+    make -C FlashProve 2/cpu -j                                             # an unmodified checkout
     (cd PATCHED && ./build.sh verifier)                            # another one, with 0002
-    python toy.py plan FL2 KEY deepseek_toy.json TOKENIZER.json    # once, about 5 minutes; every batch reuses KEY
-    export FL2SERVE_FL2=FL2 FL2SERVE_KEY=KEY FL2SERVE_VERIFIER=PATCHED/verifier/target/release/verifier
+    python toy.py plan FlashProve 2 KEY deepseek_toy.json TOKENIZER.json    # once, about 5 minutes; every batch reuses KEY
+    export FL2SERVE_FL2=FlashProve 2 FL2SERVE_KEY=KEY FL2SERVE_VERIFIER=PATCHED/verifier/target/release/verifier
     python prove_batch.py REQUESTS.jsonl OUT                       # about 2 minutes a batch; what a gateway's audit worker calls
 
 `python prove_batch.py --help` lists the fields of a request and the files of OUT, and which of those are private. A key has one size: here at
@@ -25,7 +25,7 @@ most 4 requests a batch, each of at most 125 tokens. Any tokens can be proved, b
 
 FILE gets the result as JSON; `closure_receipt.json` is one, with the prover's times.
 
-`reference.py` is a second implementation of the hidden statement, from PROTOCOL.md and FL2's `spec/ENDS.md`, in plain Python.
+`reference.py` is a second implementation of the hidden statement, from PROTOCOL.md and FlashProve 2's `spec/ENDS.md`, in plain Python.
 `python reference.py X.hzin` checks a guest's input and prints the digest that the guest must commit.
 
 ## Through the services
@@ -39,5 +39,5 @@ the challenge, both provers behind the gateway's pool, `fl2serve audit` and `fl2
     python attack_matrix.py run MATRIX.json benchmarks/adversarial_matrix.json
     python record_closure.py CLOSURE.json benchmarks/e2e_closure.json
 
-`prove_over_ssh.sh` is the gateway's `prove` when FL2's prover is on another machine. `attack_matrix.py` needs a round of its own (its `requests` are
+`prove_over_ssh.sh` is the gateway's `prove` when FlashProve 2's prover is on another machine. `attack_matrix.py` needs a round of its own (its `requests` are
 in the file) with the provider's private files kept, since the provider lies in it with all that it knows and signs its lies.

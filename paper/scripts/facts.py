@@ -209,19 +209,19 @@ def main():
         k_str = f"{aud['K_zero']}/{aud['K_mid']}/{aud['K_saturated']}"
         return (
             f"{label} & {inf['passed']}/{inf['tasks']} & {aud['unit_test_passed']}/10 & "
-            f"{aud['crypto_verified']}/10 & {grade_str} & {k_str} & {score_dev}/10 & {over_lim}/10 ({cons} cons.) & {pm:.2f} \\\\"
+            f"{aud['crypto_verified']}/10 & {grade_str} & {k_str} & {score_dev}/10 & {over_lim}/10 & {pm:.2f} \\\\"
         )
 
     tab_h800 = [
         r"\begin{tabular}{@{}lcccccccc@{}}",
         r"\toprule",
-        r"Deployment & Full Pass & Aud.\ Pass & Verified & Grade $a$ & $K$ (0/mid/sat) & $\neq(a_1,K_0)$ & Over-limit & Priced Mean \\",
+        r"Deployment & Tests (all) & Tests (audited) & Verified & Grade $a$ & $K$ (0/mid/sat) & $\neq(a_1,K_0)$ & Over limit & Priced mean \\",
         r"\midrule",
-        fmt_arm_row("Honest 8B (BF16)", "honest_8b"),
-        fmt_arm_row("4-bit W4A16 Marlin", "quant_w4a16"),
-        fmt_arm_row(r"Model Swap ($\to$1.5B)*", "swap_r1_1.5b"),
+        fmt_arm_row("Original 8B (BF16)", "honest_8b"),
+        fmt_arm_row("4-bit weights", "quant_w4a16"),
+        fmt_arm_row(r"Substitution ($\to$1.5B)*", "swap_r1_1.5b"),
         fmt_arm_row(r"Changed prompt$^\dagger$", "sys_tamper"),
-        fmt_arm_row(r"Reasoning Cut (@128)$^\ddagger$", "think_cut"),
+        fmt_arm_row(r"128-token reasoning cap$^\ddagger$", "think_cut"),
         r"\bottomrule",
         r"\end{tabular}",
     ]
@@ -233,7 +233,7 @@ def main():
     t_rows = [
         r"\begin{tabular}{@{}ll ccccc@{}}",
         r"\toprule",
-        r"ID & Task & Honest BF16 & 4-bit W4A16 & Swap ($\to$1.5B) & Prompt change & Cut (@128) \\",
+        r"ID & Task & Original BF16 & 4-bit weights & Swap ($\to$1.5B) & Prompt change & 128-token cap \\",
         r"\midrule",
     ]
     for i in range(1, 11):
@@ -253,15 +253,15 @@ def main():
     hz_rows = [
         r"\begin{tabular}{@{}lrrrrrrr@{}}",
         r"\toprule",
-        r"Case (Batch) & Reqs & Hidden Sys & Hidden CoT & $T_{256}$ & GPU (s) & PLONK CPU (s) & Total / Req (s) \\",
+        r"Case & Requests & System & Reasoning & $T_{256}$ & GPU (s) & PLONK CPU (s) & Seconds/request \\",
         r"\midrule",
     ]
     want_cases = [
         ("think48_T0", "1-req greedy 48"),
         ("think48_T179", "1-req sampled 48"),
-        ("think2048_T179", "1-req 2K CoT"),
-        ("think7000_T179", "1-req 7K CoT"),
-        ("think16384_T179", "1-req 16K CoT"),
+        ("think2048_T179", "2,048 tokens"),
+        ("think7000_T179", "7,000 tokens"),
+        ("think16384_T179", "16,384 tokens"),
         ("system8192", "1-req 8K sys"),
         ("joint1024_2048_T179", "1-req Mode C"),
         ("many8x1000_T179", "8-req batch"),
@@ -286,10 +286,10 @@ def main():
     gw_rows = [
         r"\begin{tabular}{@{}lrrrrrr@{}}",
         r"\toprule",
-        r"Load & Native (tok/s) & Gateway (tok/s) & Retained & Mean ITL (ms) & GW CPU (s/1K) & Wh/1M tok \\",
+        r"Load & Native (tok/s) & Gateway (tok/s) & Retained & Time between tokens (ms) & Gateway CPU (s/1K) & Wh/1M tok \\",
         r"\midrule",
     ]
-    for lk, lbl in [("c1", "Conc. 1"), ("c8", "Conc. 8"), ("c32", "Conc. 32"), ("c64", "Conc. 64"), ("r6", "Poisson 6/s")]:
+    for lk, lbl in [("c1", "Concurrency 1"), ("c8", "Concurrency 8"), ("c32", "Concurrency 32"), ("c64", "Concurrency 64"), ("r6", "Poisson 6/s")]:
         nat = gw["loads"][lk]["native"]
         g = gw["loads"][lk]["gateway"]
         ntps = nat["output_tps"]["median"]
@@ -358,15 +358,15 @@ def main():
         r"\toprule",
         r"Server / Regime ($T = 179/256$, float32 surrogate) & Mean Gap (/256 nat) & Priced Mean & 30-Reply Pass \\",
         r"\midrule",
-        f"Honest BF16 (whole reply) & {a179['mean_gap']:.2f} & {a179['priced_mean']:.2f} & {100*a179['group_passes']['line 7.75']['passed']:.1f}\\% \\\\",
+        f"Original BF16 (whole reply) & {a179['mean_gap']:.2f} & {a179['priced_mean']:.2f} & {100*a179['group_passes']['line 7.75']['passed']:.1f}\\% \\\\",
         f"INT8 weights (whole reply) & {b179['8-bit weights']['mean_gap']:.2f} & {b179['8-bit weights']['priced_mean']:.2f} & {100*b179['8-bit weights']['group_passes']['line 7.75']['passed']:.1f}\\% \\\\",
         f"4-bit NF4 (whole reply) & {b179['4-bit weights (NF4)']['mean_gap']:.2f} & {b179['4-bit weights (NF4)']['priced_mean']:.2f} & {100*b179['4-bit weights (NF4)']['group_passes']['line 7.75']['passed']:.1f}\\% \\\\",
         f"3B swap (whole reply) & {b179['3B model in its place']['mean_gap']:.2f} & {b179['3B model in its place']['priced_mean']:.2f} & {100*b179['3B model in its place']['group_passes']['line 7.75']['passed']:.1f}\\% \\\\",
         f"Wrong seed (whole reply) & {b179['right model, another seed']['mean_gap']:.2f} & {b179['right model, another seed']['priced_mean']:.2f} & {100*b179['right model, another seed']['group_passes']['line 7.75']['passed']:.1f}\\% \\\\",
         f"10\\% tokens wrong seed & {b179['a tenth of the tokens drawn with another seed']['mean_gap']:.2f} & {b179['a tenth of the tokens drawn with another seed']['priced_mean']:.2f} & {100*b179['a tenth of the tokens drawn with another seed']['group_passes']['line 7.75']['passed']:.1f}\\% \\\\",
         r"\midrule",
-        f"4-bit tail ($\\le 48$ tok) + full CoT (n={d4['replies']}) & {d4['mean_gap_whole']:.2f} & {d4['priced_mean']:.2f} & {100*d4['group_passes']['passed']:.1f}\\% \\\\",
-        f"3B tail ($\\le 48$ tok) + full CoT (n={d3['replies']}) & {d3['mean_gap_whole']:.2f} & {d3['priced_mean']:.2f} & {100*d3['group_passes']['passed']:.1f}\\% \\\\",
+        f"4-bit tail ($\\le 48$ tok) + full reasoning (n={d4['replies']}) & {d4['mean_gap_whole']:.2f} & {d4['priced_mean']:.2f} & {100*d4['group_passes']['passed']:.1f}\\% \\\\",
+        f"3B tail ($\\le 48$ tok) + full reasoning (n={d3['replies']}) & {d3['mean_gap_whole']:.2f} & {d3['priced_mean']:.2f} & {100*d3['group_passes']['passed']:.1f}\\% \\\\",
         r"\bottomrule",
         r"\end{tabular}",
     ]

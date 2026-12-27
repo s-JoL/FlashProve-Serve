@@ -18,13 +18,13 @@
 <div id="experiment"><div>1 · Complete<b id="step0">—</b></div><div>2 · Omitted<b id="step1">—</b></div><div>3 · Restored<b id="step2">—</b></div></div>
 <div class="checks">
 <div>Signed reply<strong id="signed">Unchecked</strong></div>
-<div>FL2 batch<strong id="batch">Unchecked</strong></div>
-<div>Serve proof<strong id="private">Unchecked</strong></div>
+<div>Batch proof<strong id="batch">Unchecked</strong></div>
+<div>Private proof<strong id="private">Unchecked</strong></div>
 </div>
 <div class="row"><button id="action" disabled>Verify with both proofs</button><button hidden id="repeat">Start over</button><small>~26 MB · In your browser</small></div>
 <p id="message" role="status">Check the saved record. Then leave out the 964-byte proof shared by ten requests. No files change.</p>
 </section>
-<p>The signature fixes the original reply. The FL2 batch covers multiple requests. Serve’s extra proof connects this particular reply and its hidden tokens to that batch. Without it, the client has to leave the individual audit unresolved.</p>
+<p>The signature fixes the original reply. The FlashProve 2 batch proof covers multiple requests. Serve’s extra proof connects this particular reply and its hidden tokens to that batch. Without it, the client has to leave the individual audit unresolved.</p>
 <div class="links"><a href="hidden.html">Check the hidden count →</a><a href="index.html#Q06">Compare the two replies →</a></div>
 <details><summary>See the original reply and request ID</summary><p>Request <code id="request"></code></p><pre id="answer"></pre></details>
 <details><summary>What does this verify?</summary>

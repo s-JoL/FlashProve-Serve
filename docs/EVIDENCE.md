@@ -8,7 +8,7 @@
 |---|---|---|
 | Publish the model commitment | The provider exports a profile. The customer pins a digest and verification material before sending data. | [Profile checks](../client/fl2serve_client/profile.py). An external party must tie the commitment to the model name. |
 | Select requests | Sign the stream first. Challenge a retained ID or use a client-selected sample. A nested chat requires all its turns. | [Selection](../client/fl2serve_client/challenge.py) and [gateway](../gateway/fl2serve/audit.py). A signature alone gives no model proof. Missing evidence stays unresolved. Review the [hard quota](../gateway/fl2serve/store.py) separately from the sampling probability. |
-| Place the prover | Separate low-latency delivery from subsequent FL2 and HiddenZK jobs. | [H800 study](../benchmarks/h800_8k_5arm/results.json) and [Blackwell studies](../benchmarks/blackwell_history.json) used different single-card research builds. Neither demonstrates a concurrent production fleet. |
+| Place the prover | Separate low-latency delivery from subsequent FlashProve 2 and HiddenZK jobs. | [H800 study](../benchmarks/h800_8k_5arm/results.json) and [Blackwell studies](../benchmarks/blackwell_history.json) used different single-card research builds. Neither demonstrates a concurrent production fleet. |
 | Decide when and how to verify | Check delivery on receipt. Later, rebuild the public statement on CPU and verify both proof layers. | [Python](../client/fl2serve_client/audit.py) and [Node/browser replay](../demo/js/pairs.mjs). The browser replay pins a subset of tokens for fixed examples. |
 
 ## Project goals and current coverage
@@ -17,20 +17,20 @@ The long-term target is a service that providers can operate continuously and cu
 
 | Goal | Evidence in this preview | What would establish broader coverage |
 |---|---|---|
-| Keep the service interface independent of the model | The [profile](../client/fl2serve_client/profile.py) carries tokenizer, template, context limits, sampling settings and cryptographic material. The gateway and client share a delivery protocol. | Validate each converter, model, decoding mode and context range with matching keys and end-to-end evidence. Compare with FL2 at the same guarantee. |
+| Keep the service interface independent of the model | The [profile](../client/fl2serve_client/profile.py) carries tokenizer, template, context limits, sampling settings and cryptographic material. The gateway and client share a delivery protocol. | Validate each converter, model, decoding mode and context range with matching keys and end-to-end evidence. Compare with FlashProve 2 at the same guarantee. |
 | Give customers control over verification | A retained delivery can be challenged by ID. The client can draw a sample. The replay checks a whole fixed set. | Compare full verification, targeted challenges and random audits on the same traffic. Preserve distinct verdicts for exact matches, bounded scores, failed checks and missing evidence. |
 | Preserve private context across real conversations | HiddenZK checks private spans. The historical nested build shares prompt rows within a batch. | Demonstrate large conversations across batches, with retention, isolation and independent replay. |
 | Keep serving while audits arrive | Separate measurements cover streaming, proof jobs and queue delays. | Measure useful completed replies, deadlines, recovery and total cost under concurrent load with an independent operator. Include empty replies, retries and missing proofs. |
 
-A model change leaves the sequence of customer actions intact. It can still change token boundaries, supported sampling, reference arithmetic, keys and the cost of a proof. A customer must pin the new profile before relying on it. The protocol currently depends on FL2's statement and scoring rules.
+A model change leaves the sequence of customer actions intact. It can still change token boundaries, supported sampling, reference arithmetic, keys and the cost of a proof. A customer must pin the new profile before relying on it. The protocol currently depends on FlashProve 2's statement and scoring rules.
 
 An operator can also [reserve dispute capacity](../gateway/fl2serve/admission.py) and grant a specific selection for a named customer. It is disabled by default. The customer should log selections, rejected admissions, outstanding challenges and completed audits. The [invoice checker](../client/fl2serve_client/billing.py) can match a bill to a receipt without a proof. It does not implement the full challenge-history semantics of the Lean specification.
 
 ## Other research directions
 
-| FL2 question | Scope here |
+| FlashProve 2 question | Scope here |
 |---|---|
-| Native inference agreement | We measure deviation and detection limits using FL2's score. Exact agreement for arbitrary native execution remains open. |
+| Native inference agreement | We measure deviation and detection limits using FlashProve 2's score. Exact agreement for arbitrary native execution remains open. |
 | Proofs of evaluation | We linked evaluation and customer records under one commitment in a [separate study](#from-evaluation-to-service). The dataset, test runner, labels and aggregate benchmark score are outside the proof. |
 | Private AI auditor | HiddenZK handles private token spans. An agent reading private data and proving its tool calls would need additional machinery. |
 | Provable training | The profile begins at committed weights. It says nothing about training history. |
@@ -55,7 +55,7 @@ The first customer's hidden proof job stopped at a memory limit. The second exer
 
 ## Code and evidence by layer
 
-Start with [upstream v0.20](https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69). FL2 already supports [serving](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/run/service.py), [reply and group rules](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs) and [tree layouts](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/functions/ends/layout.py). The following links distinguish the extensions from the baseline.
+Start with [FlashProve 2, version 0.20.0](https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69). FlashProve 2 already supports [serving](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/run/service.py), [reply and group rules](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs) and [tree layouts](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/functions/ends/layout.py). The following links distinguish the extensions from the baseline.
 
 | Question | Implementation | What to check |
 |---|---|---|
@@ -71,7 +71,7 @@ Three quantities can look alike. The signed `cached` field reports what the serv
 
 The [December 24 aggregates](../benchmarks/blackwell_history.json) identify the engineering revision and SHA-256 digests of the source reports. These are historical measurements on an RTX PRO 6000 Blackwell with ECC off and research keys. The public checkout contains the client math, export patch, [nested guest source](../hidden-zk/nested/guest/src/main.rs), [statement](../hidden-zk/nested/core/src/check.rs), [wire format](../hidden-zk/PROTOCOL.md#11-version-2-the-turns-of-a-chat) and formal model. It omits the historical version-2 verifier binary, GPU port, site setup and raw chat bundles. Treat the numbers as reported measurements. Running the H800 replay cannot reproduce them.
 
-| Turns | Layout | Proof rows | Warm FL2 batch time | FL2 including loading and trials |
+| Turns | Layout | Proof rows | Warm FlashProve 2 batch time | FlashProve 2 including loading and trials |
 |---:|---|---:|---:|---:|
 | 16 | Independent histories | 28,768 | 83.3 s | 185.9 s |
 | 16 | Shared | 8,096 | 59.7 s | 201.6 s |
@@ -88,13 +88,13 @@ Other records in the same file have different denominators.
 
 ## Model adaptation
 
-The client pins each profile separately. The [converter check](../benchmarks/fl2_patch_compat.json) tested 46 combinations of model, template and specification on 21 models. FL2 `member` passed 9 combinations before the patch and 35 afterwards. The number of models with at least one pass rose from 5 to 18. These are preflight results. The current [gateway](../gateway/fl2serve/model.py) and [client](../client/fl2serve_client/tokens.py) require compatible ByteLevel BPE tokenizers.
+The client pins each profile separately. The [converter check](../benchmarks/fl2_patch_compat.json) tested 46 combinations of model, template and specification on 21 models. FlashProve 2 `member` passed 9 combinations before the patch and 35 afterwards. The number of models with at least one pass rose from 5 to 18. These are preflight results. The current [gateway](../gateway/fl2serve/model.py) and [client](../client/fl2serve_client/tokens.py) require compatible ByteLevel BPE tokenizers.
 
 **R1.** In the [historical reports](../benchmarks/blackwell_history.json), checkpoint and key disagreed about two token numbers. Of 320 recorded requests, 35 contained one of them. After aligning the prepared tokenizer, gateway ID mapping and sampler with the key, all four turns of a new chat containing the affected ID verified. This test exercises the fix. It does not retroactively validate the failed chat.
 
-**Qwen3-4B.** FL2 supplied QK-Norm. Serve adapted conversion and GPU grouping. On the same 24,552 positions, first-choice disagreement with float32 fell from 23.27% without the GPU fix to 0.5661% with it. Two live requests (331 and 283 total tokens) verified under a research profile with room for 996 tokens. The second exercised a remapped ID. Re-proving one recorded batch of 63 requests five times in a single FL2 process took 61.934 s median per batch. This excludes other stages of the service.
+**Qwen3-4B.** FlashProve 2 supplied QK-Norm. Serve adapted conversion and GPU grouping. On the same 24,552 positions, first-choice disagreement with float32 fell from 23.27% without the GPU fix to 0.5661% with it. Two live requests (331 and 283 total tokens) verified under a research profile with room for 996 tokens. The second exercised a remapped ID. Re-proving one recorded batch of 63 requests five times in a single FlashProve 2 process took 61.934 s median per batch. This excludes other stages of the service.
 
-**Shared prefixes.** Upstream FL2 already nests complete earlier text. A template that drops earlier reasoning can preserve only part of that text. Serve shares this common part up to the previous prompt boundary and adjusts the equation at the first unshared token. The recorded Mac client took 24.2 and 54.0 seconds for the 16- and 32-turn chats respectively.
+**Shared prefixes.** Upstream FlashProve 2 already nests complete earlier text. A template that drops earlier reasoning can preserve only part of that text. Serve shares this common part up to the previous prompt boundary and adjusts the equation at the first unshared token. The recorded Mac client took 24.2 and 54.0 seconds for the 16- and 32-turn chats respectively.
 
 ## Reading the archived scores
 
@@ -132,7 +132,7 @@ python3 -m pip install -e 'client[prompt,fast,test]' -e 'gateway[test]' openai
 (cd hidden-zk/nested && cargo test --release --locked)
 ```
 
-Client integration tests need external binaries via `FL2SERVE_VERIFIER` and `FL2SERVE_FL2HZ`, a matching FL2 checkout via `FL2SERVE_FL2` and a [prepared fixture](../client/tests/test_real_tools.py) via `FL2SERVE_REAL_AUDIT`. Some gateway tests need the R1 tokenizer via `FL2SERVE_MODEL`. Check the skip summary.
+Client integration tests need external binaries via `FL2SERVE_VERIFIER` and `FL2SERVE_FL2HZ`, a matching FlashProve 2 checkout via `FL2SERVE_FL2` and a [prepared fixture](../client/tests/test_real_tools.py) via `FL2SERVE_REAL_AUDIT`. Some gateway tests need the R1 tokenizer via `FL2SERVE_MODEL`. Check the skip summary.
 
 The nested Rust tests run the guest statement natively against the Python client's 14-turn toy input. They check its expected digest and reject a missing input and an altered opening. This runs no SP1 prover. Optional Python integration tests require the [external tools and fixture](../client/tests/test_real_tools.py) and a version-2 capable verifier for nested chats.
 

@@ -1,19 +1,19 @@
-# FL2-HiddenZK wire protocol, version 1
+# HiddenZK wire protocol, version 1
 
-Normative for `hidden-zk/`, `gateway/`, `client/` and `demo/`; [docs/PROTOCOL.md](../docs/PROTOCOL.md) explains the reasons. FL2 means FlashProve 2 `v0.20.0` (`c0b9013`), unmodified.
-Integers are little endian. `F` is FL2's field, p = 2^128 - 9·2^32 + 1; an `F` is 16 bytes and must be `< p`.
-`H(b)` is the first 32 bytes of plain BLAKE2b-512(b), as in FL2. `FH(b; tag)` is FL2's tagged hash (`spec/MACHINE.md`).
+Normative for `hidden-zk/`, `gateway/`, `client/` and `demo/`; [docs/PROTOCOL.md](../docs/PROTOCOL.md) explains the reasons. The reference for the scoring rule is FlashProve 2 `v0.20.0` (`c0b90132`), unmodified.
+Integers are little endian. `F` is FlashProve 2's field, p = 2^128 - 9·2^32 + 1; an `F` is 16 bytes and must be `< p`.
+`H(b)` is the first 32 bytes of plain BLAKE2b-512(b), as in FlashProve 2. `FH(b; tag)` is FlashProve 2's tagged hash (`spec/MACHINE.md`).
 
 ## 1 Tape
 
-A request of FL2 is a prompt of `P` tokens and a reply of `R` tokens; `n = P + R` and `x_0 … x_(n-1)` is their concatenation.
+A request of FlashProve 2 is a prompt of `P` tokens and a reply of `R` tokens; `n = P + R` and `x_0 … x_(n-1)` is their concatenation.
 
     x = [ start | sys_hidden | prompt_public | ahead | hidden_think | visible ]
           \________ prompt, P tokens ______/ \_______ reply, R tokens _______/
 
 - `sys_hidden = x[sys_start .. sys_start + sys_len]` lies inside the prompt and `sys_start >= 1`: the first token (BOS) is always public.
 - `hidden_think = x[think_start .. think_start + think_len]` lies inside the reply. `ahead` is usually empty.
-- Mode A has `think_len = 0`, mode B has `sys_len = 0`, mode C has both. Both lengths 0 is invalid: such a request uses plain FL2.
+- Mode A has `think_len = 0`, mode B has `sys_len = 0`, mode C has both. Both lengths 0 is invalid: such a request uses plain FlashProve 2.
 - All positions and lengths are public. Every token outside the two spans is public.
 
 **Six billing fields** (all from the tape except `cached`):
@@ -27,11 +27,11 @@ A request of FL2 is a prompt of `P` tokens and a reply of `R` tokens; `n = P + R
 | `cached` | a signed claim of the provider, `<= P`; a subset of the prompt; no proof covers it |
 | `total` | `prompt_public + hidden_system + hidden_reasoning + visible` |
 
-## 2 FL2's client equation
+## 2 FlashProve 2's client equation
 
 After verifying the batch proof the verifier holds, for request `number` of `count`: the batch root, the value, coins
 `k[0..8]` (7 without a safeguard), row weights `r[t] = rh[t / 32]·rl[t % 32]` and vocabulary weights `w[v] = wh[v / W]·wl[v % W]`, `W = |wl|`.
-FL2 accepts the request iff its receipt leads to the root and
+FlashProve 2 accepts the request iff its receipt leads to the root and
 
     value = mask + k0·G + k1·K + close + sum over rows t of r[t]·( k2·x_t + k3·x_(t+1) + k4·judged_t + k5·end_t + k6·S_t )
 
@@ -42,7 +42,7 @@ FL2 accepts the request iff its receipt leads to the root and
 
 Sums over `v` or `u` run over the vocabulary, also where `|wh|·|wl|` is larger.
 
-`N` is FL2's Gumbel noise (`spec/ENDS.md` section 2). With shared slots `r[t]` reads `r[row0 + t]`. A request may fill its slot to the end:
+`N` is FlashProve 2's Gumbel noise (`spec/ENDS.md` section 2). With shared slots `r[t]` reads `r[row0 + t]`. A request may fill its slot to the end:
 `row0 + n` may be one more than the number of rows, and the row that the last token lacks counts as `r = 0`.
 Outside this version are keys whose requests share spans with other requests (`depths`, chats in `spec/ENDS.md` section 7) and the long keys in bf16, whose requests
 are cut into pieces with coins of their own. The export of patch 0002 refuses both.
@@ -52,19 +52,19 @@ are cut into pieces with coins of their own. The export of patch 0002 refuses bo
     hidden(t) = k2·r[t]·v + k3·r[t-1]·v + [t >= P]·k6·r[t-1]·( sum_{u<v} w[u] - (sum_u w[u])·N(t-1,v) )
 
 Everything else, with the term `sum_u w[u]·N(t-1,u)` of each hidden reply row, is `scalar_public`. The client computes it on
-its CPU from public tokens, the score and the seed. The full-vocabulary scan stays outside the zkVM. The client also makes FL2's other
+its CPU from public tokens, the score and the seed. The full-vocabulary scan stays outside the zkVM. The client also makes FlashProve 2's other
 checks of a request, which concern public values alone: `n` fits the rows, `x_0` is the key's start token, score and temperature are listed.
 The guest proves
 
     scalar_public + sum over hidden t of hidden(t) + mask = value.
 
-`mask` is a uniform one-time pad that FL2 already commits in the seal, so `value - scalar_public` tells nothing of the hidden tokens.
+`mask` is a uniform one-time pad that FlashProve 2 already commits in the seal, so `value - scalar_public` tells nothing of the hidden tokens.
 
 ## 3 Public blocks
 
-`vec F` and `vec u32` are a `u32` length and the items. A *batch block* holds what the requests of one input line of an FL2 batch share, since FL2 draws its coins for each line; a batch of several lines
+`vec F` and `vec u32` are a `u32` length and the items. A *batch block* holds what the requests of one input line of an FlashProve 2 batch share, since FlashProve 2 draws its coins for each line; a batch of several lines
 gives several blocks. A *request block* holds the rest.
-The client rebuilds both from its own record and its own run of FL2's verifier. Bytes sent by a provider are never used as a block.
+The client rebuilds both from its own record and its own run of FlashProve 2's verifier. Bytes sent by a provider are never used as a block.
 
 Batch block:
 
@@ -72,7 +72,7 @@ Batch block:
 |-|-|-|
 | magic | 8 bytes | `FL2HZB01` |
 | count | u32 | requests in the batch |
-| batch_root | 32 | exported by FL2's verifier after a YES |
+| batch_root | 32 | exported by FlashProve 2's verifier after a YES |
 | k2, k3, k6 | F, F, F | |
 | vocabulary | u32 | |
 | rh, rl, wh, wl | vec F, four times | the length of `rl` is 32 |
@@ -87,7 +87,7 @@ Request block:
 | batch_digest | 32 | `H("fl2serve.coins" \| batch block)` |
 | number | u32 | place in the batch |
 | row0 | u32 | 32 · (first span of the request); 0 without shared slots. Row t of the request has weight `r[row0 + t]` |
-| lid | 32 | FL2's safeguard leaf hash; the client requires 32 zero bytes if the key has no safeguard |
+| lid | 32 | FlashProve 2's safeguard leaf hash; the client requires 32 zero bytes if the key has no safeguard |
 | value, scalar_public | F, F | |
 | temperature | u32 | 256ths, `<= 320` |
 | seed | 32 | |
@@ -100,7 +100,7 @@ Request block:
 | context | 32 | `H("fl2serve.context" \| stage-1 receipt bytes)`; binds the proof to one receipt |
 
 **One proof for many requests.** The PLONK wrap costs the same for one request as for hundreds, so a proof covers any number `m >= 1` of requests,
-of one or more FL2 batches and of any clients. The guest commits exactly 32 bytes:
+of one or more FlashProve 2 batches and of any clients. The guest commits exactly 32 bytes:
 
     H("fl2serve.proof" | m u32 | d_1 | … | d_m),    d_j = H("fl2serve.request" | request block j)
 
@@ -124,7 +124,7 @@ block and its secret block. The `d_j` are in input order.
 ## 4 Secret block
 
 `name[32] | salt[40] | mask[16] | blind[60] | sys_salt[32] | think_salt[32] | vec u32 sys tokens | vec u32 think tokens | path (32·k bytes)`.
-The first four and the path come from FL2's receipt, which the provider withholds from the client for a request with hidden spans.
+The first four and the path come from FlashProve 2's receipt, which the provider withholds from the client for a request with hidden spans.
 
 ## 5 What the guest checks
 
@@ -133,7 +133,7 @@ For every request. Any failure aborts, so no proof exists.
 1. The blocks are well formed, `batch_digest` is that of the batch block above it, spans lie as in section 1, `|public_tokens| = P + R - sys_len - think_len`, secret lengths equal `sys_len`, `think_len`.
 2. Every token is `< vocabulary`. No system token is in `forbidden_sys`, no think token in `forbidden_think`.
 3. `sys_commit` and `stream_commit` open to the hidden tokens (absent spans have zero commitments).
-4. FL2's seal of the whole tape, seed and temperature, with `name` and `lid`, leads by `path` to `batch_root` at `number` of `count`, with nothing left over; `blind` ends in 20 zero bytes, as FL2's verifier wants.
+4. FlashProve 2's seal of the whole tape, seed and temperature, with `name` and `lid`, leads by `path` to `batch_root` at `number` of `count`, with nothing left over; `blind` ends in 20 zero bytes, as FlashProve 2's verifier wants.
 5. The equation of section 2.
 
 The client fixes `forbidden_think ⊇ {</think>, every stop token}` and `forbidden_sys ⊇ {all role, turn, think and stop tokens}` from its pinned model profile.
@@ -154,7 +154,7 @@ A proof is 964 bytes: SP1's PLONK encoding. The public value digest is SP1's, ov
 **What the proof rests on.** PLONK over the curve BN254, which estimates put near 100 bits, and SP1's inner proofs, whose memory argument uses a second curve
 over KoalaBear's extension of degree 7. On 6 December 2026 the Ethereum Foundation advised to treat BN254 as insecure, also against classical attackers. It published no
 attack, and we know of no practical one. Who could break the curve could forge the statement of section 5, and with it the whole check of a request with hidden spans. Two things would not fall: the hidden tokens stay hidden, since the wrap is
-statistically zero knowledge, and FL2's own proof, which is hash-based and all that a request without hidden spans needs. SP1 has announced a wrap over
+statistically zero knowledge, and FlashProve 2's own proof, which is hash-based and all that a request without hidden spans needs. SP1 has announced a wrap over
 BLS12-381. A change of curve changes the pins and nothing else here.
 
 **Profile.** What a client fixes before its first request: a JSON object, encoded as a receipt is, whose SHA-256 stands in every receipt. Its keys:
@@ -163,7 +163,7 @@ BLS12-381. A change of curve changes the pins and nothing else here.
     forbidden_sys, forbidden_think, tokenizer {file, sha256}, template {…}, system_prompts {version: sys_commit},
     fl2 {key, key_digest, commitments {weights, safeguard}, …}, hidden_zk {program_key, …}, receipt_keys {key_id: Ed25519 public key}
 
-`fl2.key` names FL2's kit beside the profile. `key_digest = H("fl2serve.fl2key" | u32 files | for each, in order of names: u32 length | name | SHA-256)`.
+`fl2.key` names FlashProve 2's kit beside the profile. `key_digest = H("fl2serve.fl2key" | u32 files | for each, in order of names: u32 length | name | SHA-256)`.
 
 ## 7 Stage-1 receipt
 
@@ -202,10 +202,10 @@ its `fl2/receipt` is one JSON line with number, score, bits, receipt and opening
 
     bundle.json     {v, audit_id, req_id, number, count, score [G,K,E], lid, digests: [d_1 … d_m], index, files: {name: sha256}}
     stage1.json     the receipt, byte for byte
-    fl2/            FL2's own files for the batch: proof, keep/, layout if any; the verifier key is pinned by the client, not taken from here
+    fl2/            FlashProve 2's own files for the batch: proof, keep/, layout if any; the verifier key is pinned by the client, not taken from here
                     A yes on a batch counts only beside its commit proofs, keep/{weights,safeguard}.proof. The client checks these too,
                     under the kit's programs, and that they name the profile's commitments
-    hidden.plonk    the PLONK proof; absent for a request without hidden spans, which has FL2's receipt line `fl2/receipt` instead
+    hidden.plonk    the PLONK proof; absent for a request without hidden spans, which has FlashProve 2's receipt line `fl2/receipt` instead
 
 ## 10 Verdicts
 
@@ -216,9 +216,9 @@ its `fl2/receipt` is one JSON line with number, score, bits, receipt and opening
 
 ## 11 Version 2: the turns of a chat
 
-This section describes the historical research build. The public snapshot includes the nested statement, guest source and a native fixture test. Its bundled Rust/WASM verifier targets version 1. The historical version-2 verifier, complete FL2 provider patches and keys are outside this package.
+This section describes the historical research build. The public snapshot includes the nested statement, guest source and a native fixture test. Its bundled Rust/WASM verifier targets version 1. The historical version-2 verifier, complete FlashProve 2 provider patches and keys are outside this package.
 
-FL2 can lay the turns of a chat in one slot, so that a turn reads the spans of 32 tokens that it has in common with earlier turns and has rows for the rest alone.
+FlashProve 2 can lay the turns of a chat in one slot, so that a turn reads the spans of 32 tokens that it has in common with earlier turns and has rows for the rest alone.
 Version 1's equation is wrong for such a turn. Version 2 changes the equation's rows, the request block and how secrets are packed. The batch block, all domains,
 the commitments, the 32 committed bytes and sections 7 to 10 stay, with the additions named here. Its program is `hidden-zk/nested`.
 
@@ -240,7 +240,7 @@ the commitments, the 32 committed bytes and sections 7 to 10 stay, with the addi
 
     close = k7·(1 + 2·marked)·r[row(n-2) + closing_lag]
 
-A shared row has no term for its next token. `judged`, `end`, `S_t` and the noise `N(t,v)` go by the position `t` in the turn's own text. FL2 wants `H <= o`, `H < P` and
+A shared row has no term for its next token. `judged`, `end`, `S_t` and the noise `N(t,v)` go by the position `t` in the turn's own text. FlashProve 2 wants `H <= o`, `H < P` and
 `o + n - H <= rows + 1`, so no shared row is judged, and a turn's score is of its own reply. A hidden token `v = x_t` adds
 
     hidden(t) = k2·r[row(t)]·v + [t > H]·k3·r[row(t-1)]·v + [t >= P]·k6·r[row(t-1)]·( sum_{u<v} w[u] - (sum_u w[u])·N(t-1,v) )
@@ -294,15 +294,15 @@ A proof covers any turns, of any chats, and the guest opens the commitment of a 
 
 Not checked, and why that is enough:
 
-- *That the shared tokens are what the earlier rows hold.* FL2's proof fixes the value, and that value is made of the tokens in those rows. Another token, or another `H`, changes the sum in 8, but for a
-  negligible chance over FL2's coins.
-- *That `shared` is the batch's.* The client writes it into the block, from its own run of FL2's verifier.
+- *That the shared tokens are what the earlier rows hold.* FlashProve 2's proof fixes the value, and that value is made of the tokens in those rows. Another token, or another `H`, changes the sum in 8, but for a
+  negligible chance over FlashProve 2's coins.
+- *That `shared` is the batch's.* The client writes it into the block, from its own run of FlashProve 2's verifier.
 - *That the system prompt is the published one, and the same in every turn.* The client writes the published commitment into every turn's block, and a commitment opens to one text.
 - *That turns belong to one chat.* The guest proves each turn by itself. A turn's prompt is the client's own record of the history.
 
 ### What the client does
 
-Once for a batch: FL2's verifier, with both patches of the export, and the PLONK proof under **version 2's** program key. For each turn, from its own record:
+Once for a batch: FlashProve 2's verifier, with both patches of the export, and the PLONK proof under **version 2's** program key. For each turn, from its own record:
 
 1. Section 7's receipt, prompt, counts and commitments, as for any request.
 2. `row0 = 32·(number mod spans)` and `shared = 32·depths[number - first]`. The export's `depths` say how many spans each number shares. Whether they are there is a matter of the
@@ -319,7 +319,7 @@ A chat is `REJECTED` if one of its turns is, `VERIFIED` if all are, and else `FA
 
 ### What the gateway does
 
-A request names its place with `"fp": {"chat", "turn"}`. This decides how requests are laid and not what is proved. In a line of FL2's requests two keys ask for the layout:
+A request names its place with `"fp": {"chat", "turn"}`. This decides how requests are laid and not what is proved. In a line of FlashProve 2's requests two keys ask for the layout:
 
 - `chat`: an id, the same for all turns of a chat. A request of no chat gets one of its own.
 - `common`: how many leading tokens the next turn may share. It is `P` less the tokens that the template writes only to open a reply, such as `<think>`.
@@ -330,13 +330,13 @@ It also stands behind the last spans of a short earlier turn: that one's end and
 
 `common` matters to the provider. A client writes the next prompt, and `h` tells it how far that prompt agrees with the rows before it. Without the bound, a client that puts a guess at
 the hidden thought into its next prompt would learn from `h` whether the first 32, 64, ... tokens are right. The gateway reads `depths` too and fails a batch in which a turn shares
-more than the turn before it allowed (`fl2_shares_too_much`), before anything of it is released. That catches an FL2 without the bound and does not replace it: the client still sees
+more than the turn before it allowed (`fl2_shares_too_much`), before anything of it is released. That catches an FlashProve 2 without the bound and does not replace it: the client still sees
 that its round failed.
 
-FL2 shows everyone in a batch the length of each request, in spans, and which of them share. **A batch that nests a chat therefore holds requests of one client only.**
+FlashProve 2 shows everyone in a batch the length of each request, in spans, and which of them share. **A batch that nests a chat therefore holds requests of one client only.**
 
 `bundle.json` has `v: 2` if the request's block is of version 2. The profile pins both programs: `hidden_zk.program_key` and `hidden_zk.nested_program_key`.
 
 ### Cost
 
-[Measured chat layouts](../benchmarks/blackwell_history.json) share FL2 rows. The guest still hashes and weighs each turn's tape. All turns in a chat share one outer proof.
+[Measured chat layouts](../benchmarks/blackwell_history.json) share FlashProve 2 rows. The guest still hashes and weighs each turn's tape. All turns in a chat share one outer proof.

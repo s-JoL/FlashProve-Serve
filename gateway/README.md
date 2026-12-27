@@ -14,8 +14,8 @@ vLLM needs `--generation-config vllm --enable-prompt-tokens-details`, and for te
 ## Choose a proving setup
 
 - For the self-contained gateway integration test, install the [test dependencies](../docs/EVIDENCE.md#reproduce-the-checks) and run `(cd gateway && python -m pytest tests/test_run.py)`. It uses stand-ins and checks that the profile command, HTTP response and receipt agree on the same bytes.
-- For FL2’s CPU **toy** key, follow the [toy batch guide](../hidden-zk/e2e/README.md). Its `prove_batch.py` expects `toy.json`. It cannot prove an 8B deployment.
-- For a real profile, supply a compatible proving site, model files, signing state, key material and a validated guest. The following TOML is an **interface template**. Replace the example paths, commands, model limits and pins. The site-specific FL2 executable shown below is external. The interface accepts request and output paths as shown in the [audit worker](fl2serve/audit.py).
+- For FlashProve 2’s CPU **toy** key, follow the [toy batch guide](../hidden-zk/e2e/README.md). Its `prove_batch.py` expects `toy.json`. It cannot prove an 8B deployment.
+- For a real profile, supply a compatible proving site, model files, signing state, key material and a validated guest. The following TOML is an **interface template**. Replace the example paths, commands, model limits and pins. The site-specific FlashProve 2 executable shown below is external. The interface accepts request and output paths as shown in the [audit worker](fl2serve/audit.py).
 
 ## Configuration
 
@@ -34,13 +34,13 @@ keepalive_s = 10
 url = "http://127.0.0.1:8000"
 idle_reuse_s = 0                    # opens a new upstream connection per request
 model = "ds-r1-8b"                   # vLLM's --served-model-name
-swap = []                            # two tokens that the FL2 key numbers the other way round (external site preparation); [model] folder must number them that way, and vLLM has FL2_SWAP
+swap = []                            # two tokens that the FlashProve 2 key numbers the other way round (external site preparation); [model] folder must number them that way, and vLLM has FL2_SWAP
 
 [model]
 id = "deepseek-r1-distill-llama-8b@1"   # the profile's; receipts name it
 name = "ds-r1-8b"                    # what clients ask for
 folder = "../models/DeepSeek-R1-Distill-Llama-8B"
-max_context = 8192                   # no more than the FL2 key and vLLM take
+max_context = 8192                   # no more than the FlashProve 2 key and vLLM take
 
 [hidden_system]                      # leave it out if there is none
 active = "v1"
@@ -55,7 +55,7 @@ rate = 0.05                          # of each client's tokens in window_s, 0.01
 burst_tokens = 0                     # extra allowance, e.g. 8192 for a first audit up to 8192 tokens
 # dispatch = "round_robin"           # optional with named accounts
 batch_requests = 8                   # no more than the key's slots
-round_batches = 4                    # FL2 batches that share one HiddenZK proof
+round_batches = 4                    # FlashProve 2 batches that share one HiddenZK proof
 prove = ["/opt/site/prove", "{requests}", "{out}"]  # operator adapter for this site and key
 hide = ["python", "-m", "fl2serve.node", "--ssh", "gpu-node", "--base", "/opt/hidden-zk/prover", "--elf", "hidden-guest", "--key", "{program_key}", "{input}", "{proof}"]
 hide_nested = []                     # the same with version 2's guest, for a key that nests chats (below)
@@ -63,7 +63,7 @@ slot_tokens = 0                      # of one slot of such a key; 0 stands for m
 check = ["fl2hz", "verify", "{proof}", "--public-values", "{public_values}", "--program-key", "{program_key}"]
 
 [profile]
-temperatures = [0, 179, 256]         # in 256ths, the ones whose thresholds the FL2 key lists
+temperatures = [0, 179, 256]         # in 256ths, the ones whose thresholds the FlashProve 2 key lists
 
 [profile.fl2]                        # passed on as it is: key, key_digest, commitments, toy (PROTOCOL.md, section 8)
 
@@ -89,7 +89,7 @@ Commands in `[audit]` run in the folder where the service was started, so give a
 | `GET /v1/audits/ID`, `.../bundle?req_id=` | state of each request; then a tar file with the same bytes at every call |
 | `GET /health`, `GET /metrics` | the latter from the machine itself only |
 
-A request without a hand takes the same path, but its seed is the provider's own choice and an audit says less about it. What FL2 does not
+A request without a hand takes the same path, but its seed is the provider's own choice and an audit says less about it. What FlashProve 2 does not
 prove (`top_p`, penalties, `tools`, `n > 1`, ...) is refused with a 400 that names the parameter.
 
 While a model reasons in secret the stream has only the comment `: keep-alive`, every `keepalive_s` from the start of the stream whatever the
@@ -97,22 +97,20 @@ model does. The time until the first visible token still shows about how long th
 
 ## Chats
 
-Each turn of a chat repeats the prompts before it. Under an FL2 key that nests requests (FL2's `spec/ENDS.md`, section 7) such rows are proved once,
+Each turn of a chat repeats the prompts before it. With a FlashProve 2 key that supports nested requests (`spec/ENDS.md`, section 7) such rows are proved once,
 and PROTOCOL.md section 11 says what a client then checks. The gateway takes a key for one of these if the profile has `nested_program_key`. All
 hidden requests of a round are then proved with version 2's program, by `hide_nested`, and their `bundle.json` says `"v": 2`.
 
 - **What makes a chat.** The client says so in its request: `fp.chat`, a name of up to 64 letters, digits and `_.:-`, and `fp.turn`, counted from 0. A
   request without them is flat. The names of two clients never meet. A wrong name or order costs the provider rows, and changes no statement.
 - **Whole or not at all.** A challenge that names a part of a chat gets a 422, `chat_incomplete`, with the `missing` requests. All queued turns go into
-  one round and one FL2 batch, and fail together. If the chat goes on after an audit, the next challenge names all turns again; those that were proved
+  one round and one FlashProve 2 batch, and fail together. If the chat goes on after an audit, the next challenge names all turns again; those that were proved
   keep their proofs and are not charged again. A chat longer than a slot becomes several trees. One that no batch can take fails and is not torn apart.
 - **One client a batch.** The layout of a batch shows how its chats are built, so a batch with a chat of several turns has no other client's requests.
 - **What is shared.** The chat templates of R1 and Qwen3 drop earlier reasoning between user turns, so a turn shares the earlier turn's *prompt*, in whole
   spans of 32 tokens, and not its reply. `prove` gets two more keys a line: `chat`, and `common`, the length of the prompt less the tokens that the
-  template writes only to open a reply (2 for R1). FL2's `nest()` shares the smaller of `common` and what both prompts begin with. A turn whose prompt
-  begins otherwise shares less, or is a root. The witness takes the shared rows from the verifier's export, as the client does. An FL2 that passes over
-  `common` would let a client test guesses at a hidden thought: a round in which a turn shares more fails with `fl2_shares_too_much`, for the operator to
-  see that this FL2 must not serve chats.
+  template writes only to open a reply (2 for R1). FlashProve 2's `nest()` shares the smaller of `common` and what both prompts begin with. A turn whose prompt
+  begins otherwise shares less, or is a root. The witness takes the shared rows from the verifier's export, as the client does. Ignoring `common` would let a client test guesses about private reasoning. If any turn shares too many rows, the gateway rejects the round with `fl2_shares_too_much`. Disable chat audits on that build until the limit is enforced.
 - **The bill** is that of version 1: six fields a turn, and the chat's bill is their sum. Nesting changes what a proof costs the provider and not what the
   client pays.
 - **Not built:** templates that keep earlier reasoning in the prompt, as Qwen3's does within a tool loop. Version 2's program can prove such spans, but
@@ -121,12 +119,12 @@ hidden requests of a round are then proved with version 2's program, by `hide_ne
 
 ## Provers
 
-`prove` gets one FL2 batch as lines of `{prompt, reply, seed, temperature, stops}` and leaves in the new folder `{out}`: `proof`, `keep/`, `layout`
-if there is one, `receipts` (FL2's private lines) and `export.json` (of patch 0002). `hide` turns the `.hzin` file `{input}` into the proof file
+`prove` gets one FlashProve 2 batch as lines of `{prompt, reply, seed, temperature, stops}` and leaves in the new folder `{out}`: `proof`, `keep/`, `layout`
+if there is one, `receipts` (FlashProve 2's private lines) and `export.json` (of patch 0002). `hide` turns the `.hzin` file `{input}` into the proof file
 `{proof}`, one for all hidden requests of a round. `check` must exit with 0 or the proof is not released. All three may print whatever they like;
 it stays in `state/rounds/*/private`, which is erased when the round succeeds and otherwise after the retention time.
 
-FL2's receipt line opens the seal over a request's text. For a request that hides anything it never leaves that folder: files are copied
+FlashProve 2's receipt line opens the seal over a request's text. For a request that hides anything it never leaves that folder: files are copied
 to the public side by name, and each is searched for the seal's secrets and the hidden tokens first.
 
 ## Modules

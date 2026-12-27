@@ -72,16 +72,16 @@ def make_fig1_arch_split():
         if label:
             ax.text((x1 + x2) / 2, (y1 + y2) / 2 + dy, label, ha="center", va="bottom", fontsize=7.5, color=color)
 
-    ax.text(0.15, 4.62, "STAGE 1  Online Streaming (Sign Now, Audit Later)",
+    ax.text(0.15, 4.62, "1    Delivery    /    Sign the reply as it streams",
             fontsize=8.8, fontweight="bold", color=BLUE)
     box(0.15, 3.15, 2.20, 1.25, "Customer Client",
-        "Pins profile and keys\nStreams reply normally\nStores signed Stage-1 receipt",
+        "Pins profile and keys\nStreams reply normally\nSaves the signed receipt",
         fc=BLUE_BG, ec=BLUE)
     box(3.55, 3.15, 2.95, 1.25, "FlashProve-Serve Gateway",
         "Commit-reveal seed handshake\nLossless bytes-v1 SSE framing\nEd25519 receipt + 6-field bill",
         fc="#F8FAFC", ec="#475569")
     box(7.45, 3.15, 2.90, 1.25, "vLLM + Noise Plugin",
-        "Fused Triton BLAKE2b kernel\nBit-exact FL2 Gumbel-Max noise\nHidden system prompt & CoT",
+        "Fused Triton BLAKE2b kernel\nFlashProve 2 sampling noise\nPrivate prompt and reasoning",
         fc="#F8FAFC", ec="#475569")
 
     arrow(2.40, 3.92, 3.50, 3.92, "Prompt + nonce")
@@ -92,11 +92,11 @@ def make_fig1_arch_split():
     ax.text(5.25, 2.86, "Post-delivery challenge (retained request ID or full chat)",
             fontsize=7.6, color=MUTED, ha="center")
 
-    ax.text(0.15, 2.48, "STAGE 2  Post-Delivery Audit  ·  LinearSplit Keeps O(|V|) Vocab Scan Out of zkVM",
+    ax.text(0.15, 2.48, "2    Audit    /    The client scans the vocabulary. The provider proves the private terms.",
             fontsize=8.8, fontweight="bold", color=GREEN)
 
     box(0.15, 0.30, 3.10, 1.95, "Client Verifier (Native / WASM)",
-        "1. Checks FL2 batch and layout\n2. Computes scalar_public + ALL O(|V|)\n   vocab noise scans on client CPU\n3. Checks 964B PLONK + boundaries\n4. Checks counts, flags cache claim",
+        "1. Checks batch proof and layout\n2. Computes the public terms,\n   including the vocabulary scan\n3. Checks private proof and boundaries\n4. Checks counts except cache usage",
         fc=GREEN_BG, ec=GREEN)
 
     box(3.85, 0.30, 2.95, 1.95, "LinearSplit Decomposition",
@@ -104,7 +104,7 @@ def make_fig1_arch_split():
         fc="#FEF3C7", ec=AMBER, tc="#92400E")
 
     box(7.40, 0.30, 2.95, 1.95, "Offline Audit Pool",
-        "FL2 batch prover\n+ SP1 HiddenZK guest (check.rs)\n  (234–2,493 RISC-V insns/tok)\n  gnark statistical ZK enabled\n→ 964 B PLONK (1–100 reqs)",
+        "FlashProve 2 batch prover\n+ SP1 HiddenZK guest (check.rs)\n  (234–2,493 instructions/token)\n  gnark statistical ZK enabled\n→ 964 B PLONK (1–100 requests)",
         fc="#F8FAFC", ec="#475569")
 
     arrow(7.35, 1.28, 6.85, 1.28, "")
@@ -115,11 +115,11 @@ def make_fig1_arch_split():
 def make_fig2_antinerf_5arm(h800: dict):
     """Figure 2: Uniform metrics across all 5 deployments + all 50 verified bundles (no overlap, no GPU branding)."""
     arms_meta = [
-        ("honest_8b", "Honest\nBF16", GREEN),
+        ("honest_8b", "Original\nBF16", GREEN),
         ("quant_w4a16", "4-bit\nW4A16", RED),
         ("swap_r1_1.5b", "Swap\n(→1.5B)", RED),
         ("sys_tamper", "Changed\nprompt", AMBER),
-        ("think_cut", "CoT Cut\n(@128)", RED),
+        ("think_cut", "Reasoning\ncap: 128", RED),
     ]
     arms = h800["arms"]
 
@@ -127,7 +127,7 @@ def make_fig2_antinerf_5arm(h800: dict):
     fig.subplots_adjust(wspace=0.28)
 
     # Panel (a): STRICTLY UNIFORM metrics for every arm!
-    # 1) Unit Tests Passed, 2) Score deviates from (a=1, K=0), 3) FL2 single-reply over-limit (a=6)
+    # 1) Unit Tests Passed, 2) Score deviates from (a=1, K=0), 3) FlashProve 2 single-reply over-limit (a=6)
     x = np.arange(len(arms_meta))
     w = 0.25
     ut_pass = [arms[k]["audited"]["unit_test_passed"] for k, _, _ in arms_meta]
@@ -136,7 +136,7 @@ def make_fig2_antinerf_5arm(h800: dict):
 
     b1 = ax1.bar(x - w, ut_pass, width=w, color="#CBD5E1", edgecolor="#64748B", lw=0.8, label="Unit tests passed")
     b2 = ax1.bar(x, score_dev, width=w, color=AMBER, alpha=0.88, edgecolor=SLATE, lw=0.8, label="Score ≠ (a=1, K=0)")
-    b3 = ax1.bar(x + w, over_lim, width=w, color=RED, alpha=0.90, edgecolor=SLATE, lw=0.8, label="FL2 over-limit (a=6)")
+    b3 = ax1.bar(x + w, over_lim, width=w, color=RED, alpha=0.90, edgecolor=SLATE, lw=0.8, label="Over limit (a=6)")
 
     for bars, col in [(b1, "#475569"), (b2, "#92400E"), (b3, RED)]:
         for bar in bars:
@@ -150,7 +150,7 @@ def make_fig2_antinerf_5arm(h800: dict):
     ax1.set_ylim(0, 12.6)
     ax1.set_yticks([0, 2, 4, 6, 8, 10])
     ax1.set_ylabel("Audited Replies (out of 10)", fontsize=9)
-    ax1.set_title("(a) Uniform Metrics Across All Five Deployments", fontsize=9.6, fontweight="bold", pad=22)
+    ax1.set_title("(a) Ten coding tasks per configuration", fontsize=9.6, fontweight="bold", pad=22)
     ax1.grid(axis="y", linestyle="--", alpha=0.6)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
@@ -159,11 +159,11 @@ def make_fig2_antinerf_5arm(h800: dict):
     ax1.text(0.0, -0.22, "Changed-prompt replies are scored under the original pinned prompt.",
              transform=ax1.transAxes, fontsize=7.0, color=MUTED)
 
-    # Panel (b): All 50 Audited Proofs — FL2 grade bucket a & 3-level K-bucket (legend cleanly ABOVE plot!)
+    # Panel (b): All 50 Audited Proofs — FlashProve 2 grade bucket a & 3-level K-bucket (legend cleanly ABOVE plot!)
     rng = np.random.default_rng(7)
     ax2.axhspan(0.65, 1.35, color=GREEN_BG, alpha=0.55, zorder=0)
     ax2.axhline(1.35, color=GREEN, linestyle="--", lw=1.0, zorder=1)
-    ax2.text(0.0, 1.46, "Honest BF16\n(a=1, K=0)", ha="center", va="bottom", fontsize=7.4, color=GREEN, fontweight="bold")
+    ax2.text(0.0, 1.46, "Original BF16\n(a=1, K=0)", ha="center", va="bottom", fontsize=7.4, color=GREEN, fontweight="bold")
 
     marker_map = {"zero": ("o", 42), "mid": ("^", 68), "saturated": ("D", 76)}
     for idx, (arm_key, _, col) in enumerate(arms_meta):
@@ -186,7 +186,7 @@ def make_fig2_antinerf_5arm(h800: dict):
     ax2.set_yticklabels(["a=1", "a=2", "a=3", "a=4", "a=5", "a=6\n(Unb.)"], fontsize=8.2)
     ax2.set_ylim(0.55, 6.55)
     ax2.set_xlim(-0.55, 4.55)
-    ax2.set_ylabel("FL2 Grade Bucket (a) & K-Bucket", fontsize=9)
+    ax2.set_ylabel("Reply grade (a) and token bound (K)", fontsize=9)
     ax2.set_title("(b) All 50 Audited Replies (Verified Offline)", fontsize=9.6, fontweight="bold", pad=22)
     ax2.grid(axis="y", linestyle="--", alpha=0.6)
     ax2.spines["top"].set_visible(False)
@@ -231,7 +231,7 @@ def make_fig3_perf_econ(gw: dict, gpu: dict, fleet: dict):
     ax2.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
     ax2.set_xlabel("Requests Shared in One 964B Proof", fontsize=8.5)
     ax2.set_ylabel("Amortized Time / Req (s)", fontsize=8.8)
-    ax2.set_title("(b) HiddenZK Batching (1K CoT)", fontsize=9.2, fontweight="bold", pad=8)
+    ax2.set_title("(b) HiddenZK for 1,000 private tokens", fontsize=9.2, fontweight="bold", pad=8)
     ax2.annotate(f"{per_req_tot[-1]:.2f} s/req\n({per_req_gpu[-1]:.2f} s GPU)",
                  xy=(bs[-1], per_req_tot[-1]), xytext=(16, 12),
                  arrowprops=dict(arrowstyle="->", color=RED, lw=1.1), fontsize=7.6, color=RED, fontweight="bold")
@@ -278,7 +278,7 @@ def make_fig4_boundaries(t07: dict):
 
     a179 = t07["a_honest"]["T = 179/256"]
     b179 = t07["b_cheats"]["T = 179/256"]
-    labels = ["Honest\nBF16", "INT8\nWeights", "4-bit NF4\n(Full)", "3B Swap\n(Full)"]
+    labels = ["Original\nBF16", "INT8\nWeights", "4-bit NF4\n(Full)", "3B Swap\n(Full)"]
     pass_rates = [
         100.0 * a179["group_passes"]["line 7.75"]["passed"],
         100.0 * b179["8-bit weights"]["group_passes"]["line 7.75"]["passed"],
@@ -288,7 +288,7 @@ def make_fig4_boundaries(t07: dict):
     colors = [GREEN, AMBER, RED, RED]
     x = np.arange(len(labels))
     bars = ax1.bar(x, pass_rates, width=0.52, color=colors, alpha=0.88, edgecolor=SLATE, lw=0.8)
-    notes = ["100%\n(Honest)", "100%\n(FL2 Floor)", "0%\n(not passed)", "0%\n(not passed)"]
+    notes = ["100%\n(Original)", "100%\n(Within limit)", "0%\n(not passed)", "0%\n(not passed)"]
     for i, b in enumerate(bars):
         y = max(b.get_height(), 4)
         ax1.text(b.get_x() + b.get_width() / 2, y + 3, notes[i], ha="center", va="bottom",
@@ -309,23 +309,23 @@ def make_fig4_boundaries(t07: dict):
 
     ax2.plot(h_lens, pm_3b, "D-", color=RED, lw=2.1, markersize=6, label="3B tail (≤48 tok, n=47 subset)")
     ax2.plot(h_lens, pm_nf4, "s-", color=AMBER, lw=2.1, markersize=6, label="4-bit NF4 tail (≤48 tok, n=89 subset)")
-    ax2.axhline(7.75, color=SLATE, linestyle="--", lw=1.2, label="FL2 group sum line (7.75)")
+    ax2.axhline(7.75, color=SLATE, linestyle="--", lw=1.2, label="Group threshold (7.75)")
     ax2.axhspan(0, 7.75, color=GREEN_BG, alpha=0.35, zorder=0)
 
     ax2.annotate("3B sum drops below 7.75\n(caught only by far-token bar)",
                  xy=(960, pm_3b[-1]), xytext=(405, 16.5),
                  arrowprops=dict(arrowstyle="->", color=RED, lw=1.1),
                  fontsize=7.2, fontweight="bold", color=RED)
-    ax2.annotate("NF4 starts at 2.955 (n=89)\nSeparate full-CoT set (n=237): 98.4% pass",
+    ax2.annotate("NF4 starts at 2.955 (n=89)\nAll reasoning tokens (n=237): 98.4% pass",
                  xy=(48, pm_nf4[1]), xytext=(235, 3.0),
                  arrowprops=dict(arrowstyle="->", color="#92400E", lw=1.1),
                  fontsize=7.0, fontweight="bold", color="#92400E")
 
     ax2.set_xticks(h_lens)
-    ax2.set_xlabel("Honest Hidden Reasoning Before ≤48-Tok Tail (tokens)", fontsize=8.3)
-    ax2.set_ylabel("FL2 Priced Mean Gap (1/256 nat)", fontsize=8.8)
+    ax2.set_xlabel("Original Hidden Reasoning Before ≤48-Token Ending (tokens)", fontsize=8.3)
+    ax2.set_ylabel("Priced mean gap (1/256 nat)", fontsize=8.8)
     ax2.set_ylim(0, 32)
-    ax2.set_title("(b) CoT Dilution of Short Visible Tail (960+ Subset)", fontsize=9.2, fontweight="bold", pad=8)
+    ax2.set_title("(b) Effect of adding private reasoning (960+ tokens)", fontsize=9.2, fontweight="bold", pad=8)
     ax2.grid(True, linestyle="--", alpha=0.5)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
@@ -368,7 +368,7 @@ def make_hero_x_card(h800: dict, copy_to: str | None = None):
     assert [r["task_id"] for r in qrows if r["grade_a"] == 6] == ["T06"]
     fig, ax, label = canvas(ink)
     label(58, 50, "FLASHPROVE-SERVE   /   LIANG SONG", 14, mint, "bold", mono)
-    label(1142, 50, "4-BIT EXPERIMENT   /   T06", 13, soft, "bold", mono, "right")
+    label(1142, 50, "4-BIT WEIGHTS   /   TASK 6", 13, soft, "bold", mono, "right")
     ax.plot([58,1142], [83,83], lw=1, color="#476569")
     label(54, 142, "Same code. Different audit results.", 36, cream, "bold")
     label(58, 203, "My API wrote the same Python before and after quantization.", 19, soft)
@@ -409,13 +409,13 @@ def make_hero_x_card(h800: dict, copy_to: str | None = None):
     fig, ax, label = canvas("#f9f6ed")
     deep = "#076352"
     label(58, 50, "FLASHPROVE-SERVE   /   LIANG SONG", 14, deep, "bold", mono)
-    label(1142, 50, "BROWSER REPLAY   /   T06", 14, deep, "bold", mono, "right")
+    label(1142, 50, "BROWSER REPLAY   /   TASK 6", 14, deep, "bold", mono, "right")
     ax.plot([58,1142], [83,83], lw=1, color="#acbdb8")
     label(54, 143, "What breaks if I remove one proof?", 36, ink, "bold")
     label(58, 207, "Same signed reply. Three checks on your device.", 20, deep)
     for x, name in [(58, "Evidence"), (435, "Complete"), (685, "Omitted"), (938, "Restored")]:
         label(x, 282, name, 16, deep, "bold", mono)
-    for j, item in enumerate(["Signature", "FL2 batch", "Reply score"]):
+    for j, item in enumerate(["Signature", "Batch proof", "Reply score"]):
         y = 351+72*j
         ax.plot([58,1142], [y-37, y-37], lw=1, color="#cfdbd5")
         label(58, y, item, 19, ink, "bold")
@@ -451,7 +451,7 @@ def make_hero_x_card(h800: dict, copy_to: str | None = None):
 
     fig, ax, label = canvas(ink)
     label(58, 52, "FLASHPROVE-SERVE    /    LIANG SONG", 14, mint, "bold", mono)
-    label(1142, 52, "4-BIT REPLY   ·   T06", 13, soft, "bold", mono, "right")
+    label(1142, 52, "4-BIT REPLY   ·   TASK 6", 13, soft, "bold", mono, "right")
     ax.plot([58,1142], [87,87], lw=1, color="#476569")
     label(51, 156, f"{visible:,} tokens visible. {total:,} audited.", 41, cream, "bold")
     label(58, 228, "FlashProve 2’s standard client needs every token.", 22, soft)

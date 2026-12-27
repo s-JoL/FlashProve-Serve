@@ -70,7 +70,7 @@ export async function makeVerifier(read){
     const names=['fl2/layout','fl2/proof','hidden.plonk','fl2/keep/weights.proof','fl2/keep/weights.names','fl2/keep/safeguard.proof','fl2/keep/safeguard.names'];
     await Promise.all(names.map(async name=>{
       // The negative example omits exactly one input. The same verifier still
-      // runs every check, including the FL2 batch and setup checks.
+      // runs every check, including the FlashProve 2 batch and setup checks.
       if(omitHidden && name==='hidden.plonk') return;
       const id=bundle.files[name];
       must(/^[a-f0-9]{64}$/.test(id),'Bad object ID');

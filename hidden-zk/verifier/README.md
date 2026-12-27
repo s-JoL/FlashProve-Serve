@@ -1,6 +1,6 @@
 # fl2hz
 
-The client's side of FL2-HiddenZK ([PROTOCOL.md](../PROTOCOL.md)): it rebuilds the public blocks of a request from the
+The client's side of HiddenZK ([PROTOCOL.md](../PROTOCOL.md)): it rebuilds the public blocks of a request from the
 client's own record, and checks the PLONK proof with SP1's verifier under the program key in [PINS.json](../PINS.json).
 
     ./build.sh          # target/release/fl2hz and fl2hz.wasm; needs Rust with the wasm32-unknown-unknown target
@@ -22,10 +22,10 @@ The tool is compiled for the processor it is built on, because the scan of the v
 | REJECT | 1 | a check failed |
 | FAULT | 2 | an input is missing or malformed, so nothing was checked; never read it as ACCEPT |
 
-- `R.json` is what the client recorded: [example.record.json](example.record.json). `score` is FL2's `[G, K, E]` (its
+- `R.json` is what the client recorded: [example.record.json](example.record.json). `score` is FlashProve 2's `[G, K, E]` (its
   spec/ENDS.md, section 3). Without a hidden system prompt or hidden reasoning, that part's start, length and commitment
   are zero.
-- `E.json` is what FL2's verifier writes after its YES with `patches/flashprove2/0002`.
+- `E.json` is what FlashProve 2's verifier writes after its YES with `patches/flashprove2/0002`.
 - `LIST.json` is the list of the request digests that one proof covers, or an object with that list as `digests`.
 
 In JavaScript, `load()` from [fl2hz.mjs](fl2hz.mjs) returns one function from an object to an object with a `verdict`:

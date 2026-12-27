@@ -1,4 +1,4 @@
-# FL2's sampling noise for stock vLLM
+# FlashProve 2's sampling noise for stock vLLM
 
 A logits processor for vLLM 0.35 that picks each token exactly as FlashProve 2 scores it: the first maximum of `floor(logit·1024) + N(t, v)`.
 `fl2_noise/processor.py` states the rule and the rounding, `kernel.py` hashes (BLAKE2b-512) and adds the noise in one Triton kernel for the whole batch.

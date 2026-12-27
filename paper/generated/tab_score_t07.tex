@@ -2,14 +2,14 @@
 \toprule
 Server / Regime ($T = 179/256$, float32 surrogate) & Mean Gap (/256 nat) & Priced Mean & 30-Reply Pass \\
 \midrule
-Honest BF16 (whole reply) & 0.09 & 1.00 & 100.0\% \\
+Original BF16 (whole reply) & 0.09 & 1.00 & 100.0\% \\
 INT8 weights (whole reply) & 0.57 & 1.01 & 100.0\% \\
 4-bit NF4 (whole reply) & 17.68 & 22.59 & 0.0\% \\
 3B swap (whole reply) & 123.44 & 32.00 & 0.0\% \\
 Wrong seed (whole reply) & 62.74 & 31.57 & 0.0\% \\
 10\% tokens wrong seed & 6.40 & 7.84 & 28.8\% \\
 \midrule
-4-bit tail ($\le 48$ tok) + full CoT (n=237) & 0.77 & 1.33 & 98.4\% \\
-3B tail ($\le 48$ tok) + full CoT (n=176) & 7.22 & 9.03 & 0.0\% \\
+4-bit tail ($\le 48$ tok) + full reasoning (n=237) & 0.77 & 1.33 & 98.4\% \\
+3B tail ($\le 48$ tok) + full reasoning (n=176) & 7.22 & 9.03 & 0.0\% \\
 \bottomrule
 \end{tabular}

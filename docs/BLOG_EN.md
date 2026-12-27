@@ -2,7 +2,7 @@
 
 I tried two ways to downgrade my API on the same ten coding tasks. All ten replies from the smaller model exceeded the original model’s audit limit. Just one did when I quantized the weights to four bits. All ten original replies met the limit.
 
-[Compare the three runs](../demo/index.html#ten) or [verify the hidden token count](../demo/hidden.html). Here’s what happened on the one 4-bit reply that exceeded the limit.
+[Compare the three runs](https://s-jol.github.io/FlashProve-Serve/compare.html#ten) or [verify the hidden token count](https://s-jol.github.io/FlashProve-Serve/hidden.html). Here’s what happened on the one 4-bit reply that exceeded the limit.
 
 I asked my coding API to sort version numbers. Then I switched the model to 4-bit weights and asked again. Here’s the Python it wrote **both times**, down to the last space.
 
@@ -13,9 +13,9 @@ def sort_semver(versions):
 
 Both put 1.2.9 before 1.10.0. Both passed the [tests](../eval/tasks.py#L410). Suppose you paid for the original service. What could you ask the provider to show you about that particular reply?
 
-[Verify the two replies](../demo/index.html#Q06). The explanations differ. One reply included 1,432 hidden reasoning tokens, the other 572. Both cryptographic proofs verify. Only the original reply met the promised model’s audit limit.
+[Verify the two replies](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06). The explanations differ. One reply included 1,432 hidden reasoning tokens, the other 572. Both cryptographic proofs verify. Only the original reply met the promised model’s audit limit.
 
-**I picked this example because it was the only one.** On the other nine tasks, the 4-bit replies stayed within the limit. [One of those programs](../demo/index.html#Q08) even listed Alice twice when the prompt asked for unique users. The proof checks how closely the whole sequence followed the agreed model’s token choices. It can neither identify the backend nor tell you if the code works.
+**I picked this example because it was the only one.** On the other nine tasks, the 4-bit replies stayed within the limit. [One of those programs](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) even listed Alice twice when the prompt asked for unique users. The proof checks how closely the whole sequence followed the agreed model’s token choices. It can neither identify the backend nor tell you if the code works.
 
 ## How do you audit a reply from yesterday?
 
@@ -23,7 +23,7 @@ I built FlashProve-Serve on Anthropic’s FlashProve 2. A participating API comm
 
 FlashProve 2’s standard client needs every token of the customer’s own request to finish its check. **The 4-bit reply exposed 64 tokens including controls. The score covers 636.** I split the calculation. Your computer handles the public part. The provider proves that the private part matches the commitments in the signed record, without disclosing the system prompt or the 572 reasoning tokens.
 
-[Remove that extra proof](../demo/remove.html). The signature and FL2 batch still pass. Now you can’t verify this particular score. Put it back and the same reply verifies again, still over the limit.
+[Remove that extra proof](https://s-jol.github.io/FlashProve-Serve/remove.html). The signature and batch proof still verify. Now you can’t verify this particular score. Put it back and the same reply verifies again, still over the limit.
 
 ## What a downgrade looks like when the code still works
 
@@ -39,7 +39,7 @@ def clamp_values(nums, lo, hi):
 
 It passed every test. So did the 8B version.
 
-[Check the two T07 proofs](../demo/index.html#T07) on the replay site or extract the replay archive and run `node demo/verify.mjs T07`. Both proofs verify. Only the first provides a useful guarantee of closeness. The proof can’t identify which model ran. We know that from our log.
+[Check the two T07 proofs](https://s-jol.github.io/FlashProve-Serve/compare.html#T07) on the replay site or extract the replay archive and run `node demo/verify.mjs T07`. Both proofs verify. Only the first provides a useful guarantee of closeness. The proof can’t identify which model ran. We know that from our log.
 
 **How can a customer check yesterday’s answer?** A participating provider commits to 8B in advance and signs the reply. Your client saves the request, response and receipt. Later you pick the request ID. The provider brings back 8B and feeds it the exact sequence you received. At each step, how much did it prefer its top token over the one you got?
 
@@ -47,7 +47,7 @@ FlashProve 2 certifies an upper bound on the accumulated, capped gaps across the
 
 Only the first ten tasks have audit proofs. In the wider [29-task comparison](../demo/data/paired.json), twelve tasks broke, one improved, fifteen passed both ways and one failed both ways. We excluded T11 on both sides because the substitute failed the receipt check.
 
-## 1. A correct return value hid a broken instruction
+## A correct result can hide a bug
 
 Here’s a minimal input for the two actual programs from T01. The original test also used a longer, unsorted list.
 
@@ -57,7 +57,7 @@ print(merge_outages(log))  # [[1, 5]] in both cases
 print(log)                 # What happened to the source?
 ```
 
-The 8B version leaves the source alone. The smaller model’s program changes it to `[[1, 5], [3, 5]]`. It sorted the outer list, then updated a row it still shared with the caller. If you try again with two disjoint intervals, the failure disappears. [Replay the bug](../demo/index.html#bug).
+The 8B version leaves the source alone. The smaller model’s program changes it to `[[1, 5], [3, 5]]`. It sorted the outer list, then updated a row it still shared with the caller. If you try again with two disjoint intervals, the failure disappears. [Replay the bug](https://s-jol.github.io/FlashProve-Serve/compare.html#bug).
 
 Anthropic’s FlashProve 2 gives a provider a way to prove how far a reply’s token choices deviated from a reference model. FlashProve-Serve brings that research to a streaming API. A participating provider commits to a profile in advance. Keep the request, reply and signed receipt. Within the retention period, pick a request and ask for its proof. Verify it offline without downloading weights or reading private instructions or hidden reasoning. No proof means the dispute remains unresolved.
 
@@ -67,15 +67,15 @@ All ten substitutions exceeded the limit, including six that passed their tests.
 
 ---
 
-## 2. How Do You Verify a Token You Are Not Allowed to See?
+## How do you check a token you can’t see?
 
-FlashProve-Serve uses the core prover of [Anthropic FlashProve 2 (FL2)](https://www.anthropic.com/research/progress-on-flashprove). FL2 already handles GPU inference proving, interactive serving, seeds, and batch/group rules. The obstacle for commercial APIs is privacy: the standard client needs every token of the specific request it checks, even though FL2 accepts commitments for other requests, so it cannot verify replies with proprietary system prompts or hidden chain-of-thought (CoT).
+FlashProve-Serve uses the core prover of [Anthropic’s FlashProve 2](https://www.anthropic.com/research/progress-on-flashprove). It handles GPU inference proofs, interactive serving, random seeds and the rules for scoring individual replies and groups. The obstacle for commercial APIs is privacy: the standard client needs every token of the specific request it checks, even though FlashProve 2 accepts commitments for other requests, so it cannot verify replies with proprietary system prompts or private reasoning.
 
-Running FL2's final client check inside a zkVM naively fails on cost. Over FL2's 128-bit prime field ($p = 2^{128} - 9\cdot 2^{32} + 1$), the client checks a weighted linear sum across the request tape:
+Moving the entire check into a zero-knowledge virtual machine (zkVM) would repeat a vocabulary scan inside the proof for each scored token. The client works over a 128-bit prime field ($p = 2^{128} - 9\cdot 2^{32} + 1$). It checks a weighted sum across the request:
 
 $$a_{\text{val}} = m + k_0 G + k_1 K + c + \sum_{t=0}^{L-1} r_t \big(k_2 x_t + k_3 x_{t+1} + k_4 j_t + k_5 e_t + k_6 j_t S_t\big)$$
 
-On every judged reply row ($j_t = 1$), $S_t$ scores token $x_{t+1}$ against FL2's BLAKE2b Gumbel noise across the entire vocabulary ($|V| = 128{,}256$):
+On every judged reply row ($j_t = 1$), $S_t$ scores token $x_{t+1}$ against FlashProve 2's BLAKE2b Gumbel noise across the entire vocabulary ($|V| = 128{,}256$):
 
 $$S_t = \sum_{v=0}^{|V|-1} w_v \big(N(t,v) - N(t, x_{t+1}) + \mathbf{1}[v < x_{t+1}]\big)$$
 
@@ -88,56 +88,58 @@ $$S_t = \underbrace{\sum_{v=0}^{|V|-1} w_v N(t,v)}_{\text{does not depend on } x
 **The verifier can compute the entire $O(|V|)$ vocabulary noise scan on its own CPU without knowing what the hidden tokens are.** That sum depends on the public vocabulary weights, seed and position $t$. Because the equation has no cross-token terms and the vocabulary weights $w_v = w^h_{\lfloor v/W\rfloor} w^l_{v \bmod W}$ are rank-1, we split the equation (**LinearSplit**):
 
 - Your CPU computes all public terms plus all $O(|V|)$ vocabulary noise scans.
-- The SP1 zkVM guest (`hidden-zk/core/src/check.rs`) proves only the hidden tokens, salted commitments, forbidden-token rules, and Merkle membership into FL2's batch root.
+- The program running in the SP1 virtual machine (`hidden-zk/core/src/check.rs`) proves only the hidden tokens, salted commitments, forbidden-token rules, and Merkle membership into FlashProve 2's batch root.
 
-The public scan still runs on the client. Inside the zkVM, computing sampling noise for one hidden reasoning token takes **one BLAKE2b compression** compared with 8,016 for a full scan. The greedy replay above skips this term entirely. Separate execution measurements give the instruction counts (2,493 RISC-V instructions/token, 404 for greedy CoT and 234 for hidden system prompts). Products over $p = 2^{128} - 9\cdot 2^{32} + 1$ accumulate in four 128-bit limbs (`Sum([u128; 4])`), reducing at 32-row boundaries and span end. In the isolated scalar calculation with fixed independent coins, FL2’s mask $m$ is uniform and used once, so $a_{\text{val}} - s_{\text{pub}}$ is uniform. The full protocol still discloses lengths and scores.
+The public scan still runs on the client. Inside the zkVM, computing sampling noise for one hidden reasoning token takes **one BLAKE2b compression** compared with 8,016 for a full scan. The greedy replay above skips this term entirely. Separate execution measurements give the instruction counts (2,493 RISC-V instructions/token, 404 for greedy reasoning and 234 for hidden system prompts). Products over $p = 2^{128} - 9\cdot 2^{32} + 1$ accumulate in four 128-bit limbs (`Sum([u128; 4])`), reducing at 32-row boundaries and span end. In the isolated scalar calculation with fixed independent coins, FlashProve 2’s mask $m$ is uniform and used once, so $a_{\text{val}} - s_{\text{pub}}$ is uniform. The full protocol still discloses lengths and scores.
 
 ---
 
-## 3. Four Ways a Dishonest Provider Can Still Cheat—and How We Close Them
+## What can go wrong between the model and the customer?
 
 ![Architecture and LinearSplit](../paper/figures/fig_arch_split.png)
 
-A clean equation is not enough for a working API. Each piece of our system exists to close a specific cheating vector:
+A valid proof can coexist with a misleading bill, a privacy leak or a missing audit. Here are four checks we made while building the service.
 
 1. **Where does private reasoning end?** Moving a token across the boundary preserves the tape but changes the bill. The guest excludes terminators from hidden reasoning. The client requires a public reasoning terminator or stop immediately afterwards, or a reply that exhausted its budget. The 120 Lean theorems include boundary, framing, split and accounting properties of the specification. Five token counts are bound by the audit. Cache hits remain signed claims.
 2. **Unblinded PLONK proofs in SP1.** SP1's inner STARK is not zero-knowledge; privacy rests on the outer `gnark` PLONK wrap. While auditing SP1 v6.10.0, we found stock `sp1-recursion-gnark-ffi` did not pass `WithStatisticalZeroKnowledge()`. Worse, both default and patched proofs verify under the exact same `plonk_vk.bin` and both randomize across runs, so normal tests stay green either way. We patched the wrapper and confirmed under scripted randomness that random field draws rise from **12 to 14** and the quotient commitment $H$ shifts by exactly the two blinding terms (`benchmarks/hidden_zk_zk_option.json`).
-3. **Ambiguous SSE re-tokenization.** Two BPE token sequences can decode to the same UTF-8 string, and multi-byte characters split across SSE chunks. Instead of asking the client to re-tokenize text, our `bytes-v1` frame attaches raw token byte lengths and negative allowlisted control-token IDs (`"fp": {"b": [4, 3, -128015]}`), reconstructing the exact token tape losslessly.
+3. **Token boundaries in server-sent events (SSE).** Two BPE token sequences can decode to the same UTF-8 string, and multi-byte characters split across SSE chunks. Instead of asking the client to re-tokenize text, our `bytes-v1` frame attaches raw token byte lengths and negative allowlisted control-token IDs (`"fp": {"b": [4, 3, -128015]}`), reconstructing the exact token tape losslessly.
 4. **Sampling and audit coverage.** A noise mismatch can change the chosen token. The Triton microbenchmark took 102.4 μs at batch 64 and temperature 179/256. Greedy requests bypass this sampler. The gateway retained 99.5% of generated-token throughput at concurrency 64 without inline proofs. Every load request hit its 256-token cap. Selection is also separate from admission. An over-quota challenge can be refused, and a bill can match a signed receipt while an audit remains unresolved.
 
 On a toy-model protocol harness where the attacker holds the provider's signing key (`benchmarks/adversarial_matrix.json`), **60/60** attacks were handled (54 `REJECTED`, 6 `FAULT_OR_UNSETTLED`, 0 accepted), and flipping every byte of the 964-byte proof and 32-byte public values (996 positions × native and WASM = 1,992 checks) rejected 100%.
 
 ---
 
-## 4. Fifty Audited 8K Replies Across Five Deployments
+## Ten coding tasks, five configurations, 50 verified replies
 
-![Five-deployment 8K study](../paper/figures/fig_antinerf_5arm.png)
+![Ten coding tasks under five configurations](../paper/figures/fig_antinerf_5arm.png)
 
-From a 30-task suite we obtained 30 reference replies, 30 quantized replies, 29 substitutions (T11 rejected at receipt checking), 10 prompt changes and 15 reasoning cuts. We audited T01–T10 in every condition with an 8,162-token context limit and greedy decoding. The 50 bundles share 25 FL2 batch proofs and five hidden-span proofs. Each ten-request round took about 11.2 minutes to prove (67.4 s per request amortized). Offline verification averaged 0.71 s per request.
+From a 30-task suite we obtained 30 reference replies, 30 quantized replies, 29 substitutions (T11 rejected at receipt checking), 10 prompt changes and 15 reasoning cuts. We audited T01–T10 in every condition with an 8,162-token context limit and greedy decoding. The 50 bundles share 25 FlashProve 2 batch proofs and five hidden-span proofs. Each ten-request round took about 11.2 minutes to prove (67.4 s per request amortized). Offline verification averaged 0.71 s per request.
 
-In FL2, `G` maps to buckets `a ∈ {1..6}` (`a=6` is over-limit) and `K` is a 3-level upper bound `{0, 1 + floor(m/1024), m}` (`0`, `mid`, `sat`). Three representative tasks show the pattern clearly:
+In FlashProve 2, `G` maps to buckets `a ∈ {1..6}` (`a=6` is over-limit) and `K` is a 3-level upper bound `{0, 1 + floor(m/1024), m}` (`0`, `mid`, `sat`). Here are three tasks. PASS and FAIL refer to the Python tests. BF16 is the original bfloat16 model. W4A16 uses 4-bit weights and 16-bit activations.
 
-| Task | Honest 8B (BF16) | 4-bit W4A16 | Swap (`→ 1.5B`) | Prompt change | Cut (@128) |
+| Task | Original 8B (BF16) | 4-bit W4A16 | Smaller model (1.5B) | Prompt change | 128-token cap |
 |---|---|---|---|---|---|
 | **`T01 merge_outages`** | PASS · `a=1, K=0` | PASS · `a=5, K=sat` | FAIL · `a=6, K=sat` | PASS · `a=1, K=0` | PASS · `a=1, K=mid` |
 | **`T03 group_by_status`** | PASS · `a=1, K=0` | PASS · `a=5, K=mid` | FAIL · `a=6, K=sat` | PASS · `a=2, K=mid` | PASS · `a=2, K=mid` |
 | **`T07 clamp_values`** | PASS · `a=1, K=0` | PASS · `a=5, K=sat` | PASS · `a=6, K=sat` | PASS · `a=2, K=0` | PASS · `a=3, K=mid` |
 
 Two honest takeaways from all 50 replies:
-- **The score and the bill answer different questions.** The original ten had `a=1, K=0`. Under W4A16 all ten grades rose to 4–6 and the pooled price was 16.05. This sample is too small for FL2’s 30-reply rule. The changed-prompt replies were scored against the pinned prompt. Nine grades rose above 1. The separate profile-change control gave ten unresolved results, without testing new prompt digests on signed receipts. All ten cut replies reported 128 reasoning tokens. The count alone cannot establish why.
+- **The score and the bill answer different questions.** The original ten had `a=1, K=0`. Under W4A16 all ten grades rose to 4–6 and the pooled price was 16.05. This sample is too small for FlashProve 2’s 30-reply rule. The changed-prompt replies were scored against the pinned prompt. Nine grades rose above 1. The separate profile-change control gave ten unresolved results, without testing new prompt digests on signed receipts. All ten cut replies reported 128 reasoning tokens. The count alone cannot establish why.
 - **29 of 40 altered replies met the single-reply rule.** Nine were quantized, ten had changed prompts and ten had shortened reasoning. All ten substitutions exceeded the limit. That result covers the entire substituted route, including reformatting and token conversion.
 
 ---
 
-## 5. What a Whole-Reply Score Still Misses—and What Proving Costs
+## What can a passing score miss?
 
-![Detection boundaries and CoT dilution](../paper/figures/fig_boundaries.png)
+![How private reasoning affects the score of a short visible answer](../paper/figures/fig_boundaries.png)
 
-**A separate sampling study.** The [historical experiment](../benchmarks/score_t07.json) used a floating-point approximation on an RTX PRO 6000. At temperature 1 the compiled FL2 rule passed all eight groups of 30 original replies and all eight INT8 groups. The prompts repeat across seeds. These proxy scores cannot establish a false alarm rate for sampled proofs.
+**A separate sampling study.** The [historical experiment](../benchmarks/score_t07.json) used a floating-point approximation on an RTX PRO 6000. At temperature 1 the compiled FlashProve 2 rule passed all eight groups of 30 original replies and all eight INT8 groups. The prompts repeat across seeds. These proxy scores cannot establish a false alarm rate for sampled proofs.
 
 **How much can hidden reasoning dilute a visible change?** In a separate float32 proxy study at 179/256, we changed only the last 48 or fewer public tokens to NF4. Adding 960 honest reasoning tokens lowered the priced mean from 2.955 to 1.067 on 89 long examples. On 237 examples, including all available reasoning lowered it from 4.769 to 1.334. Under our extended thresholds, **98.4%** of resampled groups of 30 then passed. The short tail alone was below the minimum length for a verdict. An early prototype separately re-proved eight intervals on two synthetic calls. Short-span calibration remains open.
 
-**Derived fleet cost vs. our research prover.** Derived from FL2's published H100 rates (`benchmarks/fleet_cost.json`, `fastest`, 64 req/proof; no live fleet measured):
+## What would audits cost a provider?
+
+We projected the extra GPU time using the published H100 rates for FlashProve 2 (`benchmarks/fleet_cost.json`, `fastest`, 64 req/proof; no live fleet measured):
 
 | Workload | Base A @ 1% | Base A @ 5% | Base B @ 1% | Base B @ 5% |
 |---|---:|---:|---:|---:|
@@ -145,15 +147,15 @@ Two honest takeaways from all 50 replies:
 | Single-turn 8K | +9.2% | +44.3% | +15.4% | +75.0% |
 | Single-turn 32K | +11.4% | +54.8% | +17.1% | +83.6% |
 
-For a 30-turn agent, serving time includes decoding. At FL2’s 60× proof-to-serving ratio the projection is +61.3% (1% audit) and +304.7% (5%). Using its 163× ratio from a 133-turn trace while retaining the 30-turn HiddenZK workload gives +165.8% and +826.9%. This extrapolation uses a different baseline from A and B.
+For a 30-turn agent, serving time includes decoding. At FlashProve 2’s 60× proof-to-serving ratio the projection is +61.3% (1% audit) and +304.7% (5%). Using its 163× ratio from a 133-turn trace while retaining the 30-turn HiddenZK workload gives +165.8% and +826.9%. This extrapolation uses a different baseline from A and B.
 
-Our own single-card research prover is far slower (67.4 s/req amortized), and multi-turn agents remain expensive even under FL2's H100 rates until FL2 supports incremental KV-prefix proving.
+Our research setup took 67.4 seconds per request on average. In a separate 32-turn chat, reusing shared prompt rows cut warm proving time from 166.4 to 59.7 seconds. This saves repeated work. It does not certify what the server kept in its key–value cache.
 
 **Trust assumptions.** The outer proof uses BN254. Migrating the wrapper would require a compatible implementation, new verification material and validation. With public weights and a known prompt, customers may reconstruct reasoning from the seed. Physical KV-cache use remains outside the proof.
 
 ---
 
-## 6. Try It Locally
+## Run the checks locally
 
 Run `node demo/verify.mjs` from the replay archive to verify all 30 replies across three configurations. Both archives support `python3 demo/replay.py` for T06, T08, T07 and T01. The source-only copy omits the large proof files.
 

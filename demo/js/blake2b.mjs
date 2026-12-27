@@ -1,4 +1,4 @@
-// BLAKE2b-512 without a key (RFC 7693), on 32-bit halves. FL2 and the wire protocol use its first 32 bytes.
+// BLAKE2b-512 without a key (RFC 7693), on 32-bit halves. FlashProve 2 and the wire protocol use its first 32 bytes.
 
 const IV = new Uint32Array([
   0xf3bcc908, 0x6a09e667, 0x84caa73b, 0xbb67ae85, 0xfe94f82b, 0x3c6ef372, 0x5f1d36f1, 0xa54ff53a,

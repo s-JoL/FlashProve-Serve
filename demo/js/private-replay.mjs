@@ -38,7 +38,7 @@ async function check() {
         'The verified bound exceeds the model’s limit.';
     } else {
       $('panel').dataset.state = 'unresolved';
-      status.textContent = 'Unresolved. The signature and FL2 batch still pass. The hidden count and this reply’s score can no longer be verified.';
+      status.textContent = 'Unresolved. The signature and batch proof still verify. The hidden count and this reply’s score can no longer be verified.';
     }
     if (removal) {
       $('step'+phase).textContent = result ? 'Verified' : 'Unresolved';
