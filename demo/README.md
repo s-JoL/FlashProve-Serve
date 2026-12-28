@@ -2,7 +2,7 @@
 
 [Compare whole replies and individual tokens](comparison/index.html) via the local server below. [Study guide](https://github.com/s-JoL/FlashProve-Serve/blob/8c988464c2ad5dfccdce7574a9c6b99e03ecfcfa/online/STUDIES.md).
 
-Open [verify.html](index.html) in desktop Chrome and choose **Verify locally**. The standalone file contains the proof data and two WebAssembly verifiers. It also works offline. For a source-based run, use Node.js 24 or newer from the repository root.
+Open the [browser replay](https://s-jol.github.io/FlashProve-Serve/demo/index.html#verify) or download [verify.html](https://github.com/s-JoL/FlashProve-Serve/releases/download/v1.0.0/verify.html) and choose **Verify locally** in desktop Chrome. The standalone file contains the proof data and two WebAssembly verifiers. It also works offline. For a source-based run, use Node.js 24 or newer from the [original repository root](https://github.com/s-JoL/FlashProve-Serve/tree/8c988464c2ad5dfccdce7574a9c6b99e03ecfcfa) or the root of the gh-pages branch.
 
 ```sh
 node demo/live/offline.mjs > verified.json
