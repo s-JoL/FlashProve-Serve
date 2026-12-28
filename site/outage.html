@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Both functions returned the right answer. One changed my input. · FlashProve-Serve</title>
+<meta name="description" content="Check the original outage log, then verify both signed API replies locally. A controlled model switch with real proofs.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="home incident">
+<!-- navigation -->
+<main>
+<div id="bug">
+<div class="case-head"><span class="eyebrow">T01 / Controlled replay · Liang Song</span><button id="copy">Copy this case</button></div>
+<h1>Both functions returned the right answer. One changed my input.</h1>
+<p class="pitch">You asked a coding API to merge outage intervals and leave the original log untouched.</p>
+<p>Both receipts name the same 8B service. In this controlled experiment the provider sent one request to a smaller model. Check what happened to your data.</p>
+<div class="logbook">
+<div class="case-head input"><div><small>Original log · minutes</small><code id="input"></code></div>
+<select id="scenario" aria-label="Outage log"><option value="touching">Touching intervals</option><option value="separate">Separate intervals</option><option value="test">Original test case</option></select></div>
+<div id="outputs" class="duo"></div>
+<div class="controls"><button id="inspect" aria-expanded="false" aria-controls="diagnosis">Check the original log →</button><small id="status" role="status"></small></div>
+<div id="diagnosis" hidden><div id="after" class="duo"></div><p id="why"></p><a href="#audit">Now check the signed replies ↓</a></div>
+</div>
+<details><summary>See the prompt and both Python functions</summary><p id="prompt"></p><div class="duo" id="code"></div></details>
+<p class="caption">The browser replays the two recorded functions in JavaScript. The first two inputs illustrate the bug. The third comes from the test suite. <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/demo/replay.py">Run the original Python checks ↗</a></p>
+</div>
+<section id="audit">
+<p class="eyebrow">02 / Your delivery receipts</p>
+<h2>What if support reruns the prompt?</h2>
+<p>A new answer tells you what the service does now. The signatures bind these two earlier replies. Verify them against the same 8B reference, including the private reasoning that never appeared on screen.</p>
+<div class="logbook">
+<div class="duo" id="pair"></div>
+<div class="controls"><button id="verify" disabled>Verify both replies locally</button><small>~40 MB · No GPU or API key</small></div>
+<p id="progress" role="status">The route names come from the experiment log. Verification runs on your device.</p>
+</div>
+<p>The program test catches the mutation. Each proof certifies an upper bound on the whole reply’s deviation. A bound above the limit leaves the customer without the agreed guarantee. It cannot tell you which backend ran or why the code failed.</p>
+<a href="compare.html#T01">Inspect the complete records and scores →</a>
+</section>
+<section>
+<p class="eyebrow">03 / Ten programming tasks · Greedy decoding</p>
+<h2>Six programs passed despite an over-limit reply.</h2>
+<p>All ten replies on the smaller route exceeded the limit, including six programs that passed their tests. None of the original ten exceeded it. A separate 4-bit deployment exceeded it once, on a program that passed.</p>
+<p>The route switch also changed formatting and token handling. These results describe a controlled 8B study. No commercial provider was tested. Auditing requires a participating service and a signed record from delivery time.</p>
+<div class="actions"><a href="compare.html#ten">See all ten cases →</a><a href="remove.html">Remove a private proof →</a><a href="research.html">About the research →</a></div>
+</section>
+</main>
+<!-- colophon -->
+<script type="module" src="js/outage.mjs"></script>
+</body>
+</html>

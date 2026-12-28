@@ -1,16 +1,41 @@
 # FlashProve-Serve
 
-**Verifiable inference infrastructure for LLM APIs**
+**Audit the LLM reply you actually received.**
 
-[Liang Song](mailto:sl12160010@gmail.com) · [Project site](https://s-jol.github.io/FlashProve-Serve/) · [Paper](https://s-jol.github.io/FlashProve-Serve/paper.pdf) · [Run an audit](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) · [System design](docs/ENGINEERING.md) · [中文](https://s-jol.github.io/FlashProve-Serve/zh.html)
+Rerunning yesterday’s prompt tests today’s deployment. A participating vLLM gateway signs the stream when it delivers the reply. You choose a saved request later and verify a bound on how far the full reply deviates from an agreed reference. Your CPU can check it without the weights or the private reasoning.
 
-[FlashProve 2](https://www.anthropic.com/research/progress-on-flashprove) proves a bound on how far a reply deviates from a reference model. FlashProve-Serve adds signed streaming receipts, a zero-knowledge proof for private reasoning and local CPU verification of a delivery the customer selects later.
+[**Verify a saved reply**](https://s-jol.github.io/FlashProve-Serve/remove.html) · [Replay the coding bug](https://s-jol.github.io/FlashProve-Serve/outage.html) · [Paper](https://s-jol.github.io/FlashProve-Serve/paper.pdf) · [Run locally](#quick-start) · [中文](https://s-jol.github.io/FlashProve-Serve/zh.html)
 
-[**Verify two replies in your browser**](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) · [Run locally](#quick-start) · [Download v2.0.4](https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0.4)
+## Two signed replies, one damaged log
 
-In [T06](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06), both deployments wrote exactly the same Python function. Both passed the tests. Only the original reply met the audit limit. In [T08](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) the 4-bit program counted Alice twice and still met it. **The proof covers the entire reply, including private reasoning.** The tests check the program.
+You ask an API to merge downtime intervals and leave the input untouched. Both generated functions return the right answer on this example. Check the original log after the call.
 
-## What changed under quantization?
+| T01 · controlled replay | Original 8B | Smaller route |
+|---|---|---|
+| Input before | `[[1,3],[3,5]]` | `[[1,3],[3,5]]` |
+| Returned | `[[1,5]]` | `[[1,5]]` |
+| Input after | `[[1,3],[3,5]]` | **`[[1,5],[3,5]]`** |
+| Signature and proofs | Verified | Verified |
+| Full reply against the same 8B reference | Grade 1 · within limit | Grade 6 · over limit |
+
+[Run the Python checks](demo/replay.py) · [Verify both records](https://s-jol.github.io/FlashProve-Serve/compare.html#T01)
+
+The test catches the mutation. The proof certifies an upper bound on deviation. Only the experiment log identifies the route. An ordinary saved chat lacks the signed record needed for this audit.
+
+## What I built on FlashProve 2
+
+[FlashProve 2](https://www.anthropic.com/research/progress-on-flashprove) supplies inference proving, interactive serving and scoring. Serve adds a customer audit protocol that works across model profiles.
+
+| Starting point | Serve contribution |
+|---|---|
+| Interactive serving | [Sign streamed token frames](gateway/README.md) and let the [customer select a past delivery](client/README.md). |
+| Final check needs the tokens of the audited request | [LinearSplit and HiddenZK](docs/PROTOCOL.md) let a customer check the full score while the provider keeps system instructions and reasoning private. |
+| Tree layout for shared history | [Partial-prefix correction](docs/ENGINEERING.md#4-reuse-prompt-rows-across-turns) handles chat templates that omit earlier reasoning. |
+| Model-specific proving | [One customer protocol](docs/EVIDENCE.md#model-adaptation) with separate commitments, token mappings and verification keys for each profile. |
+
+[Liang Song](https://s-jol.github.io/FlashProve-Serve/research.html) · Independent project. I’m looking for research engineering roles in inference systems and verifiable AI. [Get in touch](mailto:sl12160010@gmail.com).
+
+## What changed across deployments?
 
 I ran [ten programming tasks](https://s-jol.github.io/FlashProve-Serve/compare.html#ten) with greedy decoding on one H800. All 50 proofs verified against the same DeepSeek-R1-Distill-Llama-8B reference with a research key. The run log supplies the route labels and program results.
 
@@ -24,15 +49,11 @@ I ran [ten programming tasks](https://s-jol.github.io/FlashProve-Serve/compare.h
 
 The log names R1-Distill-Qwen-1.5B without a checkpoint revision. The [proxy](eval/nerf_proxy.py) decodes the other service’s output, re-encodes it with the 8B tokenizer and filters special tokens. I lack an 8B control with that same conversion. The comparison measures the entire service path.
 
+In [T06](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) the same Python function passed twice, yet only the original reply met the limit. In [T08](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) a 4-bit program counted Alice twice and still met it.
+
 Why did nine 4-bit replies meet the limit? The single-reply rule allows grade 5 at these lengths, including equality. Eight received grade 5 and one received grade 4. In a [separate float32 proxy study](benchmarks/score_t07.json) at temperature 1, none of eight groups of 30 NF4 replies passed the group rule. The quantizer, decoding and decision rule all differ.
 
 [Measurements](benchmarks/h800_8k_5arm/results.json) · [Limits of the study](docs/EVIDENCE.md#what-the-recorded-results-can-establish) · [Inspect the five shared private proofs](https://s-jol.github.io/FlashProve-Serve/blind.html)
-
-## Engineering highlights
-
-* [LinearSplit](docs/ENGINEERING.md#2-linearsplit-moves-the-vocabulary-scan-out-of-the-private-proof) moves the vocabulary scan to the customer’s CPU. For 128,256 tokens in the vocabulary, this reduces noise work inside the zkVM from 8,016 BLAKE2b compressions to one per hidden sampled token. Greedy decoding skips that work.
-* [SP1 wrapper check](benchmarks/hidden_zk_zk_option.json). In v6.10.0 I found that the wrapper omitted `WithStatisticalZeroKnowledge()`. The gnark fork already blinds `L, R, O, Z`. My [patch](hidden-zk/prover/patches/gnark_stat_zk.patch) enables additional statistical blinding for the quotient `H`. I have no concrete attack or public upstream issue or PR to cite.
-* [Qwen3-4B](docs/EVIDENCE.md#model-adaptation). Grouping neurons by scale on the GPU cut top-token disagreement with float32 from 23.27% to 0.5661% across 24,552 positions. Two live requests verified in that separate study.
 
 ## Quick start
 
@@ -49,7 +70,7 @@ python3 eval/paired.py   # recount 29 matched tasks
 Download [FlashProve-Serve-replay.zip](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip), check its [SHA-256](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/SHA256SUMS), and enter the extracted `FlashProve-Serve/` directory. No GPU, weights or package installation required.
 
 ```sh
-node demo/verify.mjs T06 T08   # six records
+node demo/verify.mjs T01 T06 T08   # nine records
 node demo/verify.mjs           # all 30
 ```
 
@@ -65,6 +86,15 @@ The customer pins a profile digest before the call. The profile fixes metadata, 
 
 In a [32-turn comparison](docs/EVIDENCE.md#prefix-sharing-and-the-historical-experiments), sharing partial prefixes cut warm FlashProve 2 proving from **166.4 to 59.7 seconds**. HiddenZK alone took **282.6 seconds** in the corresponding service trace. The warm comparison excludes serving and HiddenZK.
 
+## Engineering highlights
+
+* [LinearSplit](docs/ENGINEERING.md#2-linearsplit-moves-the-vocabulary-scan-out-of-the-private-proof) moves the vocabulary scan to the customer’s CPU. For 128,256 tokens in the vocabulary, this reduces noise work inside the zkVM from 8,016 BLAKE2b compressions to one per hidden sampled token. Greedy decoding skips that work.
+* [Qwen3-4B](docs/EVIDENCE.md#model-adaptation). Grouping neurons by scale on the GPU cut top-token disagreement with float32 from 23.27% to 0.5661% across 24,552 positions. Two live requests verified in that separate study.
+
+* [Shared prefixes](lean/FlashProveServe/NestedSplitEquivalence.lean). When the chat template drops earlier reasoning, the client and prover must account for the first token after the shared rows. The proof covers that boundary.
+* [Verification scope](benchmarks/lean_audit.json). The Lean audit reports 120 theorems, including the split, token accounting and shared prefixes. Tests connect the specifications to Rust and Python.
+* [Offline replay](demo/README.md). Check 30 signed records with both proof layers on a CPU. See what happens when a proof is [withheld](https://s-jol.github.io/FlashProve-Serve/remove.html).
+
 ## Explore the implementation
 
 | Question | Evidence |
@@ -75,11 +105,13 @@ In a [32-turn comparison](docs/EVIDENCE.md#prefix-sharing-and-the-historical-exp
 | What would it cost to operate? | [Gateway measurements](benchmarks/gateway_live_bench.json) · [GPU cost projections](benchmarks/fleet_cost.json) · [Deployment questions](docs/EVIDENCE.md#project-goals-and-current-coverage) |
 | How do I check the research? | [Browser and offline guide](demo/README.md) · [Rebuild the paper and run tests](docs/EVIDENCE.md#reproduce-the-checks) · [Lean specifications](lean/FlashProveServe) |
 
-## Open problems & contact
+### Implementation note
+
+[SP1 wrapper check](benchmarks/hidden_zk_zk_option.json). In v6.10.0 I found that the wrapper omitted `WithStatisticalZeroKnowledge()`. The gnark fork already blinds `L, R, O, Z`. My [patch](hidden-zk/prover/patches/gnark_stat_zk.patch) enables additional statistical blinding for the quotient `H`. I have no concrete attack or public upstream issue or PR to cite.
+
+## Open problems
 
 How can an operator reuse verified prefix state across separate audits? How should a customer check a short answer following long private reasoning? In a [float32 proxy experiment](benchmarks/score_t07.json), 960 original reasoning tokens reduced the pooled price of 3B tails from 28.0 to 5.58, below 7.75. Only the separate far-token rule rejected those groups. NF4 tails started below 7.75. Reasoning supplied the missing length for a verdict. With full reasoning, both BF16 and NF4 tails passed in 98.4% of groups.
-
-I’m interested in research engineering roles and collaborations in inference systems and verifiable serving. [Contact me](mailto:sl12160010@gmail.com).
 
 ## Paper and related work
 

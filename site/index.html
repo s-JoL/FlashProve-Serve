@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlashProve-Serve · Verifiable inference infrastructure for LLM APIs</title>
-<meta name="description" content="Verifiable inference infrastructure for LLM APIs. Use one customer audit protocol across model profiles to check signed replies after delivery.">
+<title>Can you audit yesterday’s LLM reply? · FlashProve-Serve</title>
+<meta name="description" content="Verify a past reply in your browser. Remove the proof for 572 private tokens and see exactly what you can still check.">
 <link rel="stylesheet" href="site.css">
 <script>
 // Older links to individual tasks and sections belong to the comparison.
@@ -12,35 +12,41 @@ if (location.hash && !['#research','#reproduce','#main','#audits'].includes(loca
   location.replace('compare.html' + location.search + location.hash);
 </script>
 </head>
-<body class="home">
+<body class="home" data-demo="remove">
 <!-- navigation -->
 <main id="main">
-<div class="intro-grid">
+<div class="intro-grid launch">
   <div>
-    <p class="eyebrow">Independent research by <a href="mailto:sl12160010@gmail.com">Liang Song</a></p>
-    <h1>Verifiable inference infrastructure<br>for LLM APIs</h1>
-    <p class="pitch">Did you get the model you paid for?</p>
-    <p>Repeating yesterday’s prompt tests the service you get today. FlashProve-Serve lets you check the reply you actually received against the model agreed on before the call.</p>
-    <p>Providers can change models without changing how customers audit a delivery. Each deployment supplies its own model profile.</p>
-    <div class="actions"><a class="cta" href="compare.html#Q06">Run an audit <span>→</span></a><a href="paper.pdf">Read the paper ↗</a></div>
+    <p class="eyebrow">Verifiable inference for LLM APIs</p>
+    <h1>Can you audit yesterday’s LLM reply?</h1>
+    <p class="pitch">Rerunning the prompt tests today’s deployment.</p>
+    <p>A participating provider signs the stream. Later, you choose a saved reply and check it against the agreed model, even if the provider keeps its reasoning private.</p>
+    <div class="actions"><a href="outage.html">Replay the coding bug →</a><a href="paper.pdf">Read the paper ↗</a></div>
+    <p class="byline">Independent research by <a href="research.html">Liang Song</a></p>
   </div>
-  <a class="receipt" href="engineering.html" aria-label="Explore the shared audit protocol and model-specific setup">
-    <div class="slip"><span>One audit protocol</span><span>Two tested models</span></div>
-    <div class="models"><span>R1 Distill Llama 8B</span><span>Qwen3 4B</span></div>
-    <ol class="stages">
-      <li><strong>Pin a model profile</strong><small>Customer</small></li>
-      <li><strong>Sign the streamed reply</strong><small>Gateway</small></li>
-      <li><strong>Select a saved request</strong><small>Customer</small></li>
-      <li><strong>Prove the selected record</strong><small>Provider</small></li>
-      <li><strong>Verify locally</strong><small>Customer</small></li>
-    </ol>
-    <div class="question">Follow a request through the system <span>↗</span></div>
-  </a>
+  <div class="receipt live" id="panel" data-state="idle">
+    <div class="slip"><span>Saved reply · 8B study</span><span>T06 / 4-bit</span></div>
+    <h2>636 reply tokens</h2>
+    <div class="tokenbar" aria-hidden="true"></div>
+    <div class="legend"><span>572 private</span><span>64 visible</span></div>
+    <div class="checks">
+      <div>Signed delivery <b id="signed">Unchecked</b></div>
+      <div>Batch proof <b id="batch">Unchecked</b></div>
+      <div>Private proof <b id="private">Unchecked</b></div>
+    </div>
+    <div class="controls"><button id="action" disabled>Verify this reply</button><button id="repeat" hidden>Start over</button><small>~26 MB · Local CPU</small></div>
+    <p id="message" role="status">Check the recorded counts, then remove the 964-byte proof shared by ten requests. No account or GPU needed.</p>
+    <div hidden><span id="step0"></span><span id="step1"></span><span id="step2"></span></div>
+    <details><summary>Inspect the signed reply</summary><code id="request"></code><pre id="answer"></pre></details>
+  </div>
 </div>
+<script type="module" src="js/private-replay.mjs"></script>
+<aside class="scope-note"><strong>What does a verified proof tell you?</strong> It certifies an upper bound on how far the whole reply deviates from the reference. A valid proof can certify a bound that exceeds the audit limit. It cannot identify the backend or guarantee correct code. <a href="compare.html#Q06">Compare this pair →</a></aside>
 <section id="research">
   <h2>One protocol across model profiles</h2>
   <p class="explain">The gateway signs every streamed delivery before the customer chooses what to audit, letting the provider schedule proof jobs off the serving path. That workflow stays fixed across deployments even when tokenization, numerical conversion, kernels, and verification keys change.</p>
   <p class="explain">I tested this separation on DeepSeek-R1-Distill-Llama-8B (50 verified deliveries across five configurations) and Qwen3-4B (two live verified requests in a separate study), each relying on an external link between the advertised model name and its weight commitment.</p>
+  <img class="protocol" loading="lazy" src="service.png" alt="Pin a profile, sign the stream, select a saved request, prove that record and verify locally.">
   <div class="findings">
     <div><h3>From vLLM to a signed record</h3><p>The gateway binds each request, model profile, and lossless SSE token frame into an Ed25519 receipt so customers can challenge a saved delivery later and verify its proof on a CPU.</p><a href="engineering.html">Trace a request through the code →</a></div>
     <div><h3>Finding a GPU mismatch</h3><p>A model can pass conversion and still disagree numerically. On Qwen3-4B, fixing how the GPU grouped neurons cut top-token disagreement with float32 from 23.27% to 0.5661% across 24,552 positions.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#model-adaptation">Inspect the numerical comparison →</a></div>
@@ -53,7 +59,7 @@ if (location.hash && !['#research','#reproduce','#main','#audits'].includes(loca
   <p class="explain">Run these checks in your browser with no account, model weights, or GPU. Each proof certifies an upper bound on deviation from the committed model. It cannot identify backend hardware or guarantee answer correctness.</p>
   <div class="examples">
     <a href="compare.html#Q06"><strong>Compare replies <span>→</span></strong>The same Python function passed its tests twice, yet only one reply met the agreed limit. Verify both proofs.</a>
-    <a href="compare.html#T07"><strong>Change the model <span>→</span></strong>In a controlled switch, a smaller model produced clean, test-passing code. Check the certified ceiling for the full reply.</a>
+    <a href="outage.html"><strong>Catch a coding bug <span>→</span></strong>Two functions return the same result. One silently changes the input. Check the original log and verify both deliveries.</a>
     <a href="remove.html"><strong>Remove a proof <span>→</span></strong>Drop the 964-byte private proof: the signature and batch proof still verify, while the individual score becomes unresolved.</a>
   </div>
   <p class="explain more"><a href="compare.html#ten">Compare ten tasks</a> · <a href="hidden.html">Verify a private count</a> · <a href="https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched">Check individual tokens in the earlier study</a></p>

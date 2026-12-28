@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Outage replay · Social preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;background:#0b3234;color:#fffcef;font:500 26px system-ui;padding:42px 56px}
+header,footer{display:flex;align-items:center;justify-content:space-between;color:#a0e4cd;font:600 21px Menlo,monospace;letter-spacing:1px}
+h1{font:normal 64px/1.03 Georgia;letter-spacing:-2px;margin:28px 0 34px}
+.row{display:grid;grid-template-columns:268px 1fr 1fr;align-items:center;border-top:1px solid #44726d;padding:12px 0;gap:22px}
+code{font:500 30px Menlo,monospace}b{color:#9ce8c6}mark{background:#ffd396;color:#102728;border-radius:5px;padding:0 3px}footer{margin-top:22px;font-size:19px}em{font-style:normal;color:#ffcd8b}
+</style>
+<header><span>FLASHPROVE-SERVE / LIANG SONG</span><span>CONTROLLED API REPLAY</span></header>
+<h1>Both returned the right answer.<br>One changed the original log.</h1>
+<div class="row"><span>Merge outages</span><strong>Original 8B</strong><strong>Smaller route</strong></div>
+<div class="row"><span>Returned</span><code>[[1,5]]</code><code>[[1,5]]</code></div>
+<div class="row"><span>Input before</span><code>[[1,3],[3,5]]</code><code>[[1,3],[3,5]]</code></div>
+<div class="row"><span>Input after</span><code>[[1,3],[3,5]]</code><code>[[1,<mark>5</mark>],[3,5]]</code></div>
+<div class="row"><span>Reply audit</span><b>Within limit</b><b><em>Over limit</em></b></div>
+<footer><span>Both signatures and proofs verify.</span><span>Try it in your browser →</span></footer>
+</html>
