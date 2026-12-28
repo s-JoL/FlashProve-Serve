@@ -16,7 +16,7 @@ A participating vLLM gateway signs the stream as it delivers a reply. Save the r
 | [Lean 4 specifications](benchmarks/lean_audit.json) | **120 theorems, zero `sorry`**, covering the split, partially shared chat prefixes, stream reconstruction and token accounting. |
 | [Adversarial and fault tests](docs/EVIDENCE.md#adversarial-and-fault-tests) | **60/60 expected outcomes** on a toy model with the provider’s signing key. The checks rejected 54 altered claims and flagged six evidence faults. No false accepts. |
 
-[Liang Song](https://s-jol.github.io/FlashProve-Serve/research.html) · Independent project. I’m looking for LLM research or research engineering roles across pre-training, post-training, agents, safety and verifiable inference. [Get in touch](mailto:sl12160010@gmail.com).
+[Liang Song](https://s-jol.github.io/FlashProve-Serve/research.html) · Independent project. I’m looking for LLM research or research engineering roles across pre-training, post-training, agents, safety and verifiable inference. [Email](mailto:sl12160010@gmail.com) · [X (@LiangSong850509)](https://x.com/LiangSong850509)
 
 ## Quick start
 
