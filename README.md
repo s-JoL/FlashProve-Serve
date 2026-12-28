@@ -1,18 +1,56 @@
 # FlashProve-Serve
 
-**Audit the LLM reply you actually received.**
+**If your AI provider switched to a smaller model, could you tell?**
 
-Your coding agent made 100 calls last night and wrote a patch that broke a test. How do you check the API reply behind that patch?
+I kept the API model name the same and switched from 8B to 1.5B. Six of ten programs still passed their tests. **None of the ten replies met the original model’s audit threshold.**
 
-FlashProve-Serve lets you pick that call after the fact. A participating vLLM gateway signs each reply as it streams. You keep the receipt and can later verify how closely the full reply followed the agreed model, without seeing the weights, system prompt or private reasoning.
+### [Check two replies in your browser →](https://s-jol.github.io/FlashProve-Serve/)
 
-**[Try it in your browser](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06)** · [Remove the private proof](https://s-jol.github.io/FlashProve-Serve/remove.html) · [Quick start](#quick-start) · [Paper](paper/main.pdf) · [中文](docs/BLOG_ZH.md)
+Both programs pass the same tests. Click **Check both replies** to see which one meets the 8B threshold. No account, GPU or model download needed.
 
-I ran the same ten coding tasks under one API model name. All ten original 8B replies met the audit threshold. On a 1.5B route, six programs passed their tests but **none of the ten replies met the 8B threshold**. Switching to 4-bit weights gave a stranger result. Nine replies met the threshold. The only one that missed it contained [the exact same Python function as the original](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06).
+## How it works
 
-[FlashProve 2](https://www.anthropic.com/research/progress-on-flashprove) supplies inference proofs and scoring. Serve splits the final check between the client and a zero-knowledge proof. Both scores in the example verify, including the contributions from hidden reasoning. The proof bounds deviation from a committed reference. It cannot identify which checkpoint ran or tell you whether the code is correct.
+A provider running FlashProve-Serve signs each reply as it streams. You save the receipt and decide later which calls to check. For each selected call, the provider proves an upper bound on how far the reply deviated from the agreed model’s predictions. You can check the proof on a laptop without seeing the weights or hidden reasoning.
 
-The client verified all 50 scores across five configurations in the H800 study. Offline verification averaged **0.71 s per reply on a Mac CPU**. You can replay [30 complete records in WebAssembly](demo/README.md).
+I built the vLLM gateway and client on [Anthropic’s FlashProve 2](https://www.anthropic.com/research/progress-on-flashprove). The demo uses my own service and recorded requests. It can’t audit an old GPT or Claude chat. The model labels come from my experiment log. The proof alone can’t tell you which weights ran.
+
+[Paper](paper/main.pdf) · [Engineering walkthrough](docs/ENGINEERING.md) · [Quick start](#quick-start) · [中文](docs/BLOG_ZH.md)
+
+[Liang Song](https://s-jol.github.io/FlashProve-Serve/research.html) · Independent project. I’m looking for LLM research or research engineering roles across pre-training, post-training, agents, safety and verifiable inference. [Email](mailto:sl12160010@gmail.com) · [X (@LiangSong850509)](https://x.com/LiangSong850509)
+
+## What I found
+
+**What about quantization?** Nine of ten 4-bit replies still met the threshold. The one that missed it contained [the same Python function, byte for byte](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06). The audit includes the reasoning and text surrounding the code.
+
+**How expensive is this?** Proving ten replies took 11.2 minutes on average on one H800. Offline verification averaged 0.71 seconds per reply on a Mac CPU. The service can generate proofs after delivery for just the calls customers select.
+
+<details>
+<summary>Compare all five configurations and see what an audit can miss</summary>
+
+### What a pass can hide
+
+On [T06](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06), two deployments returned the same working Python function. Only the BF16 reply met the full-reply limit. On [T08](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08), the 4-bit function counted Alice twice and still met the limit. [Run the program tests](demo/replay.py) to check correctness independently.
+
+I ran ten tasks per configuration on one H800 with greedy decoding and a DeepSeek-R1-Distill-Llama-8B research key. The experiment log identifies the serving paths.
+
+| Serving configuration | Tests passed | Grade worse than 1 | Over single-reply limit | Public replays |
+|---|---:|---:|---:|---:|
+| Original BF16 | 10/10 | 0/10 | 0/10 | 10 |
+| 4-bit weights (W4A16) | 9/10 | 10/10 | 1/10 | 10 |
+| Smaller-model route | 6/10 | 10/10 | 10/10 | 10 |
+| Changed system prompt | 9/10 | 9/10 | 0/10 | 0 |
+| Reasoning capped at 128 tokens | 10/10 | 6/10 | 0/10 | 0 |
+
+**All ten 4-bit replies earned weaker grades than their BF16 counterparts.** FlashProve 2’s single-reply rule accepted nine, including eight at the limit. The grades expose a shift that a pass count largely hides. A [separate float32 study](docs/EVIDENCE.md#short-answers-after-long-reasoning) shows how long reasoning can dilute a short answer’s contribution to the score.
+
+[Study records](benchmarks/h800_8k_5arm/results.json) · [Controls and limitations](docs/EVIDENCE.md#what-the-recorded-results-can-establish) · [Inspect all five shared private proofs](https://s-jol.github.io/FlashProve-Serve/blind.html) · [Replay the T01 coding bug](https://s-jol.github.io/FlashProve-Serve/outage.html)
+
+</details>
+
+<details>
+<summary>Implementation results · vLLM, GPU kernels, private reasoning and Lean</summary>
+
+The client verified all 50 scores across five configurations. You can replay [30 complete records](demo/README.md) locally.
 
 | What I built | Result |
 |---|---|
@@ -22,7 +60,22 @@ The client verified all 50 scores across five configurations in the H800 study. 
 | [Lean 4 specifications](benchmarks/lean_audit.json) | **120 theorems, zero `sorry`**, covering the split, partially shared chat prefixes, stream reconstruction and token accounting. |
 | [Adversarial and fault tests](docs/EVIDENCE.md#adversarial-and-fault-tests) | **60/60 expected outcomes** on a toy model with the provider’s signing key. The checks rejected 54 altered claims and flagged six evidence faults. No false accepts. |
 
-[Liang Song](https://s-jol.github.io/FlashProve-Serve/research.html) · Independent project. I’m looking for LLM research or research engineering roles across pre-training, post-training, agents, safety and verifiable inference. [Email](mailto:sl12160010@gmail.com) · [X (@LiangSong850509)](https://x.com/LiangSong850509)
+</details>
+
+<details>
+<summary>Follow one signed reply through the protocol</summary>
+
+### How the audit works
+
+[![One customer protocol across model profiles. The gateway signs the stream, the customer selects a saved request, the provider proves it and the customer verifies locally.](site/service.svg)](docs/ENGINEERING.md)
+
+1. **Pin a profile.** The [client](client/README.md) fixes the commitments, decoding settings, token mappings and verification keys before sending a request.
+2. **Save the stream.** The [gateway](gateway/README.md) signs the delivery, including commitments to private spans. The customer can select a saved request after delivery.
+3. **Verify locally.** Check both the FlashProve 2 batch proof and the HiddenZK proof. [Remove one proof](https://s-jol.github.io/FlashProve-Serve/remove.html) to see why a valid receipt alone leaves the score unresolved.
+
+The bound measures deviation from the pinned reference. Identifying the original backend requires separate evidence. Lengths, scores and commitments remain visible.
+
+</details>
 
 ## Quick start
 
@@ -44,34 +97,6 @@ node demo/verify.mjs              # all 30
 ```
 
 Of 30 verified replies, expect 0 over the limit for BF16, 1 for 4-bit and 10 for the smaller-model route. A Git checkout or [source ZIP](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-source.zip) can use `FL2_PROOFS` pointing to the extracted `demo/proofs` directory.
-
-## How the audit works
-
-[![One customer protocol across model profiles. The gateway signs the stream, the customer selects a saved request, the provider proves it and the customer verifies locally.](site/service.svg)](docs/ENGINEERING.md)
-
-1. **Pin a profile.** The [client](client/README.md) fixes the commitments, decoding settings, token mappings and verification keys before sending a request.
-2. **Save the stream.** The [gateway](gateway/README.md) signs the delivery, including commitments to private spans. The customer can select a saved request after delivery.
-3. **Verify locally.** Check both the FlashProve 2 batch proof and the HiddenZK proof. [Remove one proof](https://s-jol.github.io/FlashProve-Serve/remove.html) to see why a valid receipt alone leaves the score unresolved.
-
-The bound measures deviation from the pinned reference. Identifying the original backend requires separate evidence. Lengths, scores and commitments remain visible.
-
-## What a pass can hide
-
-On [T06](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06), two deployments returned the same working Python function. Only the BF16 reply met the full-reply limit. On [T08](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08), the 4-bit function counted Alice twice and still met the limit. [Run the program tests](demo/replay.py) to check correctness independently.
-
-I ran ten tasks per configuration on one H800 with greedy decoding and a DeepSeek-R1-Distill-Llama-8B research key. Proving ten replies averaged 11.2 minutes. The experiment log identifies the serving paths.
-
-| Serving configuration | Tests passed | Grade worse than 1 | Over single-reply limit | Public replays |
-|---|---:|---:|---:|---:|
-| Original BF16 | 10/10 | 0/10 | 0/10 | 10 |
-| 4-bit weights (W4A16) | 9/10 | 10/10 | 1/10 | 10 |
-| Smaller-model route | 6/10 | 10/10 | 10/10 | 10 |
-| Changed system prompt | 9/10 | 9/10 | 0/10 | 0 |
-| Reasoning capped at 128 tokens | 10/10 | 6/10 | 0/10 | 0 |
-
-**All ten 4-bit replies earned weaker grades than their BF16 counterparts.** FlashProve 2’s single-reply rule accepted nine, including eight at the limit. The grades expose a shift that a pass count largely hides. A [separate float32 study](docs/EVIDENCE.md#short-answers-after-long-reasoning) shows how long reasoning can dilute a short answer’s contribution to the score.
-
-[Study records](benchmarks/h800_8k_5arm/results.json) · [Controls and limitations](docs/EVIDENCE.md#what-the-recorded-results-can-establish) · [Inspect all five shared private proofs](https://s-jol.github.io/FlashProve-Serve/blind.html) · [Replay the T01 coding bug](https://s-jol.github.io/FlashProve-Serve/outage.html)
 
 ## Read further
 

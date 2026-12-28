@@ -7,7 +7,7 @@ import shutil
 ROOT = Path(__file__).resolve().parent
 BASE = "https://s-jol.github.io/FlashProve-Serve/"
 RELEASE = "https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/"
-CARDS = {"index": "remove_proof.png", "research": "service.png", "outage": "outage.png"}
+CARDS = {"index": "model_swap.png", "research": "service.png", "outage": "outage.png"}
 
 
 def metadata(text, name):
@@ -46,9 +46,9 @@ def build(target):
                                 'Your API still names the same model. What can you check? In this controlled experiment, the provider changed the route or weight precision.')
         if text != old:
             item.write_text(text)
-    for name in ["incident", "outage-log", "outage", "share"]:
+    for name in ["incident", "outage-log", "outage", "share", "home-audit"]:
         shutil.copyfile(ROOT.parent / "demo" / "js" / (name + ".mjs"), target / "js" / (name + ".mjs"))
-    for name in ["site.css", "outage.png"]:
+    for name in ["site.css", "outage.png", "model_swap.png"]:
         shutil.copyfile(ROOT / name, target / name)
 
 
