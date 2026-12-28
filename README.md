@@ -2,15 +2,21 @@
 
 **Audit the LLM reply you actually received.**
 
-A participating vLLM gateway signs the stream as it delivers a reply. Save the receipt, choose a request later and verify the full reply against a model commitment on your CPU. The provider can keep the system prompt and reasoning tokens private.
+Your coding agent made 100 calls last night and wrote a patch that broke a test. How do you check the API reply behind that patch?
 
-[**Verify a saved reply**](https://s-jol.github.io/FlashProve-Serve/remove.html) · [Compare two deployments](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) · [Quick start](#quick-start) · [Paper](paper/main.pdf) · [中文](docs/BLOG_ZH.md)
+FlashProve-Serve lets you pick that call after the fact. A participating vLLM gateway signs each reply as it streams. You keep the receipt and can later verify how closely the full reply followed the agreed model, without seeing the weights, system prompt or private reasoning.
 
-[FlashProve 2](https://www.anthropic.com/research/progress-on-flashprove) supplies inference proofs and scoring. Serve splits its final check between the customer and a zero-knowledge proof so the customer can verify a deviation bound without the private tokens. In a five-configuration 8B study, the client **verified the scores of all 50 signed replies**. Offline verification averaged **0.71 s per reply on a Mac CPU**. You can replay [30 complete records in WebAssembly](demo/README.md).
+**[Try it in your browser](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06)** · [Remove the private proof](https://s-jol.github.io/FlashProve-Serve/remove.html) · [Quick start](#quick-start) · [Paper](paper/main.pdf) · [中文](docs/BLOG_ZH.md)
+
+I ran the same ten coding tasks under one API model name. All ten original 8B replies met the audit threshold. On a 1.5B route, six programs passed their tests but **none of the ten replies met the 8B threshold**. Switching to 4-bit weights gave a stranger result. Nine replies met the threshold. The only one that missed it contained [the exact same Python function as the original](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06).
+
+[FlashProve 2](https://www.anthropic.com/research/progress-on-flashprove) supplies inference proofs and scoring. Serve splits the final check between the client and a zero-knowledge proof. Both scores in the example verify, including the contributions from hidden reasoning. The proof bounds deviation from a committed reference. It cannot identify which checkpoint ran or tell you whether the code is correct.
+
+The client verified all 50 scores across five configurations in the H800 study. Offline verification averaged **0.71 s per reply on a Mac CPU**. You can replay [30 complete records in WebAssembly](demo/README.md).
 
 | What I built | Result |
 |---|---|
-| [vLLM gateway and Triton sampler](gateway/vllm_noise/README.md) | **99.5% of native generated-token throughput** at concurrency 64, counting hidden tokens. [Serving only](docs/EVIDENCE.md#what-the-recorded-results-can-establish), with a 256-token cap. |
+| [vLLM gateway and Triton sampler](gateway/vllm_noise/README.md) | **99.5% of native generated-token throughput** at concurrency 64, including hidden tokens. Only 1 of 1,024 gateway calls logged a first reply token event at the 256-token cap. [Serving and longer-run measurements](docs/EVIDENCE.md#what-the-recorded-results-can-establish). Proving ran separately. |
 | [LinearSplit](docs/ENGINEERING.md#2-linearsplit-moves-the-vocabulary-scan-out-of-the-private-proof) | Sampling noise costs **1 BLAKE2b compression instead of 8,016** per hidden sampled token inside the zkVM. The CPU scans the 128,256-entry vocabulary. [Two sampled 8B chats](docs/EVIDENCE.md#sampled-8b-chats) verified across 48 turns. |
 | [Qwen3-4B GPU conversion](docs/EVIDENCE.md#model-adaptation) | Grouping neurons by scale cut top-token disagreement with float32 from **23.27% to 0.5661%** over 24,552 positions. Two live requests verified. |
 | [Lean 4 specifications](benchmarks/lean_audit.json) | **120 theorems, zero `sorry`**, covering the split, partially shared chat prefixes, stream reconstruction and token accounting. |
