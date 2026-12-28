@@ -1,5 +1,7 @@
 # Verify the private part of a reply
 
+This verifier checks one component of a [customer audit](../../client/README.md). The client also checks the signed delivery and the batch proof against the selected model profile.
+
 This build reads the single-request private record. For a multi-turn audit, check that your verifier understands the version 2 span list and that you have the matching program key. The [client instructions](../../client/README.md) describe the difference.
 
 The `fl2hz` command is the customer’s verifier for [HiddenZK](../PROTOCOL.md). It reconstructs the public inputs from the customer’s record, then verifies the PLONK proof with SP1 and the program key in [PINS.json](../PINS.json).

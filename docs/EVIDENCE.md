@@ -1,5 +1,7 @@
 # FlashProve-Serve design and evidence
 
+The central question is whether one customer protocol can check deliveries across model deployments. [Deployment choices](#deployment-choices) connect the gateway to the client. [Model adaptation](#model-adaptation) distinguishes conversion tests from verified requests. [Coverage](#project-goals-and-current-coverage) describes what remains to be demonstrated.
+
 **Start with the evidence you want to inspect.** The [five-configuration study](../benchmarks/h800_8k_5arm/results.json) reports 50 verified scores. The [offline exercise](../demo/README.md) checks 30 complete records from three configurations. The [other two configurations](https://s-jol.github.io/FlashProve-Serve/blind.html) expose their private proofs and recorded scores. The multi-turn and Qwen measurements come from separate runs.
 
 The study logs name the model routes and the test runner supplies the program outcomes. A proof authenticates the score against the chosen reference. Whether the score meets a policy and whether the answer solves the task are separate questions.

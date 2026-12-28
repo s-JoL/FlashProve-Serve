@@ -1,12 +1,12 @@
-# Verify a signed API reply
+# Audit a recorded API delivery
 
-[Verify the private token count](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [Remove a proof](https://s-jol.github.io/FlashProve-Serve/remove.html) · [Compare models](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06)
+[Compare two signed replies](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) · [Inspect ten tasks](https://s-jol.github.io/FlashProve-Serve/compare.html#ten) · [Check a private count](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [Remove a proof](https://s-jol.github.io/FlashProve-Serve/remove.html)
 
-Each link opens a fresh check in your browser. The page first shows the counts the provider signed. Run the verifier to check them against the proofs.
+The same customer workflow applies across model profiles. These examples replay saved evidence from the 8B study. The [system guide](https://s-jol.github.io/FlashProve-Serve/engineering.html) explains the service, model-specific setup and checks. Run the browser verifier to distinguish what the provider signed from what the proofs establish.
 
 ## Verify the 30 recorded replies offline
 
-Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
+Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
 
 ```sh
 node demo/verify.mjs T06 T08   # two tasks, three configurations each

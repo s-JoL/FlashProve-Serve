@@ -1,5 +1,7 @@
 # Run a CPU audit with a toy model
 
+This small example isolates private verification. For the complete delivery workflow, [replay the signed API records](../../demo/README.md).
+
 This example uses the unmodified FlashProve 2 prover and a verifier with [patch 0002](../../patches/flashprove2/README.md). The model uses the DeepSeek-R1 vocabulary and produces a scripted reply. Its key provides only about 12 bits of soundness in the upstream audit. The verifier marks successful checks `TOY UNCERTIFIED`.
 
 Use x86-64 Linux with AVX2 and 18 GB of free memory. Follow the upstream CPU build instructions for version 0.20.0 (g++ 13, Make, PyTorch and the pinned Rust toolchain).

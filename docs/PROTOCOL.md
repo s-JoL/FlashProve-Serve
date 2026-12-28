@@ -1,7 +1,8 @@
-# How a hidden token gets proved and billed
+# From a signed API delivery to a verified score
 
-This page follows one request from the customer's question to a checked invoice, and says why each step is there. The bytes on the wire are fixed
-in [hidden-zk/PROTOCOL.md](../hidden-zk/PROTOCOL.md), and that file wins wherever the two differ. The reference implementation is FlashProve 2 v0.20.0 (commit `c0b90132`).
+Before delivery the customer pins the model profile and verification material. The gateway signs the streamed reply. The customer retains that record, chooses whether to audit it, then checks the provider’s proof locally. These steps are shared across supported models. [Adapting a profile](EVIDENCE.md#model-adaptation) can change how tokens and numerical operations are represented.
+
+[Follow a single request](#3-one-request) or start below with the scoring equation. This example includes private tokens and a billing check. The [wire specification](../hidden-zk/PROTOCOL.md) defines the byte format for the private proof. The reference implementation is FlashProve 2 v0.20.0 (commit `c0b90132`).
 
 ## 1. The problem in one equation
 

@@ -1,5 +1,7 @@
 # Prove the private part of a reply
 
+The [gateway](../../gateway/README.md) can schedule this step after the customer selects a delivery for audit. Its proof covers the private terms of the model check.
+
 The `hidden-prover` tool takes a compiled guest program (ELF) and its private input file (`.hzin`). It produces a 964-byte PLONK proof. This proof accompanies the FlashProve 2 batch proofs.
 
 The GPU runs SP1’s core, compression, shrink and wrap stages. The CPU generates the final proof using gnark’s statistical zero-knowledge option. Our [patch](patches/gnark_stat_zk.patch) enables that option in the SP1 6.10.0 wrapper used here.

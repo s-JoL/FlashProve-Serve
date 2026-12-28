@@ -1,4 +1,12 @@
-# The same Python code, two different audit results
+# Did you get the model you paid for?
+
+Yesterday’s reply may have come from a different deployment than today’s. Repeating the prompt gives you a new observation. How do you check what the provider delivered the first time?
+
+I built **FlashProve-Serve** as verifiable inference infrastructure for LLM APIs. A gateway signs streamed replies. Customers keep their records, choose which ones to challenge later and verify the evidence on their own machines. The protocol stays the same when the model changes. Each deployment needs a profile that specifies its model commitment, tokenization, decoding rules and verification keys.
+
+I tested the workflow with DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. [Follow the implementation](https://s-jol.github.io/FlashProve-Serve/engineering.html) or [run a recorded audit](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06). The check measures agreement with the reference model. A reply alone cannot identify which backend ran.
+
+## The same Python code, two different audit results
 
 I tried two ways to downgrade my API on the same ten coding tasks. All ten replies from the smaller model exceeded the original model’s audit limit. Quantizing the weights to four bits weakened all ten grades, but only one reply crossed the limit. All ten original replies met the limit.
 

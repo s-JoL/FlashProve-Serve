@@ -1,5 +1,7 @@
 # Adapt FlashProve 2 for serving and verification
 
+The [customer workflow](../../client/README.md) stays the same when the provider changes models. These patches address integration and verification requirements of the underlying engine. See the [tested configurations](../../docs/EVIDENCE.md#model-adaptation).
+
 These patches target [FlashProve 2 version 0.20.0](https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69). Start at the FlashProve-Serve repository root. Set `UPSTREAM` to a clean checkout and `PATCHED` to a separate copy at the same revision. The commands below check all three patches before applying them to the second copy.
 
 ```sh

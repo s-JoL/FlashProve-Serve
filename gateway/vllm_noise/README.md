@@ -1,5 +1,7 @@
 # Reproduce FlashProve 2 sampling in vLLM
 
+This optional sampling component aligns generation with the agreed model profile. The [gateway](../README.md) handles the signed delivery and audit workflow.
+
 A logits processor for vLLM 0.35 that picks each token exactly as FlashProve 2 scores it: the first maximum of `floor(logit·1024) + N(t, v)`.
 `fl2_noise/processor.py` states the rule and the rounding, `kernel.py` hashes (BLAKE2b-512) and adds the noise in one Triton kernel for the whole batch.
 

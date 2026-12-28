@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlashProve-Serve · Verifiable inference for LLM APIs</title>
-<meta name="description" content="Verify the count of 572 private reasoning tokens and check a signed reply against a committed model without reading the reasoning.">
+<title>FlashProve-Serve · Verifiable inference infrastructure for LLM APIs</title>
+<meta name="description" content="Verifiable inference infrastructure for LLM APIs. Use one customer audit protocol across model profiles to check signed replies after delivery.">
 <link rel="stylesheet" href="site.css">
 <script>
 // Older links to individual tasks and sections belong to the comparison.
-if (location.hash && !['#research','#reproduce','#main'].includes(location.hash))
+if (location.hash && !['#research','#reproduce','#main','#audits'].includes(location.hash))
   location.replace('compare.html' + location.search + location.hash);
 </script>
 </head>
@@ -18,52 +18,53 @@ if (location.hash && !['#research','#reproduce','#main'].includes(location.hash)
 <div class="intro-grid">
   <div>
     <p class="eyebrow">Independent research by <a href="mailto:sl12160010@gmail.com">Liang Song</a></p>
-    <h1>Verifiable inference<br>for LLM APIs</h1>
-    <p class="pitch">Can you check yesterday’s reply?</p>
-    <p>My API reported 636 reply tokens. Only 64 were public. Verify the count of the other 572 and check the full reply against the agreed model without reading the private reasoning.</p>
-    <div class="actions"><a class="cta" href="hidden.html">Verify the count <span>→</span></a><a href="paper.pdf">Read the paper ↗</a></div>
+    <h1>Verifiable inference infrastructure<br>for LLM APIs</h1>
+    <p class="pitch">Did you get the model you paid for?</p>
+    <p>Repeating yesterday’s prompt tests the service you get today. FlashProve-Serve lets you check the reply you actually received against the model agreed on before the call.</p>
+    <p>Providers can change models without changing how customers audit a delivery. Each deployment supplies its own model profile.</p>
+    <div class="actions"><a class="cta" href="compare.html#Q06">Run an audit <span>→</span></a><a href="paper.pdf">Read the paper ↗</a></div>
   </div>
-  <a class="receipt" href="hidden.html" aria-label="Open the recorded reply with 64 public and 572 private tokens">
-    <div class="slip"><span>Signed reply</span><span>Version sorting · 4-bit</span></div>
-    <div class="count"><b>636</b> reply tokens</div>
-    <svg viewBox="0 0 530 144" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <defs><pattern id="ticks" patternUnits="userSpaceOnUse" width="10" height="12"><rect width="6.5" height="8" rx="1" fill="white"/></pattern>
-      <mask id="grid"><rect width="530" height="144" fill="url(#ticks)"/></mask></defs>
-      <g mask="url(#grid)"><path fill="#84dcc4" d="M0 0h530v12H110v12H0z"/><path fill="#f7cd87" d="M110 12h420v132H0V24h110z"/></g>
-    </svg>
-    <div class="legend"><span>64 public</span><span>572 private</span></div>
-    <div class="question">Can you verify the hidden count without seeing the reasoning? <span>↗</span></div>
+  <a class="receipt" href="engineering.html" aria-label="Explore the shared audit protocol and model-specific setup">
+    <div class="slip"><span>One audit protocol</span><span>Two tested models</span></div>
+    <div class="models"><span>R1 Distill Llama 8B</span><span>Qwen3 4B</span></div>
+    <ol class="stages">
+      <li><strong>Pin a model profile</strong><small>Customer</small></li>
+      <li><strong>Sign the streamed reply</strong><small>Gateway</small></li>
+      <li><strong>Select a saved request</strong><small>Customer</small></li>
+      <li><strong>Prove the selected record</strong><small>Provider</small></li>
+      <li><strong>Verify locally</strong><small>Customer</small></li>
+    </ol>
+    <div class="question">Follow a request through the system <span>↗</span></div>
   </a>
 </div>
-<div class="paths">
-  <h2>Try the audits</h2>
-  <p>Run the checks locally in your browser using recorded proofs. No account, GPU or model weights required.</p>
-  <div class="examples">
-    <a href="hidden.html"><strong>Check the count <span>→</span></strong>Only 64 tokens were public. Verify the total and the score for all 636.</a>
-    <a href="remove.html"><strong>Remove a proof <span>→</span></strong>The signature still verifies. See which claims you can no longer check.</a>
-    <a href="compare.html"><strong>Compare models <span>→</span></strong>Two replies contain identical Python code. Why does only one cross the limit?</a>
-  </div>
-</div>
 <section id="research">
-  <h2>What the audit establishes</h2>
-  <p class="explain">The provider signs the stream before you choose what to audit. You can check the token counts and a bound on how far the full reply deviates from the agreed model’s choices. In this example the count checks out, but the bound exceeds the limit.</p>
-  <p class="explain">The provider has to participate from the start. A transcript alone cannot establish which model ran or whether an answer is correct.</p>
+  <h2>What changes with the model?</h2>
+  <p class="explain">The gateway signs each delivery before the customer chooses which requests to audit. The provider can prove them later. This workflow stays the same across deployments. Tokenization, numerical conversion, kernels and verification keys can all change.</p>
+  <p class="explain">I tested that separation with DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. The 8B study verified 50 deliveries across five configurations. Two live Qwen requests verified in a separate study. Each required a trusted link between the advertised model and its commitment.</p>
   <div class="findings">
-    <div><h3>From the API to a proof</h3><p>A gateway in front of vLLM signs the request and response. The customer saves the record and can challenge it after delivery. The provider can schedule proof generation separately.</p><a href="https://github.com/s-JoL/FlashProve-Serve/tree/main/gateway">Inspect the gateway →</a></div>
-    <div><h3>Keeping tokens private</h3><p>The largest sum in FlashProve 2’s sampling check uses only public inputs. I split the equation so the client can scan the vocabulary even for hidden tokens. The provider proves the private part. I checked the identity in Lean.</p><a href="engineering.html">Follow the equation through the code →</a></div>
-    <div><h3>Reusing conversation history</h3><p>Chat templates can drop old reasoning. Reusing the surviving prefix cut warm FlashProve 2 proving time from 166.4 to 59.7 seconds in one 32-turn chat. This excludes serving and the private proof. Startup reversed the gain at 16 turns.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#prefix-sharing-and-the-historical-experiments">See both timing comparisons →</a></div>
-    <div><h3>When a single token matters</h3><p>In a separate study, 11 of 13 edited replies passed the whole-reply rule. A check at a specific position certified a different token choice in all 11. Local disagreements also occurred in untreated replies.</p><a href="https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched">Examine the 58 receipts →</a></div>
-    <div><h3>What a pass can hide</h3><p>Quantizing the weights to four bits weakened all ten grades. Only one reply crossed the limit. Its code passed the tests. Another reply failed a test but stayed within the limit.</p><a href="compare.html#ten">Compare all ten tasks →</a></div>
-    <div><h3>Finding a GPU mismatch</h3><p>In a separate Qwen3-4B study, correcting how the GPU grouped neurons reduced top-token disagreement with a float32 reference from 23.27% to 0.5661% on the same 24,552 positions.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#model-adaptation">Inspect the numerical comparison →</a></div>
+    <div><h3>From vLLM to a signed record</h3><p>How do you check a reply when the service has changed since the call? The gateway binds the request, profile and stream together. A customer can challenge a saved reply later and verify the proof on a CPU.</p><a href="engineering.html">Trace a request through the code →</a></div>
+    <div><h3>Finding a GPU mismatch</h3><p>A model can pass conversion and still disagree numerically. In the Qwen study, correcting how the GPU grouped neurons reduced top-token disagreement with float32 from 23.27% to 0.5661% on the same 24,552 positions.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#model-adaptation">Inspect the numerical comparison →</a></div>
+    <div><h3>Reusing conversation history</h3><p>Some chat templates drop earlier reasoning. Reusing the surviving prefix cut warm FlashProve 2 proving time from 166.4 to 59.7 seconds in one 32-turn chat. This excludes serving and the private proof. Startup reversed the gain at 16 turns.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#prefix-sharing-and-the-historical-experiments">See both timing comparisons →</a></div>
+    <div><h3>Checking private reasoning</h3><p>The largest sum in FlashProve 2’s sampling check uses only public inputs. I split the equation so the client can scan the vocabulary while the provider proves the private terms. I formalized the identity in Lean.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/ENGINEERING.md#2-linearsplit-moves-the-vocabulary-scan-out-of-the-private-proof">Read the derivation →</a></div>
   </div>
 </section>
+<div class="paths" id="audits">
+  <h2>Try three recorded audits</h2>
+  <p class="explain">Run these checks in your browser without an account, model weights or GPU. A proof bounds how closely the reply agrees with the committed model. It cannot identify which hardware served the request or guarantee a correct answer.</p>
+  <div class="examples">
+    <a href="compare.html#Q06"><strong>Compare replies <span>→</span></strong>The same Python function passed its tests twice. Only one reply met the agreed limit. Check both proofs.</a>
+    <a href="compare.html#T07"><strong>Change the model <span>→</span></strong>In a controlled experiment, a smaller model produced working code. How well did the reply match the original 8B reference?</a>
+    <a href="remove.html"><strong>Remove a proof <span>→</span></strong>A signature still verifies. See why the private count and the full score become unresolved.</a>
+  </div>
+  <p class="explain more"><a href="compare.html#ten">Compare ten tasks</a> · <a href="hidden.html">Verify a private count</a> · <a href="demo/comparison/index.html#matched">Check individual tokens in the earlier study</a></p>
+</div>
 <section id="reproduce">
   <h2>Reproduce the results</h2>
-  <p class="explain">We verified replies against DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. In the 8B study, we audited 50 replies across five configurations. Proving ten replies took 11.2 minutes on average. Offline verification averaged 0.71 seconds per reply on a CPU.</p>
+  <p class="explain">In the 50-reply study on one H800, the provider used greedy decoding and a research key. Proving ten replies took 11.2 minutes on average. Offline verification averaged 0.71 seconds per reply on a CPU.</p>
   <p class="explain">The replay archive contains 30 of those replies, covering the original, 4-bit and smaller models. Extract it, enter the FlashProve-Serve directory and run the command below with Node.js 22.12 or later.</p>
   <pre><code>node demo/verify.mjs</code></pre>
   <div class="actions"><a class="cta" href="replay.zip">Download replay · 239 MB ↓</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md">All studies and limitations ↗</a></div>
-  <p class="explain"><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/paper/README.md">Paper source and citation guide</a> · <a href="https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0.1">Release v2.0.1</a> · <a href="https://arxiv.org/abs/2611.33741v2">Earlier FlashProve-Next paper</a></p>
+  <p class="explain"><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/paper/README.md">Paper source and citation guide</a> · <a href="https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0.2">Release v2.0.2</a> · <a href="https://arxiv.org/abs/2611.33741v2">Earlier FlashProve-Next paper</a></p>
 </section>
 </main>
 <!-- colophon -->

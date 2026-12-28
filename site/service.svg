@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="608" viewBox="0 0 1200 608" role="img" aria-labelledby="title desc">
+<title id="title">FlashProve-Serve · Verifiable inference infrastructure</title>
+<desc id="desc">Each model has its own profile. A shared gateway signs the stream. After delivery the customer selects a record, the provider proves it, and the customer verifies the result locally.</desc>
+<rect width="1200" height="608" rx="18" fill="#0a3333"/>
+<g font-family="Arial, sans-serif" fill="#fbfbf3">
+<g transform="translate(57 44) skewX(-15)"><rect width="9" height="28" fill="#6ce0bb"/><rect x="14" width="9" height="28" fill="#99e5cf"/><rect x="28" width="9" height="28" fill="#d3f2ce"/></g>
+<text x="109" y="68" font-size="31" font-weight="bold">FlashProve-Serve</text>
+<text x="1140" y="66" fill="#94d8c5" font-size="24" text-anchor="end">Verifiable inference infrastructure</text>
+<text x="53" y="150" font-family="Georgia, serif" font-size="60">Serve now. Audit the original reply later.</text>
+<path d="M56 188 H1144 M431 216 V550" stroke="#396160" stroke-width="2"/>
+<g font-family="Menlo, monospace" fill="#8be1c4" font-size="18">
+<text x="56" y="239">PER MODEL</text><text x="478" y="239">ONE AUDIT PROTOCOL</text></g>
+<g fill="#164848"><rect x="56" y="269" width="333" height="72" rx="9"/><rect x="56" y="353" width="333" height="72" rx="9"/></g>
+<g font-size="24" font-weight="bold"><text x="78" y="314">R1 Distill Llama 8B</text><text x="78" y="398">Qwen3 4B</text></g>
+<g fill="none" stroke="#8be1c4" stroke-width="2.5"><path d="M346 304 h19 m-8 -8 8 8 -8 8 M346 388 h19 m-8 -8 8 8 -8 8"/></g>
+<g font-size="22" fill="#c3deda"><text x="56" y="471">Pin the model commitment,</text><text x="56" y="502">tokenizer, decoding rules</text><text x="56" y="533">and verification keys.</text></g>
+<g stroke-width="2" stroke="#588681"><path d="M500 292V511"/></g>
+<g fill="#0a3333" stroke="#8be1c4" stroke-width="2.6"><circle cx="500" cy="292" r="18"/><circle cx="500" cy="365" r="18"/><circle cx="500" cy="438" r="18"/><circle cx="500" cy="511" r="18" fill="#8be1c4"/></g>
+<g fill="#8be1c4"><circle cx="500" cy="292" r="5"/><circle cx="500" cy="365" r="5"/><circle cx="500" cy="438" r="5"/></g>
+<path fill="none" d="M491 511l6 6 12 -13" stroke-width="3" stroke="#0a3333"/>
+<g font-size="26" font-weight="bold">
+<text x="544" y="301">Sign the streamed reply</text>
+<text x="544" y="374">Select a saved request</text>
+<text x="544" y="447">Prove the selected record</text>
+<text x="544" y="520">Verify locally</text></g>
+<g font-size="21" text-anchor="end">
+<g fill="#f4ce91"><text x="1140" y="299">Gateway</text><text x="1140" y="445">Provider</text></g>
+<g fill="#9be5ce"><text x="1140" y="372">Customer</text><text x="1140" y="518">Customer</text></g></g>
+</g></svg>

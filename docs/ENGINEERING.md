@@ -1,8 +1,24 @@
-# How to audit 636 reply tokens when you only see 64
+# How to audit an LLM API across model deployments
 
 **Liang Song** · [Contact](mailto:sl12160010@gmail.com) · [Paper](../paper/main.pdf) · [Run locally](../README.md#quick-start)
 
-FlashProve 2 asks the client to finish a check over every token. A reasoning API may keep most of them private. I split the final check between a client that sees only the public record and a provider that proves its private contribution. [Verify the count](https://s-jol.github.io/FlashProve-Serve/hidden.html) or [remove the proof](https://s-jol.github.io/FlashProve-Serve/remove.html) in a browser.
+A provider can change the checkpoint or serving configuration between two requests. A customer who kept yesterday’s reply needs evidence tied to yesterday’s deployment. I built FlashProve-Serve to separate that audit protocol from the model it checks.
+
+![Model profiles feed the same customer audit workflow.](../site/service.svg)
+
+## The interface between the model and the service
+
+**Before the call**, the provider publishes a [model profile](https://github.com/s-JoL/FlashProve-Serve/blob/main/client/fl2serve_client/profile.py). The client pins the commitment, tokenizer, decoding rules and verification material. Establishing which weights the commitment represents requires an independent source.
+
+**During the call**, the [vLLM gateway](https://github.com/s-JoL/FlashProve-Serve/tree/main/gateway) signs the request and streamed delivery. The customer keeps the record. Proof generation can run on a separate schedule.
+
+**After delivery**, the [client](https://github.com/s-JoL/FlashProve-Serve/tree/main/client) selects a retained request, reconstructs the public statement and verifies the evidence locally. A missing proof leaves an unresolved audit. A valid proof can also show that the bound on deviation exceeds the agreed limit.
+
+## What it took to change models
+
+I used the same customer workflow for DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. The reference implementation and keys differ. In the R1 study I had to reconcile token IDs across the checkpoint and the prepared key. On Qwen, fixing how the GPU grouped neurons reduced top-token disagreement with float32 from **23.27% to 0.5661%** on the same 24,552 positions. Two live Qwen requests verified. [Review the conversion tests and their limits](https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#model-adaptation).
+
+## A worked example from the 8B study
 
 My API returned the same Python function before and after 4-bit quantization. [Compare the version sorters (task 6)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06). The two fenced blocks match byte for byte. The explanations differ. The original reply contained 1,432 hidden reasoning tokens and the 4-bit reply contained 572. Each proof covers its own complete sequence.
 
