@@ -119,6 +119,20 @@ def specs(workload):
     return [spec for spec, row in PROVER.items() if all(row[key(positions)] for positions, _, _ in WORKLOADS[workload])]
 
 
+def agent_sensitivity(zk, stage1, rate, saved, fill, turns_per_proof):
+    """Scenario only. Scale FL2 work saved by sharing and charge unused slot capacity.
+
+    The effective HiddenZK batch is separate from FL2 occupancy. Never infer
+    either parameter from the unrelated 32-turn Blackwell timing sample.
+    """
+    if not (0 <= saved < 1 and 0 < fill <= 1 and 0 <= rate <= 1 and turns_per_proof > 0):
+        raise ValueError("invalid sharing, occupancy, audit rate or proof batch")
+    baseline = "counted, 30 turns from 22K"
+    flat = overhead("agent", baseline, "fastest", rate)
+    hidden = rate * zk.seconds("agent", turns_per_proof) / serve_seconds("agent", baseline)
+    return stage1 + flat * (1 - saved) / fill + hidden
+
+
 def build(execute, bench, live, requests=(16, 64, 256), speeds=(0.5, 1.0, 2.0)):
     zk, stage1, rows = HiddenZK(execute, bench), stage_one(live), []
     for workload in WORKLOADS:
@@ -147,6 +161,13 @@ def build(execute, bench, live, requests=(16, 64, 256), speeds=(0.5, 1.0, 2.0)):
                         "audited_requests_fill_fl2_batches": True, "cpu_phases_of_the_wrap": "run beside the next proof and are not counted as GPU time"},
         },
         "workloads": {name: {"turns": len(turns), "positions_system_thinking": [turns[0], turns[-1]]} for name, turns in WORKLOADS.items()},
+        "agent_sensitivity": [
+            {"tag": "assumed scenario", "audit_rate": rate, "fl2_work_saved": saved,
+             "fl2_slot_occupancy": fill, "turns_per_hidden_proof": turns,
+             "extra_gpu_fraction": agent_sensitivity(zk, stage1, rate, saved, fill, turns)}
+            for rate in (0.01, 0.05) for saved in (0.0, 0.5) for fill in (1.0, 0.5, 0.25)
+            for turns in (30, 64)
+        ],
         "rows": rows,
     }
 

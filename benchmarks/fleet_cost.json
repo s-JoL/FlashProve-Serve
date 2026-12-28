@@ -171,6 +171,200 @@
    ]
   }
  },
+ "agent_sensitivity": [
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 1.0,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 0.6143005662912475
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 1.0,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 0.6133658002938862
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 0.5,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 1.2143005662912474
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 0.5,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 1.213365800293886
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 0.25,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 2.414300566291247
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 0.25,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 2.413365800293886
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 1.0,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 0.3143005662912475
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 1.0,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 0.3133658002938862
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 0.5,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 0.6143005662912475
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 0.5,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 0.6133658002938862
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 0.25,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 1.2143005662912474
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.01,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 0.25,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 1.213365800293886
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 1.0,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 3.0517174469917334
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 1.0,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 3.047043617004927
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 0.5,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 6.051717446991733
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 0.5,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 6.047043617004927
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 0.25,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 12.051717446991733
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.0,
+   "fl2_slot_occupancy": 0.25,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 12.047043617004928
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 1.0,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 1.5517174469917332
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 1.0,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 1.5470436170049267
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 0.5,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 3.0517174469917334
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 0.5,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 3.047043617004927
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 0.25,
+   "turns_per_hidden_proof": 30,
+   "extra_gpu_fraction": 6.051717446991733
+  },
+  {
+   "tag": "assumed scenario",
+   "audit_rate": 0.05,
+   "fl2_work_saved": 0.5,
+   "fl2_slot_occupancy": 0.25,
+   "turns_per_hidden_proof": 64,
+   "extra_gpu_fraction": 6.047043617004927
+  }
+ ],
  "rows": [
   {
    "workload": "1K",

@@ -2,6 +2,7 @@
 
 import json
 import math
+from statistics import median
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -124,7 +125,16 @@ def main():
         assert row["req_id"] == pair[arm]["id"] and row["unit_test_passed"]
     blocks = [pair[a]["text"].split("```python")[1].split("```")[0] for a in ("reference", "quantized")]
     assert blocks[0] == blocks[1] and pair["reference"]["text"] != pair["quantized"]["text"]
+    visible = gw["ttft_visible"]["c64"]["gateway"]["itl_visible"]
+    scenarios = sorted((r for r in fleet["agent_sensitivity"] if r["audit_rate"] == 0.01
+                        and r["fl2_work_saved"] == 0.5 and r["turns_per_hidden_proof"] == 30),
+                       key=lambda r: -r["fl2_slot_occupancy"])
+    assert [r["fl2_slot_occupancy"] for r in scenarios] == [1, 0.5, 0.25]
     facts = {
+        "VisibleGaps": f"{visible['count']:,}",
+        "VisibleMedian": f"{visible['p50_ms']:.2f}",
+        "VisibleTail": f"{visible['p95_ms']:.2f}",
+        "IsolatedAgent": ", ".join(f"{100*r['extra_gpu_fraction']:.1f}\\%" for r in scenarios),
         "AuditN": str(len(ref)),
         "AuditBase": str(sum(r["grade_a"] < 6 for r in ref)),
         "AuditSwap": str(sum(r["grade_a"] < 6 for r in swapped)),
@@ -283,9 +293,9 @@ def main():
 
     # Table 3: HiddenZK Scaling & Batch Amortization
     hz_rows = [
-        r"\begin{tabular}{@{}lrrrrrrr@{}}",
+        r"\begin{tabular}{@{}lrrrrrrrr@{}}",
         r"\toprule",
-        r"Case & N & Sys. & Think & $T_{256}$ & GPU & CPU & Total/N \\",
+        r"Case & N & Sys. & Think & $T_{256}$ & Runs & GPU & CPU wrap & Total/N \\",
         r"\midrule",
     ]
     want_cases = [
@@ -300,16 +310,22 @@ def main():
         ("many32x1000_T179", "32-req batch"),
         ("many100x1000_T179", "100-req batch"),
     ]
-    runs_by_case = {}
-    for r in gpu["runs"]:
-        runs_by_case.setdefault(r["case"], r)
+    def timing(values, digits=1):
+        center = f"{median(values):.{digits}f}"
+        if len(values) == 1:
+            return center
+        return f"{center} [{min(values):.{digits}f}--{max(values):.{digits}f}]"
+
     for cname, label in want_cases:
-        r = runs_by_case[cname]
-        sec = r["seconds"]
+        runs = [run for run in gpu["runs"] if run["case"] == cname]
+        assert len({run["input_sha256"] for run in runs}) == 1
+        r = runs[0]
         reqs = r["requests"]
+        times = [run["seconds"] for run in runs]
         hz_rows.append(
             f"{label} & {reqs} & {r['hidden_system']:,} & {r['hidden_think']:,} & {r['temperature_256ths']} & "
-            f"{sec['gpu']:.1f} & {sec['plonk']:.1f} & {sec['proving']/reqs:.2f} \\\\"
+            f"{len(runs)} & {timing([t['gpu'] for t in times])} & {timing([t['plonk'] for t in times])} & "
+            f"{timing([t['proving'] / reqs for t in times], 2)} \\\\"
         )
     hz_rows += [r"\bottomrule", r"\end{tabular}"]
     (GEN / "tab_hiddenzk_scaling.tex").write_text("\n".join(hz_rows) + "\n")

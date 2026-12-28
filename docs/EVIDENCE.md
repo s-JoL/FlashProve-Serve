@@ -11,7 +11,9 @@ The study logs name the model routes and the test runner supplies the program ou
 - The [five-condition study](../benchmarks/h800_8k_5arm/results.json) records the substituted route as 1.5B. The [proxy](../eval/nerf_proxy.py) calls this mode `swap_3b`, accepts a `model_3b` override, applies the other server's chat template, limits generation to 4,096 tokens, re-encodes the response and filters special tokens. The exact launch override and checkpoint revision are absent. The original 8B control skipped this conversion. A matched control would send that same 8B model through the proxy with the same template, budget and token filtering, recording both checkpoints and the token IDs before and after conversion. The proof scores the sequence against the committed 8B reference. It cannot attest the route or isolate parameter count.
 - The control named `unpinned_sys_commit` in [offline evaluation](../eval/verify_offline.py) changes the client profile. Ten such checks and ten cross-order swaps were unresolved. Ten count edits and ten visible-stream edits were rejected. A separate [receipt predicate](../client/fl2serve_client/receipt.py) checks the allowed prompt commitment. A [signed fixture test](../client/tests/test_client.py) exercises an unknown digest under the same profile.
 - [Additional studies](../benchmarks/retrospective.json) identify three historical reports by SHA-256. A prototype re-proved whole reply, reasoning, suffix and body on two public synthetic calls. The eight native results agreed across macOS and Linux. One whole-reply score had G=1612 and its body had G=0. This took extra proofs and supplies no calibrated short-span rule. A separate local recheck covered four windows of 100 receipts each. Counts of nonblank, naturally stopped replies were 66, 100, 59 and 70. All nine selected proofs verified, six on such replies. These windows differ in budget and workload. The aggregates contain no original bundles.
-- The [gateway study](../benchmarks/gateway_live_bench.json) counts hidden tokens toward throughput. At concurrency 64 the gateway delivered 3,563.3 generated tokens/s versus 3,582.7 for native vLLM with the idle sampler loaded. Proving ran separately. At concurrency 64 only one of 1,024 gateway requests logged a first reply token event before the 256-token cap. In a separate longer test the median time to nonempty text was 5.040 s through the gateway versus 5.002 s natively. Outputs differed. These medians do not isolate gateway latency.
+- The [gateway study](../benchmarks/gateway_live_bench.json) counts hidden tokens toward throughput. At concurrency 64 the gateway delivered 3,563.3 generated tokens/s versus 3,582.7 for native vLLM with the idle sampler loaded. Proving ran separately. At concurrency 64 only one of 1,024 gateway requests logged a first reply token event before the 256-token cap. In a separate longer test the median time to nonempty text was 5.040 s through the gateway versus 5.002 s natively. Outputs differed. These medians do not isolate gateway latency. The longer greedy run recorded 39,881 gaps between visible answer events through the gateway at concurrency 64 (median 14.091 ms, p95 16.995 ms). The separate 256-token throughput run cannot characterize sustained visible SSE writes.
+- Both greedy comparisons bypass the sampler. Ten serial replies matched all 5,511 tokens. The paired test at concurrency one had identical prompt tokens but only 2/32 matching replies (native control 24/24). The [benchmark cautions](../benchmarks/gateway_live_bench.json) identify different prefix-cache histories as a possible source of rounding differences. No cold-cache control isolated a cause.
+- Only the 2,048- and 16,384-token sampled inputs in the [HiddenZK table](../paper/generated/tab_hiddenzk_scaling.tex) have three measurements each. The [generator](../paper/scripts/facts.py) groups runs by case, checks input hashes, then computes column medians and ranges. A single 48-token run per mode cannot establish which mode is faster.
 
 ## Sampled 8B chats
 
@@ -22,7 +24,7 @@ The [Blackwell service traces](../benchmarks/blackwell_history.json) record two 
 | 16 | 5,176 | 18,384,338 | 287.5 | 24.2 |
 | 32 | 8,423 | 32,858,599 | 282.6 | 54.0 |
 
-Each row is a single run. The instruction count covers the whole guest. Proving time covers HiddenZK alone. On the longer trace, FlashProve 2 also waited 1,078.09 seconds for locks. The prover and vLLM could not fit on that GPU together.
+Each row is a single run. The instruction count covers the whole guest. Proving time covers HiddenZK alone. On the longer trace, FlashProve 2 also waited 1,078.09 seconds for locks. The site runner measured the time spent acquiring exclusive file locks before launching FlashProve 2. The aggregate does not identify the lock holder. The prover and vLLM could not fit on that GPU together.
 
 **What LinearSplit saves.** Across 13,599 sampled reasoning tokens, the [guest](../hidden-zk/core/src/check.rs) needs 13,599 [noise compressions](../hidden-zk/core/src/noise.rs). Scanning a 128,256-entry vocabulary inside the guest at those same positions would require 13,599 × 8,016 = 109,009,584. These are operation counts for the noise term. The client still scans the vocabulary. The [layout comparison](#prefix-sharing-and-the-historical-experiments) measures prefix sharing.
 
@@ -42,7 +44,7 @@ In the H800 study, the [single-reply rule](ENGINEERING.md#a-worked-example-from-
 
 The [float32 proxy study](../benchmarks/score_t07.json) asks how a short answer affects a group score. At T = 179/256, adding 960 original reasoning tokens to 47 examples with 3B endings reduced the pooled price from 28.0 to 5.58, below 7.75. The separate far-token check still rejected those groups. With all reasoning included in a different sample, 98.4% of resampled groups passed for both BF16 and NF4 endings. The endings alone were too short for the 64-token average length requirement.
 
-The proxy uses extended temperature thresholds and generates no proofs. Its separate T = 1 result of zero passes in eight NF4 groups of 30 changes the quantizer, decoding and decision rule relative to the H800 study. It cannot establish how grouping alone would affect those W4A16 replies.
+In the full 3B tail sample, the model read the reasoning delimiter as text. The study excluded 61 of 237 immediate endings and assigned zero gap to the first token of each remaining continuation to model an aligned separator. These conditional results cannot estimate the raw substitution rate. The proxy uses extended temperature thresholds and generates no proofs. Its separate T = 1 result of zero passes in eight NF4 groups of 30 changes the quantizer, decoding and decision rule relative to the H800 study. It cannot establish how grouping alone would affect those W4A16 replies.
 
 ## Deployment choices
 
@@ -68,7 +70,21 @@ The long-term target is a service that providers can operate continuously and cu
 
 A model change leaves the sequence of customer actions intact. It can still change token boundaries, supported sampling, reference arithmetic, keys and the cost of a proof. A customer must pin the new profile before relying on it. The protocol currently depends on FlashProve 2's statement and scoring rules.
 
-An operator can also [reserve dispute capacity](../gateway/fl2serve/admission.py) and grant a specific selection for a named customer. It is disabled by default. The customer should log selections, rejected admissions, outstanding challenges and completed audits. The [invoice checker](../client/fl2serve_client/billing.py) can match a bill to a receipt without a proof. It does not implement the full challenge-history semantics of the Lean specification.
+An operator can also [reserve dispute capacity](../gateway/fl2serve/admission.py) and grant a specific selection for a named customer. It is disabled by default. The [budget check](../gateway/fl2serve/store.py) runs before the queue reservation. With no prior spending, a 5% quota needs 20,000 served tokens in the same window to admit one 1,000-token challenge without burst credit. A reserved slot alone cannot guarantee a dispute. The customer should log selections, rejected admissions, outstanding challenges and completed audits. The [invoice checker](../client/fl2serve_client/billing.py) can match a bill to a receipt without a proof. It does not implement the full challenge-history semantics of the Lean specification.
+
+### Agent cost sensitivity
+
+The [batch scheduler](../gateway/fl2serve/audit.py) keeps a nested batch within one client because its layout reveals chat structure. In the [cost model](../benchmarks/fleet_cost_model.py), let s be the effective fraction of flat FlashProve 2 work saved by prefix sharing and u the fraction of paid slot capacity used. Scale the FlashProve 2 component by (1 − s) / u. HiddenZK has its own batch size. The gateway cost stays fixed.
+
+For the 30-turn agent at the 60× baseline, assume one chat per hidden proof and 50% savings before unused capacity. The [scenario grid](../benchmarks/fleet_cost.json) gives the following additional GPU time over serving.
+
+| Paid slot occupancy | 1% coverage | 5% coverage |
+|---:|---:|---:|
+| 100% | +31.4% | +155.2% |
+| 50% | +61.4% | +305.2% |
+| 25% | +121.4% | +605.2% |
+
+Half occupancy cancels the assumed FL2 savings. The main table assumes 64 requests per hidden proof, which explains the small remaining difference. These scenarios do not transfer the 32-turn chat timings to the agent workload. They exclude queueing, CPU wrap time and discrete scheduling effects.
 
 ## Other research directions
 

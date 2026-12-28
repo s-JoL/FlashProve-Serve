@@ -74,7 +74,7 @@ In SP1 v6.10.0 the PLONK wrapper omitted `WithStatisticalZeroKnowledge()`. The t
 
 ## 3. Separate the cost of serving from the cost of proving
 
-In a [gateway test](../benchmarks/gateway_live_bench.json) at concurrency 64 on an RTX PRO 6000 Blackwell, throughput was 3,563.3 output tokens/s through the gateway and 3,582.7 directly. No proving ran inline. See the [Triton kernel](../gateway/vllm_noise/fl2_noise/kernel.py). Native vLLM loaded the idle sampler too. Only one of 1,024 gateway requests at that load produced a visible first token before the 256-token cap.
+In a [gateway test](../benchmarks/gateway_live_bench.json) at concurrency 64 on an RTX PRO 6000 Blackwell, throughput was 3,563.3 output tokens/s through the gateway and 3,582.7 directly. No proving ran inline. See the [Triton kernel](../gateway/vllm_noise/fl2_noise/kernel.py). Native vLLM loaded the idle sampler too. Only one of 1,024 gateway requests at that load produced a visible first token before the 256-token cap. That run measures mostly hidden generation. A [separate greedy run](EVIDENCE.md#what-the-recorded-results-can-establish) at concurrency 64 recorded 39,881 intervals between visible answer events, with a median of 14.09 ms and p95 of 17.00 ms. These intervals include model generation.
 
 In a separate [H800 experiment](../benchmarks/h800_8k_5arm/results.json), proving ten requests took about 11.2 minutes on average. CPU verification averaged 0.71 seconds per request. The H800 run used greedy decoding and an unkept research key. It does not benchmark the sampled-decoding optimization above. Capacity under concurrent serving and proving remains open. Each group of ten shared one 964-byte PLONK proof plus five FlashProve 2 batch proofs of about 14.7 MB each.
 

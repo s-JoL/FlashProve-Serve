@@ -52,6 +52,19 @@ class Model(unittest.TestCase):
         self.assertAlmostEqual(zk.seconds("agent", 100), 30 * zk.seconds("1K", 100))
         self.assertAlmostEqual(zk.seconds("1K", 100, speed=2), zk.seconds("1K", 100) / 2)
 
+    def test_agent_isolation_and_sharing(self):
+        zk = model.HiddenZK(EXECUTE, BENCH)
+        def scenario(saved, fill, turns=64):
+            return model.agent_sensitivity(zk, 0.01, 0.05, saved, fill, turns)
+        flat = model.overhead("agent", "counted, 30 turns from 22K", "fastest", 0.05, zk.seconds("agent", 64), 0.01)
+        self.assertAlmostEqual(scenario(0, 1), flat)
+        self.assertAlmostEqual(scenario(0.5, 0.5), flat)
+        self.assertAlmostEqual(scenario(0.5, 0.25) - flat, 3.0)
+        self.assertGreater(scenario(0.5, 0.5, 30), flat)
+        for bad in [(0, 0), (-1, 1), (0, 1.1), (0, 1, 0)]:
+            with self.assertRaises(ValueError):
+                scenario(*bad)
+
     def test_line_never_goes_below_zero(self):
         self.assertEqual(model.line([(1, 1), (2, 3), (3, 5)])[0], 0)
         self.assertEqual(model.line([(1, 3), (2, 2), (3, 1)])[1], 0)
