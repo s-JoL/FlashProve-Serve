@@ -1,18 +1,18 @@
 # Sign vLLM replies and answer audits
 
-The gateway separates API delivery from later audit jobs. It uses a [model-specific configuration](fl2serve/model.py) so customers can keep the same audit workflow across deployments. Test each checkpoint, tokenizer and verification key together before serving it. [Model adaptation](../docs/EVIDENCE.md#model-adaptation)
+The OpenAI-compatible `fl2serve-gateway` signs each vLLM stream and binds the public tokens to private prompt and reasoning commitments. A [customer](../client/README.md) can select the delivery later. Retain the records and configure a separate proof worker to answer those requests. Test the checkpoint, tokenizer and keys together for each [model profile](fl2serve/model.py).
 
-The gateway signs a streamed reply so a customer can choose it for audit later. A provider also needs a model profile, retained records and a separate proof worker to settle that audit. Start with the [customer workflow](../client/README.md) or inspect the [recorded example](../demo/README.md).
-
-The `fl2serve-gateway` service exposes an OpenAI-compatible API in front of vLLM. It converts the prompt into token IDs and streams the public reply. The signed receipt binds that reply to commitments to the private system prompt and reasoning. The [customer client](../client/README.md) can challenge a saved receipt later.
+[Model adaptation](../docs/EVIDENCE.md#model-adaptation) · [Recorded example](../demo/README.md)
 
 ## Gateway commands
 
 Run these commands from the repository root. The configuration below describes the external model, keys and prover required for live audits. Key rotation is a separate administrative operation.
 
-    pip install -e gateway -e client             # client/ builds the public half of each witness for the audit pool
-    fl2serve-gateway serve gateway.toml          # workers and the audit pool under one parent; or: cd gateway && python -m fl2serve serve ...
-    fl2serve-gateway profile gateway.toml        # the public profile, for clients to pin by SHA-256
+```sh
+pip install -e gateway -e client             # client/ builds the public half of each witness for the audit pool
+fl2serve-gateway serve gateway.toml          # workers and the audit pool under one parent; or: cd gateway && python -m fl2serve serve ...
+fl2serve-gateway profile gateway.toml        # the public profile, for clients to pin by SHA-256
+```
 
 To rotate the signing key, run `fl2serve-gateway rotate-key gateway.toml`. Workers pick up the new Ed25519 key within seconds. Existing receipts retain their original key. See the [wire protocol](../hidden-zk/PROTOCOL.md) for the signed fields.
 
@@ -86,7 +86,7 @@ Commands in `[audit]` run in the folder where the service was started, so give a
 
 ## Endpoints
 
-| | |
+| Endpoint | Response and behavior |
 |---|---|
 | `GET /v1/fp/profile[/SHA256]` | canonical JSON; receipts carry the SHA-256 of these bytes |
 | `GET /v1/fp/hands?n=8` | `{"hands": [{hand_id, server_seed_commit, expires}]}`; each hand works once |
@@ -143,5 +143,7 @@ to the public side by name, and each is searched for the seal's secrets and the 
 
 ## Tests
 
-    cd gateway && python -m pytest tests         # DeepSeek's vocabulary from tmp/models or $FL2SERVE_MODEL, else that part is skipped
-    python tests/microbench.py --tokens 400      # cost per token and per receipt, against a stand-in for vLLM
+```sh
+cd gateway && python -m pytest tests         # DeepSeek's vocabulary from tmp/models or $FL2SERVE_MODEL, else that part is skipped
+python tests/microbench.py --tokens 400      # cost per token and per receipt, against a stand-in for vLLM
+```

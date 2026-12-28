@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>FlashProve-Serve · Post-Delivery Audit Inspector</title>
+<title>Post-delivery audit inspector · FlashProve-Serve</title>
+<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/blind.html">
+<meta name="description" content="Reveal five sets of recorded scores and verify the shared private proofs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/blind.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Post-delivery audit inspector · FlashProve-Serve">
+<meta name="twitter:title" content="Post-delivery audit inspector · FlashProve-Serve">
+<meta property="og:description" content="Reveal five sets of recorded scores and verify the shared private proofs in your browser.">
+<meta name="twitter:description" content="Reveal five sets of recorded scores and verify the shared private proofs in your browser.">
+<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/experiment.png">
+<meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/experiment.png">
 <style>
   :root {
     --bg: #fafafa; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
@@ -17,13 +28,14 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
-  header { border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 20px; }
+  .wrap > header { border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 20px; }
   .eyebrow { font-family: var(--mono); font-size: 12px; color: var(--muted); }
   h1 { margin: 6px 0 8px; font-size: 27px; letter-spacing: -0.02em; }
   .sub { margin: 0; color: var(--muted); max-width: 820px; font-size: 14.5px; }
   .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 16px 0 18px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-  button {
+  .bill-link {display:inline-block;text-decoration:none;max-width:100%}
+  button, .bill-link {
     font-family: var(--mono); font-size: 12.5px; cursor: pointer;
     border-radius: 7px; border: 1px solid var(--border);
     background: var(--card); color: var(--ink); padding: 8px 12px;
@@ -68,7 +80,7 @@
   }
   .audit-panel { border-top: 1px dashed var(--border); padding-top: 9px; font-family: var(--mono); font-size: 11.8px; }
   .verdict-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 6px; }
-  footer {
+  .setup {
     margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--border);
     font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.6;
   }
@@ -85,7 +97,7 @@
     <h1>Which replies crossed the limit?</h1>
     <p class="sub">
       <strong>Step 1:</strong> Inspect one task under five serving conditions.
-      <strong>Step 2:</strong> Compare test outcomes and recorded FlashProve 2 scores.
+      <strong>Step 2:</strong> Reveal and compare test outcomes and recorded FlashProve 2 scores.
       <strong>Step 3:</strong> Verify the 5 hidden-span PLONK proofs locally in your browser via WebAssembly.
     </p>
   </header>
@@ -107,12 +119,12 @@
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
       <button class="cta-green" id="btn-wasm-verify">Verify five proofs of private tokens</button>
       <button class="cta-red" id="btn-wasm-tamper">Flip 1 Byte in Proof &amp; Verify</button>
-      <a href="./bill.html"><button type="button">Check both proofs for four example requests →</button></a>
+      <a class="bill-link" href="./bill.html">Check both proofs for four example requests →</a>
     </div>
     <div class="wasm-log" id="wasm-log"></div>
   </div>
 
-  <footer>
+  <aside class="setup">
     <div>
       This panel verifies the five hidden-span proofs. Its FlashProve 2 scores are recorded results. <a href="./index.html#T07">Verify both proof layers for a real 8B comparison</a> with the replay data, or <a href="./bill.html">try the toy billing example</a>.
     </div>
@@ -120,11 +132,11 @@
       <summary>Experimental setup &amp; how the token bound works</summary>
       <div style="margin-top:6px;">
         Testbed: 1× NVIDIA H800 PCIe 80GB, 8,162-token context limit (greedy decoding, research key <code>--unkept</code>), offline native verification on Apple Silicon CPU.
-        In FlashProve 2, <code>K</code> is a 3-level upper bound <code>{0, 1 + floor(m/1024), m}</code> where <code>m</code> is reply length (<code>0</code>: zero far tokens; <code>mid</code>: at most <code>1+floor(m/1024)</code>; <code>sat</code>: saturated <code>K = m</code>).
+        In FlashProve 2, <code>K</code> is a 3-level upper bound <code>{0, 1 + floor(R/1024), R}</code> where <code>R</code> is reply length (<code>0</code>: zero far tokens; <code>mid</code>: at most <code>1+floor(R/1024)</code>; <code>sat</code>: saturated <code>K = R</code>).
         Each card shows the score before revealing the deployment. <code>a=6</code> -> FlashProve 2 single-reply over-limit; <code>a&gt;1</code> or <code>K&gt;0</code> -> score deviates from <code>(a=1, K=0)</code>; <code>a=1, K=0</code> -> matches baseline band. Ground-truth deployment labels are shown separately after reveal.
       </div>
     </details>
-  </footer>
+  </aside>
 </div>
 
 <script type="module">
@@ -152,7 +164,7 @@ const GROUND_TRUTH_LABEL = {
 let DATA = null;
 let fl2hzFn = null;
 let curTask = "T01";
-let revealed = true;
+let revealed = false;
 
 const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
@@ -168,8 +180,8 @@ function bytesToHex(u8) {
 
 function kLabel(r) {
   if (r.K_bucket === "zero") return "K=0";
-  if (r.K_bucket === "saturated") return `K=m sat (m=${r.reply_tokens})`;
-  return `K=mid (${r.K} <= 1+floor(m/1024))`;
+  if (r.K_bucket === "saturated") return `K=R sat (R=${r.reply_tokens})`;
+  return `K=mid (${r.K} <= 1+floor(R/1024))`;
 }
 
 // Uniform audit classification strictly from score — NEVER branched on armKey!
@@ -194,10 +206,11 @@ function render() {
     const btn = document.createElement("button");
     btn.textContent = `${tid} ${tasks[tid].name}`;
     if (tid === curTask) btn.classList.add("active");
-    btn.onclick = () => { curTask = tid; revealed = true; render(); };
+    btn.onclick = () => { curTask = tid; revealed = false; render(); };
     tabs.appendChild(btn);
   });
 
+  document.getElementById("toggle-audit").setAttribute("aria-expanded", String(revealed));
   document.getElementById("toggle-audit").textContent = revealed ? "Hide scores" : "Reveal Recorded Audit Scores";
 
   const cards = document.getElementById("cards");
@@ -309,5 +322,6 @@ fetch("./data/h800_samples.json")
   .then((d) => { DATA = d; render(); })
   .catch((e) => { document.getElementById("prompt-text").textContent = "Failed to load demo data: " + e; });
 </script>
+<footer class="fp-foot"><a href="./index.html">Compare signed replies</a> · <a href="https://s-jol.github.io/FlashProve-Serve/">FlashProve-Serve</a></footer>
 </body>
 </html>

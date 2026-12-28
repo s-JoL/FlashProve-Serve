@@ -6,7 +6,17 @@ async function main(){
   const ids=process.argv.slice(2);
   if(!ids.length) for(let i=1;i<=10;i++) ids.push('T'+String(i).padStart(2,'0'));
   const root=process.env.FL2_PROOFS;
-  const read=path=>readFile(root && path.startsWith('proofs/') ? root+'/'+path.slice(7) : new URL(path,import.meta.url));
+  const read=async path=>{
+    const proof=path.startsWith('proofs/');
+    try {
+      return await readFile(root && proof ? root+'/'+path.slice(7) : new URL(path,import.meta.url));
+    } catch (error) {
+      if (proof && error.code==='ENOENT') {
+        throw new Error('Missing '+path+'. Download and extract FlashProve-Serve-replay.zip from https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0.4 or set FL2_PROOFS to its demo/proofs directory.', {cause:error});
+      }
+      throw error;
+    }
+  };
   const verify=await makeVerifier(read);
   let refs=0,quant=0,subs=0,passing=0;
   for(const id of ids){

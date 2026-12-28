@@ -1,14 +1,21 @@
 # FlashProve-Serve design and evidence
 
-The central question is whether one customer protocol can check deliveries across model deployments. [Deployment choices](#deployment-choices) connect the gateway to the client. [Model adaptation](#model-adaptation) distinguishes conversion tests from verified requests. [Coverage](#project-goals-and-current-coverage) describes what remains to be demonstrated.
+[What the recorded results can establish](#what-the-recorded-results-can-establish) · [Deployment choices](#deployment-choices) · [Project goals and current coverage](#project-goals-and-current-coverage) · [Other research directions](#other-research-directions) · [Whole replies and individual tokens](#whole-replies-and-individual-tokens) · [From evaluation to service](#from-evaluation-to-service) · [Code and evidence by layer](#code-and-evidence-by-layer) · [Prefix sharing and the historical experiments](#prefix-sharing-and-the-historical-experiments) · [Model adaptation](#model-adaptation) · [Reading the archived scores](#reading-the-archived-scores) · [Reproduce the checks](#reproduce-the-checks)
 
-**Start with the evidence you want to inspect.** The [five-configuration study](../benchmarks/h800_8k_5arm/results.json) reports 50 verified scores. The [offline exercise](../demo/README.md) checks 30 complete records from three configurations. The [other two configurations](https://s-jol.github.io/FlashProve-Serve/blind.html) expose their private proofs and recorded scores. The multi-turn and Qwen measurements come from separate runs.
+The [five-configuration study](../benchmarks/h800_8k_5arm/results.json) reports 50 verified scores. The [offline exercise](../demo/README.md) checks 30 complete records from three configurations. The [other two configurations](https://s-jol.github.io/FlashProve-Serve/blind.html) expose their private proofs and recorded scores. The multi-turn and Qwen measurements come from separate runs.
 
 The study logs name the model routes and the test runner supplies the program outcomes. A proof authenticates the score against the chosen reference. Whether the score meets a policy and whether the answer solves the task are separate questions.
 
+## What the recorded results can establish
+
+- The [five-condition study](../benchmarks/h800_8k_5arm/results.json) records the substituted route as 1.5B. The [proxy](../eval/nerf_proxy.py) calls this mode `swap_3b`, accepts a `model_3b` override, applies the other server's chat template, limits generation to 4,096 tokens, re-encodes the response and filters special tokens. The exact launch override and checkpoint revision are absent. The proof scores the sequence against the committed 8B reference. It cannot attest the route or isolate parameter count.
+- The control named `unpinned_sys_commit` in [offline evaluation](../eval/verify_offline.py) changes the client profile. Ten such checks and ten cross-order swaps were unresolved. Ten count edits and ten visible-stream edits were rejected. A separate [receipt predicate](../client/fl2serve_client/receipt.py) checks the allowed prompt commitment. A [signed fixture test](../client/tests/test_client.py) exercises an unknown digest under the same profile.
+- [Additional studies](../benchmarks/retrospective.json) identify three historical reports by SHA-256. A prototype re-proved whole reply, reasoning, suffix and body on two public synthetic calls. The eight native results agreed across macOS and Linux. One whole-reply score had G=1612 and its body had G=0. This took extra proofs and supplies no calibrated short-span rule. A separate local recheck covered four windows of 100 receipts each. Counts of nonblank, naturally stopped replies were 66, 100, 59 and 70. All nine selected proofs verified, six on such replies. These windows differ in budget and workload. The aggregates contain no original bundles.
+- The [gateway study](../benchmarks/gateway_live_bench.json) counts hidden tokens toward throughput. At concurrency 64 only one of 1,024 gateway requests logged a first reply token event before the 256-token cap. In a separate longer test the median time to nonempty text was 5.040 s through the gateway versus 5.002 s natively. Outputs differed. These medians do not isolate gateway latency.
+
 ## Deployment choices
 
-[FlashProve 2, Section 9](https://www.anthropic.com/research/progress-on-flashprove) raises five research directions and then asks how to deploy provable inference. We address the four design decisions in that deployment discussion. They are choices in a research implementation, not a production qualification.
+[FlashProve 2, Section 9](https://www.anthropic.com/research/progress-on-flashprove) raises five research directions and then asks how to deploy provable inference. I address the four design decisions in that deployment discussion. They are choices in a research implementation, not a production qualification.
 
 | Decision | What a customer or operator does | Evidence and remaining trust |
 |---|---|---|
@@ -36,15 +43,23 @@ An operator can also [reserve dispute capacity](../gateway/fl2serve/admission.py
 
 | FlashProve 2 question | Scope here |
 |---|---|
-| Native inference agreement | We measure deviation and detection limits using FlashProve 2's score. Exact agreement for arbitrary native execution remains open. |
-| Proofs of evaluation | We linked evaluation and customer records under one commitment in a [separate study](#from-evaluation-to-service). The dataset, test runner, labels and aggregate benchmark score are outside the proof. |
+| Native inference agreement | I measure deviation and detection limits using FlashProve 2's score. Exact agreement for arbitrary native execution remains open. |
+| Proofs of evaluation | I linked evaluation and customer records under one commitment in a [separate study](#from-evaluation-to-service). The dataset, test runner, labels and aggregate benchmark score are outside the proof. |
 | Private AI auditor | HiddenZK handles private token spans. An agent reading private data and proving its tool calls would need additional machinery. |
 | Provable training | The profile begins at committed weights. It says nothing about training history. |
 | Excluding undeclared computation | A receipt and score cannot establish what other work a server did. |
 
 ## Whole replies and individual tokens
 
-The [matched study](https://github.com/s-JoL/FlashProve-Serve/blob/8c988464c2ad5dfccdce7574a9c6b99e03ecfcfa/online/comparison.json) checks a separate set of 58 receipts. Thirteen had deliberate edits, 43 were untreated, and two continuations were unchanged. Eleven edited replies passed the whole-reply rule. All eleven had a certified local disagreement. Ten triggered an alert. The other two edits exceeded the whole-reply limit and also triggered alerts. Three untreated controls showed disagreements and none triggered an alert. The retrospective K > 0 screen flagged the same twelve edits but did not identify the reference token.
+The [matched study](https://github.com/s-JoL/FlashProve-Serve/blob/8c988464c2ad5dfccdce7574a9c6b99e03ecfcfa/online/comparison.json) checks a separate set of 58 receipts. Two continuations were unchanged. The other 56 split as follows.
+
+| Receipts | Count | Local disagreements | Alerts |
+|---|---:|---:|---:|
+| Edited, within the whole-reply limit | 11 | 11 | 10 |
+| Edited, over the limit | 2 | 2 | 2 |
+| Untreated | 43 | 3 | 0 |
+
+The retrospective K > 0 screen flagged the same twelve edits but did not identify the reference token.
 
 The [single-token checker](https://github.com/s-JoL/FlashProve-Serve/tree/main/answer-audit/online) compares a delivered token and an alternative at the same fixed prefix. Its extra proof can identify a conditional disagreement. It cannot identify the backend. A separate 40-pair routing study measured 34 local mismatches and 31 alerts on the 3B route, versus one mismatch and zero alerts for the 8B controls. [Inspect both studies](https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched). These samples do not enter the 50-request H800 results.
 
@@ -84,7 +99,7 @@ The [December 24 aggregates](../benchmarks/blackwell_history.json) identify the 
 | 32 | Independent histories | 60,864 | 166.4 s | 270.1 s |
 | 32 | Shared | 14,624 | 59.7 s | 204.5 s |
 
-Each comparison re-proved the same recorded tokens with our patched engine. The flat baseline put each turn in its shortest fitting slot class. The table excludes serving, lock waits and HiddenZK. In the separate 32-turn service trace, HiddenZK alone took 282.6 s. All 32 turns verified, but one exhausted its budget before any visible answer. The 59,483 cumulative tokens include repeated prompts. The longest turn was 2,963 tokens.
+Each comparison re-proved the same recorded tokens with my patched engine. The flat baseline put each turn in its shortest fitting slot class. The table excludes serving, lock waits and HiddenZK. In the separate 32-turn service trace, HiddenZK alone took 282.6 s. All 32 turns verified, but one exhausted its budget before any visible answer. The 59,483 cumulative tokens include repeated prompts. The longest turn was 2,963 tokens.
 
 Other records in the same file have different denominators.
 
@@ -104,14 +119,7 @@ The client pins each profile separately. The [converter check](../benchmarks/fl2
 
 ## Reading the archived scores
 
-Use the integer fields for arithmetic. In historical H800 exports, `mean_gap_nats_at_most` was rounded to nearest and can round down. The current SDK and blind page round the clipped mean bound G / (1024 × reply length) upwards for display. An over-limit score supplies no useful bound. In the historical [temperature study](../benchmarks/score_t07.json), the prose definition of `priced_mean` conflates the grade-six certificate cap of 704n in 1/256-nat units with its group price. The [implemented price](../paper/scripts/facts.py) at grade six is min(704n, 32(n + 128)). We preserve the original exports.
-
-## What the recorded results can establish
-
-- The [five-condition study](../benchmarks/h800_8k_5arm/results.json) records the substituted route as 1.5B. The [proxy](../eval/nerf_proxy.py) calls this mode `swap_3b`, accepts a `model_3b` override, applies the other server's chat template, limits generation to 4,096 tokens, re-encodes the response and filters special tokens. The exact launch override and checkpoint revision are absent. The proof scores the sequence against the committed 8B reference. It cannot attest the route or isolate parameter count.
-- The control named `unpinned_sys_commit` in [offline evaluation](../eval/verify_offline.py) changes the client profile. Ten such checks and ten cross-order swaps were unresolved. Ten count edits and ten visible-stream edits were rejected. A separate [receipt predicate](../client/fl2serve_client/receipt.py) checks the allowed prompt commitment. A [signed fixture test](../client/tests/test_client.py) exercises an unknown digest under the same profile.
-- [Additional studies](../benchmarks/retrospective.json) identify three historical reports by SHA-256. A prototype re-proved whole reply, reasoning, suffix and body on two public synthetic calls. The eight native results agreed across macOS and Linux. One whole-reply score had G=1612 and its body had G=0. This took extra proofs and supplies no calibrated short-span rule. A separate local recheck covered four windows of 100 receipts each. Counts of nonblank, naturally stopped replies were 66, 100, 59 and 70. All nine selected proofs verified, six on such replies. These windows differ in budget and workload. The aggregates contain no original bundles.
-- The [gateway study](../benchmarks/gateway_live_bench.json) counts hidden tokens toward throughput. At concurrency 64 only one of 1,024 gateway requests logged a first reply token event before the 256-token cap. In a separate longer test the median time to nonempty text was 5.040 s through the gateway versus 5.002 s natively. Outputs differed. These medians do not isolate gateway latency.
+Use the integer fields for arithmetic. In historical H800 exports, `mean_gap_nats_at_most` was rounded to nearest and can round down. The current SDK and blind page round the clipped mean bound G / (1024 × reply length) upwards for display. An over-limit score supplies no useful bound. In the historical [temperature study](../benchmarks/score_t07.json), the prose definition of `priced_mean` conflates the grade-six certificate cap of 704n in 1/256-nat units with its group price. The [implemented price](../paper/scripts/facts.py) at grade six is min(704n, 32(n + 128)). I preserve the original exports.
 
 ## Reproduce the checks
 

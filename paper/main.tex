@@ -1,6 +1,8 @@
 \documentclass[10pt,twocolumn]{article}
-\usepackage[margin=0.68in]{geometry}
+\usepackage{fix-cm}
+\usepackage[hmargin=0.62in,vmargin=0.59in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage[numbers,sort&compress]{natbib}
@@ -9,6 +11,11 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{caption}
+\usepackage[compact]{titlesec}
+\titlespacing*{\section}{0pt}{9pt plus 1pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 1pt}{3pt}
+\titlespacing*{\paragraph}{0pt}{5pt}{.75em}
+\emergencystretch=1.5em
 
 \hypersetup{
   pdftitle={FlashProve-Serve: Bringing Verifiable Inference to Real-World LLM APIs},
@@ -21,6 +28,11 @@
 \captionsetup{font=small,labelfont=bf}
 \setlist{nosep,leftmargin=1.4em}
 
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\dbltopfraction}{.88}
+\renewcommand{\textfraction}{.10}
+\setcounter{dbltopnumber}{3}
 \newtheorem{proposition}{Proposition}
 \newtheorem{theorem}{Theorem}
 
@@ -30,53 +42,51 @@
 \author{Liang Song\\\texttt{sl12160010@gmail.com}}
 \date{\small December 2026 \quad
 \href{https://github.com/s-JoL/FlashProve-Serve}{Source and data} \quad
-\href{https://s-jol.github.io/FlashProve-Serve/hidden.html}{Verify a reply} \quad
-\href{https://s-jol.github.io/FlashProve-Serve/remove.html}{Remove a proof}}
+\href{https://s-jol.github.io/FlashProve-Serve/}{Project site} \quad
+\href{https://s-jol.github.io/FlashProve-Serve/compare.html\#Q06}{Compare replies}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-How can a customer check an API reply when the provider keeps the system prompt and reasoning private? FlashProve-Serve binds the streamed delivery to a model profile before the customer decides whether to challenge it. The provider can then prove just the selected records. We split the final check in Anthropic's FlashProve~2 into public and private terms (\emph{LinearSplit}). A zero-knowledge proof of the private contribution (\emph{HiddenZK}) lets the customer verify the score for the entire reply. We extend the split to shared conversation prefixes.
+FlashProve-Serve lets a customer audit a streamed LLM reply after the provider changes its deployment. The customer pins a model profile, keeps a signed delivery from a vLLM gateway and later chooses which requests the provider must prove. The same client protocol works across models with different tokenizers, computations and keys.
 
-We verified replies against DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. In the 8B study, a CPU client checked 50 deliveries across five configurations in \factMacVerifyS{} seconds each on average. Each group of ten requests shared a 964-byte proof of the private terms in addition to the FlashProve~2 proofs. Proving ten took \factMeanRoundProveMin{} minutes on average. For a 32-turn chat, reusing shared prefixes reduced proving time after warm-up from 166.4 to 59.7 seconds. In a separate study, 11 of 13 edited replies passed the whole-reply rule. At a fixed prefix in each of those 11, an additional proof certified a different token choice.
+I split the final check in FlashProve~2 between a client that scans the vocabulary and a zero-knowledge proof covering private prompts and reasoning. I derive a correction for partially shared conversation prefixes and formalize both identities in Lean~4. I tested DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. Across 50 deliveries in five serving configurations evaluated against the same 8B reference, CPU verification averaged \factMacVerifyS{} seconds per reply. Proving ten took \factMeanRoundProveMin{} minutes on average, with a shared 964-byte private proof in addition to five batch proofs. Of 40 replies from altered configurations, 29 still met the single-reply rule. In a 32-turn chat, prefix sharing reduced warm FlashProve~2 proving time from 166.4 to 59.7 seconds.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-A reasoning API reported 636 reply tokens. The public stream contained 64, including control tokens. How could the customer check the other 572 without reading them? A signature authenticates the provider's claim. Repeating the request produces a new observation. Neither settles whether the original delivery agrees with a particular model.
+In the version-sorting task (T06), the 4-bit deployment returned 636 tokens. The customer saw 64, including controls. The other 572 were private reasoning. The original BF16 and 4-bit deployments produced the same Python function and both passed the tests. Only the original reply met the audit limit. How can a customer verify that result without reading the hidden tokens?
 
-We study how to make verification part of the service across models and workloads. The provider should keep its inference stack. Customers should be able to choose an old request, check the recorded delivery independently and learn which claims remain unresolved. This matters when providers charge for tokens that customers never see~\citep{coin,invisiblebills,palace,tokeninflation}.
+The customer needs evidence tied to the original delivery. A rerun may reach a different checkpoint, quantizer or route. The vLLM~\citep{vllm} gateway signs each stream against a pinned profile. The customer can later request a proof of the whole score, including the private spans that also affect billing~\citep{coin,invisiblebills,palace,tokeninflation}.
 
-Anthropic's FlashProve~2~\citep{flashprove2,flashprove2post} already provides GPU inference proving, interactive serving (\texttt{run/service.py}), commit-reveal seeds, and single-reply/group rules built on DiFR~\citep{difr}.
-For the customer's own final check, stock FlashProve~2 needs the complete token sequence of that request. It can accept commitments for other requests in the batch. The challenge is to verify a reply chosen after delivery when parts of that very reply remain private (Table~\ref{tab:gaps}).
+Anthropic's FlashProve~2~\citep{flashprove2,flashprove2post} already supplies GPU inference proving, interactive serving (\texttt{run/service.py}), commit-reveal seeds, and single-reply and group decision rules built on DiFR~\citep{difr}. However, while FlashProve~2 accepts commitments for other requests in a batch, its client-side final check still requires the complete plaintext token sequence of the request being audited. The core gap is auditing a past delivery chosen after the fact when parts of that very request remain private (Table~\ref{tab:gaps}).
 
-We address four deployment decisions discussed in Section~9 of Anthropic's report~\citep{flashprove2post}. The customer pins the provider's profile before delivery and selects retained records afterwards. The provider schedules proof jobs separately. The customer verifies offline. Linking a commitment to advertised weights requires independent evidence.
-LinearSplit preserves the original scoring equation. The serving, verifier-export and hardware extensions have different patch requirements (\S\ref{sec:arch}).
+Providers queue proof jobs separately from serving. Customers verify locally and still need independent evidence relating advertised weights to their commitment.
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item \textbf{A verifiable serving protocol} (\S\ref{sec:arch}). We bind the agreed profile, original request and streamed tokens to a signed record. Customers use it to check a later proof independently of the serving process.
-  \item \textbf{Verification with private and shared context} (\S\ref{sec:split}, \S\ref{sec:security}). LinearSplit separates the public and private terms of FlashProve~2's client equation. HiddenZK proves the private contribution. We derive the correction for shared prompt rows and mechanize both splits in Lean.
-  \item \textbf{An evaluation of the service tradeoffs} (\S\ref{sec:eval}). We measure serving and proving separately, compare layouts on identical conversations and show where whole-reply and token-level checks give different information.
+  \item \textbf{A model-agnostic verifiable serving protocol} (\S\ref{sec:arch}). A vLLM gateway binds the pinned profile, request, and lossless streamed token frames to an Ed25519 receipt so customers can challenge past deliveries independently of the live serving stack.
+  \item \textbf{Whole-reply verification with private and shared context} (\S\ref{sec:split}, \S\ref{sec:security}). LinearSplit separates public and private terms in FlashProve~2's client equation so HiddenZK proves only the hidden spans; I extend the split to partially shared multi-turn prefixes and mechanize both equivalences in Lean~4.
+  \item \textbf{Empirical evaluation across models and deployment tradeoffs} (\S\ref{sec:eval}). I benchmark serving throughput and proving costs separately, evaluate five 8B serving configurations alongside Qwen3-4B numerical adaptation, measure multi-turn prefix sharing, and contrast whole-reply bounds with token-level checks.
 \end{enumerate}
 
-\section{What the customer can verify}
+\section{Background and System Model}
 \label{sec:bg}
 
 \subsection{How FlashProve~2 scores a reply}
 
 In FlashProve~2~\citep{flashprove2}, a provider commits offline to an integer-approximated reference model and optional safeguard classifier.
 A request tape $x = (x_0,\dots,x_{n-1})$ concatenates prompt tokens ($P$) and reply tokens ($R$), with $n = P + R$.
-Given a 32-byte seed and integer temperature $T_{256} \in \{0, 256\}$ (or $179$ for $T\approx 0.7$ under our calibration patch), FlashProve~2's prover produces a batch proof certifying a Merkle root over per-request receipts and an integer score triple $(G, K, E)$:
+The protocol encodes temperature in 256ths from 0 to 320, subject to the key's limit. The default decision rule judges inexact replies only at 0 and 256. The calibration study extends it to 179. With a 32-byte seed, the batch proof certifies a receipt root and scores $(G,K,E)$ for replies of length $R$.
 \begin{itemize}
-  \item \textbf{Cumulative gap bound $G$:} upper-bounds total per-token logit gap in $1/1024$-nat units (each token gap clipped at $2.75$\,nats $= 704/256$\,nats), quantized into six grade buckets $a \in \{1,\dots,6\}$ where $a \le 5$ satisfies $G \le 4\min(704R, (R+128)\cdot 2^{a-1})$ and $a=6$ is \emph{unbounded} ($G = 4\cdot 704 R$, ``score over limit'').
+  \item $G$ bounds the sum of gaps, each clipped to 2.75 nats. The gap compares the chosen token with the best logit after adding the seeded noise for each token, breaking ties by token ID. $G=0$ certifies exact choices. Grades $a=1,\ldots,5$ give ceilings $4\min(704R,2^{a-1}(R+128))$ in $1/1024$ nat units. Grade 6 gives only the clip ceiling $4\cdot704R$.
   \item \textbf{Three-level far-token upper bound $K$:} $K$ is \emph{not} an exact count of tokens exceeding the 2.75-nat clip, but a 3-level upper bound in
   \[
     K \in \big\{\,0,\;\; 1 + \lfloor R/1024 \rfloor,\;\; R\,\big\}.
   \]
   Only the upper bound is certified. $K=0$ excludes far tokens, the middle bucket gives a small upper bound, and $K=R$ gives no useful count restriction.
-  \item \textbf{Ending flag $E \in \{0,1\}$:} $E=1$ implies a stopping token with final gap below half a nat.
+  \item $E=1$ certifies a final gap below half a nat. The client independently checks the last token against the profile's stop set and the signed finish reason.
 \end{itemize}
 
 \subsection{The final check on the client}
@@ -89,7 +99,7 @@ Over $\mathbb{F}_p$ ($p=2^{128}-9\cdot2^{32}+1$), the client must bind a request
     &+ \sum_{t=0}^{L-1} r_t \!\left(k_2 x_t + k_3 x_{t+1} + k_4 j_t + k_5 e_t + k_6 j_t S_t\right),
   \end{aligned}
 \end{equation}
-where $L$ spans the active slot rows (setting $x_t = 0$ for $t \ge n$ and $r_t = 0$ beyond the slot length, matching \texttt{hidden-zk/PROTOCOL.md} and our Lean specification), $m \in \mathbb{F}_p$ is a uniform one-time mask committed inside FlashProve~2's seal before verifier coins $(k_0,\dots,k_7)$ are drawn, $r_t = r^h_{\lfloor (\text{row}_0+t)/32\rfloor} r^l_{(\text{row}_0+t)\bmod 32}$ are rank-1 row weights, $j_t = \mathbf{1}[P-1 \le t \le n-2]$ marks judged reply rows, $e_t = E\cdot \mathbf{1}[t=n-2]$, $c = k_7(1+2\cdot\text{marked})r_{\text{close}}$ is the safeguard closing term ($c=0$ without a safeguard), and for judged rows ($j_t = 1$):
+where $L$ spans the active slot rows (setting $x_t = 0$ for $t \ge n$ and $r_t = 0$ beyond the slot length, matching \texttt{hidden-zk/PROTOCOL.md} and the Lean specification), $m \in \mathbb{F}_p$ is a uniform one-time mask committed inside FlashProve~2's seal before verifier coins $(k_0,\dots,k_7)$ are drawn, $r_t = r^h_{\lfloor (\text{row}_0+t)/32\rfloor} r^l_{(\text{row}_0+t)\bmod 32}$ are rank-1 row weights, $j_t = \mathbf{1}[P-1 \le t \le n-2]$ marks judged reply rows, $e_t = E\cdot \mathbf{1}[t=n-2]$, $c = k_7(1+2\cdot\text{marked})r_{\text{close}}$ is the safeguard closing term ($c=0$ without a safeguard), and for judged rows ($j_t = 1$):
 \begin{equation}
   \label{eq:St}
   S_t = \sum_{v=0}^{|V|-1} w_v \!\left(N(t,v) - N(t, x_{t+1}) + \mathbf{1}[v < x_{t+1}]\right),
@@ -100,7 +110,7 @@ For $|V|=128{,}256$, evaluating Eq.~\eqref{eq:St} inside a zero-knowledge virtua
 \begin{table}[t]
   \centering
   \scriptsize
-  \setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{.25\linewidth}p{.28\linewidth}p{.34\linewidth}@{}}
+  \setlength{\tabcolsep}{3pt}\begin{tabular}{@{} >{\raggedright\arraybackslash}p{.25\linewidth} >{\raggedright\arraybackslash}p{.28\linewidth} >{\raggedright\arraybackslash}p{.37\linewidth}@{}}
     \toprule
     Capability & FlashProve~2 & Added by FlashProve-Serve \\
     \midrule
@@ -113,17 +123,17 @@ For $|V|=128{,}256$, evaluating Eq.~\eqref{eq:St} inside a zero-knowledge virtua
     Open reasoning models & Multiple converters & Qwen3-4B audit \\
     \bottomrule
   \end{tabular}
-  \caption{\textbf{Which checks change?} We retain the scoring rule of FlashProve~2. The provider signs the stream, and the customer can later audit that same delivery even when some tokens are private.}
+  \caption{\textbf{Capabilities added over stock FlashProve~2.} FlashProve-Serve preserves FlashProve~2's scoring rule while adding signed stream delivery, post-delivery selection, and zero-knowledge verification of private prompt and reasoning spans.}
   \label{tab:gaps}
 \end{table}
 
 \subsection{Threat Model, Privacy, and Trust Roots}
 
-We assume a \emph{cooperative-enrollment, potentially dishonest-execution} provider.
+I assume a \emph{cooperative-enrollment, potentially dishonest-execution} provider.
 The provider publishes a pinned profile committing to weights, safeguards, tokenizer/template digests, receipt signing key, allowed \texttt{sys\_commit} hashes, and verifier keys.
 After enrollment, a dishonest provider---knowing all private weights, hidden prompts, private reasoning, and signing keys---may attempt aggressive quantization, model substitution, hidden prompt tampering, truncated reasoning, billing inflation, boundary shifting, or selective proof omission.
 
-The provider keeps system prompts and reasoning private; public metadata consists of span positions, lengths, commitments, the FlashProve~2 score $(G, K, E)$, and protocol block fields.
+The proof hides token contents subject to the public outputs. Lengths, positions, commitments, score and block metadata remain visible. Reusing a system commitment links requests even when the prompt stays secret.
 Clients pin the profile out-of-band; attributing committed weights to a commercial brand name requires an external checkpoint voucher or reproducible build~\citep{hollowllm}.
 
 \section{Verifying replies with private context}
@@ -136,7 +146,7 @@ Clients pin the profile out-of-band; attributing committed weights to a commerci
   \label{fig:arch}
 \end{figure*}
 
-\subsection{Which terms need the private token?}
+\subsection{LinearSplit: Moving Vocabulary Scans Off-Circuit}
 
 Expanding Eq.~\eqref{eq:St} on any judged row ($j_t = 1$) separates the vocabulary scan from the hidden token $x_{t+1}$:
 \begin{equation}
@@ -157,7 +167,7 @@ For $v=qW+r$, precompute low prefixes $L_r=\sum_{i<r}w^l_i$ and scaled high pref
 
 \begin{proposition}[LinearSplit Complexity Reduction]
   For the noise term in Eq.~\eqref{eq:St}, a full in-guest scan costs $O(R|V|)$ BLAKE2b compressions on sampled replies. LinearSplit needs one compression per hidden sampled reasoning token and none for system or greedy tokens. The client still scans the vocabulary. Commitment and Merkle hashes are additional.
-  Differences between synthetic SP1 execution runs give approximately 234, 404 and 2,493 RISC-V instructions per additional hidden system, greedy reasoning and sampled reasoning token respectively (\texttt{hidden\_zk\_execute.json}).
+  Differences between synthetic SP1~\citep{sp1,sp1security} execution runs give approximately 234, 404 and 2,493 RISC-V instructions per additional hidden system, greedy reasoning and sampled reasoning token respectively (\texttt{hidden\_zk\_execute.json}).
 \end{proposition}
 
 \paragraph{Deferred Field Arithmetic.}
@@ -167,54 +177,54 @@ The guest accumulates products in four limbs and reduces partial sums at 32-row 
 \subsection{Combining proofs and checking span boundaries}
 
 The client reconstructs two canonical binary blocks locally from its own signed delivery record and FlashProve~2 verifier output:
-a batch block (\texttt{FL2HZB01}) and a request block (\texttt{FL2HZR01}). We write $H$ for the first 32 bytes of BLAKE2b-512. Hash domain strings are zero-padded to 16 bytes. The wire specification fixes field order, widths and tags.
-To amortize the ~2.8-minute CPU PLONK wrap across $m \in [1,100]$ requests, the guest checks all $m$ statements and outputs one 32-byte digest $H(\texttt{"fl2serve.proof\textbackslash 0\textbackslash 0"} \| m \| d_1 \| \dots \| d_m)$.
+a batch block (\texttt{FL2HZB01}) and a request block (\texttt{FL2HZR01}). I write $H$ for the first 32 bytes of BLAKE2b-512. Hash domain strings are zero-padded to 16 bytes. The wire specification fixes field order, widths and tags.
+To share a CPU PLONK wrap (about 2.8 minutes) across $B$ requests ($1\le B\le100$), the guest checks all statements and emits a 32-byte digest $H(\texttt{"fl2serve.proof\textbackslash 0\textbackslash 0"} \| B \| d_1 \| \dots \| d_B)$.
 
-\paragraph{Who checks each boundary?.}
-A reply can exhaust its budget with 48 hidden tokens and no visible text. Relabeling the last token as visible would change the counts to 47 and 1 without changing the sequence. Two checks must agree on the boundary.
+\paragraph{Enforcing span boundaries.}
+A reply that exhausts its budget with 48 hidden tokens and no visible text illustrates why boundaries matter: relabeling the final token as visible leaves the underlying token sequence unchanged while altering the bill to 47 and 1. Preventing boundary shifts requires coordinated checks across both sides:
 \begin{itemize}
   \item \textbf{Guest (5 checks):} (i) $s_{\text{pub}} + m + \sum_{t\in\mathcal{H}} h(t) = a_{\text{val}}$; (ii) salted BLAKE2b openings of \texttt{sys\_commit} and \texttt{stream\_commit}; (iii) Merkle opening of $(\text{seal},\text{name},\text{lid})$ to \texttt{batch\_root}; (iv) hidden tokens $< |V|$; (v) strictly increasing \texttt{forbidden\_sys} (special/role tokens) and \texttt{forbidden\_think} (\texttt{</think>}, EOS) exclusion.
   \item \textbf{Client.} Check the profile's system digest and placement, including BOS. Hidden reasoning can follow an optional public start marker. Its next public token must be a reasoning terminator or a stop token. If no token follows, the reply must exhaust its budget. Check the final stop or length against the signed stream. Public counts include controls.
 \end{itemize}
 
-\subsection{HiddenZK across shared prompt prefixes}
+\subsection{HiddenZK Across Shared Prompt Prefixes}
 \label{sec:chat}
-FlashProve~2 already has conversation trees. Its original nesting rule expects the complete earlier text in a later prompt. R1 drops previous reasoning. Our layout accepts a partial common prefix capped at the earlier prompt boundary. Each selected chat retains per-turn seeds, scores and seals. The nested guest can open a repeated system commitment once and still account for its contribution on every turn.
+Although FlashProve~2 supports conversation trees, its default nesting rule assumes that every later turn retains the entire preceding transcript. Reasoning models such as DeepSeek-R1 drop earlier chain-of-thought between user turns, so the layout instead shares a partial common prefix capped at the previous turn's prompt boundary. Each turn retains its own seed, score, and seal, while the nested guest opens a repeated system commitment once and still accounts for its contribution on every turn.
 
-For a turn sharing $H$ rows in blocks of 32, let $o$ be the first row allocated to its suffix. The client obtains both offsets from verified layout data. The row weight for token $t$ uses index
+For a turn sharing $H$ rows in 32-row blocks with suffix start offset $o$ (both obtained by the client from verified layout metadata), token $t$ uses row-weight index
 \[
  \rho(t)=\begin{cases} t & t<H,\\ o+t-H & t\ge H.\end{cases}
 \]
-Reindexing alone would overcount. Shared rows carry no next-token term. From the flat expression with remapped weights we therefore remove $k_3\sum_{t=1}^{H}r_{\rho(t-1)}x_t$, splitting this correction according to the visibility of $x_t$. In particular the token at $H$ is private to the suffix in the layout, yet its predecessor is shared. Lean's \texttt{nested\_is\_history} and \texttt{nested\_split\_fl2} formalize this correction and the resulting split.
+Remapping indices alone would overcount because shared rows carry no next-token term. I therefore subtract $k_3\sum_{t=1}^{H}r_{\rho(t-1)}x_t$ from the remapped flat expression and partition this correction by whether each $x_t$ is public or private; notably, token $H$ lives in the suffix even though its predecessor row is shared. The Lean theorems \texttt{nested\_is\_history} and \texttt{nested\_split\_fl2} formalize this correction and its resulting split.
 
-The shared length is observable. We cap sharing at the previous prompt boundary so that choices of later prompts cannot extend sharing into private reasoning. The historical gateway grouped a single customer's turns and required a complete chat within one batch. Sharing proof rows says nothing about physical KV-cache hits.
+Because the shared prefix length is observable, capping sharing at the earlier prompt boundary prevents a client from probing private reasoning via crafted follow-up prompts. In the historical chat study, the gateway grouped a single customer's turns into one batch and required the complete conversation to reside within it; note that sharing proof rows reduces proving work but certifies nothing about physical KV-cache reuse during serving.
 
 \subsection{Enabling Statistical Zero-Knowledge in SP1's \texttt{gnark} Wrapper}
 
-SP1's inner STARK recursion is not zero-knowledge; privacy relies on the outer \texttt{gnark}~\citep{gnark} PLONK~\citep{plonk} wrap.
-While auditing SP1 v6.10.0, we observed that stock \texttt{sp1-recursion-gnark-ffi} calls \texttt{gnark}'s PLONK prover without \texttt{WithStatisticalZeroKnowledge()}, leaving the quotient polynomial $H$ unblinded~\citep{simulateplonk}.
-Crucially, both default and patched provers verify against the exact same \texttt{plonk\_vk.bin} and both produce fresh proofs on repeated runs, so black-box tests cannot tell whether statistical blinding is active.
-We patched \texttt{sp1-recursion-gnark-ffi} and verified differentially (\texttt{benchmarks/hidden\_zk\_zk\_option.json}): Go binary symbols confirm \path{gnark/sp1.ProvePlonk.WithStatisticalZeroKnowledge.func1}; under scripted randomness, random field draws increase from \textbf{12 to 14}; commitments $(L,R,O,Z)$ match byte-for-byte while $H$ shifts by exactly the two blinding terms over the $2^{25}$ domain, and both proofs pass SP1's unmodified verification key.
+SP1's inner recursion~\citep{sp1,sp1security} relies on an outer PLONK~\citep{plonk} proof for privacy. I tested the \texttt{p4u/gnark} fork at \texttt{cd7874155e26}~\citep{p4ugnark}, derived from upstream gnark~\citep{gnark}.
+In SP1 v6.10.0 the wrapper omits \texttt{WithStatisticalZeroKnowledge()}. The default prover blinds $L,R,O,Z$ but omits the additional statistical blinding of the quotient $H$~\citep{simulateplonk}. I demonstrate no concrete attack.
+Both builds verify with the same key and produce different bytes across runs. Verification success and proof freshness alone do not establish which option was used.
+I patched \texttt{sp1-recursion-gnark-ffi} and verified differentially (\texttt{benchmarks/hidden\_zk\_zk\_option.json}): Go binary symbols confirm \path{gnark/sp1.ProvePlonk.WithStatisticalZeroKnowledge.func1}; under scripted randomness, random field draws increase from \textbf{12 to 14}; commitments $(L,R,O,Z)$ match byte-for-byte while $H$ shifts by exactly the two blinding terms over the $2^{25}$ domain, and both proofs pass SP1's unmodified verification key.
 
 \section{From Model Commitment to Customer Verification}
 \label{sec:arch}
 
-\subsection{What changes when the model changes?}
-A provider registers a profile for each supported configuration. It identifies the tokenizer and chat template, context limit, sampling options, permitted system prompts, model and safeguard commitments, and verification keys. The profile digest links these choices to the receipt. A model migration therefore requires a new trusted profile. Retained deliveries remain tied to the profile in force when the client received them.
+\subsection{Model Profiles and Cross-Model Adaptation}
+A provider registers a versioned profile for each deployment, specifying its tokenizer, chat template, context ceiling, supported sampling modes, allowed system prompts, model and safeguard commitments, and verification keys. Receipts bind every delivery to the profile digest in effect at the time, so migrating checkpoints requires publishing a new trusted profile while keeping older receipts checkable under their original commitment.
 
-The interface is shared across profiles. Our gateway expects ByteLevel BPE and a compatible template. In 46 model/template/specification preflights on 21 models, the converter patch raised FlashProve~2 \texttt{member} passes from 9 to 35 (models with a pass from 5 to 18). Preflight checks shape and formatting. The proof path also needs aligned token IDs, numerical validation and keys.
+While the wire protocol and audit interface stay fixed across models, the gateway currently assumes ByteLevel BPE and a compatible chat template. Across 46 model/template/specification preflights covering 21 models, the converter patch raised FlashProve~2 \texttt{member} passes from 9 to 35 (expanding the number of passing models from 5 to 18). Preflight verifies structural compatibility only; full proof support still requires aligned token IDs, numerical validation, and keys.
 
-On Qwen3-4B, FlashProve~2 already supported QK-Norm. Correcting GPU grouping reduced first-choice disagreement with float32 from 23.27\% to 0.5661\% on the same 24,552 positions. Two live requests verified. The second exercised a remapped token after aligning key and checkpoint IDs. A separate 63-request batch repeated five times took a median 61.934\,s for FlashProve~2. This historical research key allowed 996 usable tokens per request (\texttt{blackwell\_history.json}).
+On Qwen3-4B, FlashProve~2 already supported QK-Norm, yet an unchecked GPU neuron-grouping mismatch left top-token disagreement with float32 at 23.27\% across 24,552 positions. Fixing that grouping lowered disagreement to 0.5661\% on the same positions, after which two live requests verified, with the second exercising a remapped token ID once key and checkpoint numbering were aligned. A separate 63-request batch re-proved five times took a median 61.934\,s per batch under a historical research key capped at 996 usable tokens per request (\texttt{blackwell\_history.json}).
 \subsection{Reproducing the sampling noise (\texttt{vllm\_noise})}
 
 Mismatched noise at $T_{256}>0$ can change a selected token and introduce a gap.
-We attach a standalone vLLM logits processor (\texttt{fl2\_noise.processor:FL2Sampler}) backed by a single fused Triton kernel (\texttt{gateway/vllm\_noise/fl2\_noise/kernel.py}) that evaluates a 41-byte zero-word-folded BLAKE2b-512 compression, extracts the top 10 significand bits without carry rounding via \texttt{(k \& ~(k >> 12))} to index a 64K \texttt{int16} Gumbel table, and computes \texttt{floor(logit * 1024) + noise} in place.
+I attach a standalone vLLM logits processor (\texttt{fl2\_noise.processor:FL2Sampler}) backed by a single fused Triton kernel (\texttt{gateway/vllm\_noise/fl2\_noise/kernel.py}) that evaluates a 41-byte zero-word-folded BLAKE2b-512 compression, extracts the top 10 significand bits without carry rounding via \verb|(k & ~(k >> 12))| to index a 64K \texttt{int16} Gumbel table, and computes \texttt{floor(logit * 1024) + noise} in place.
 The test suite compares the CPU implementation with FlashProve~2 on eight settings and GPU noise with a local reference on 24 settings at vocabulary sizes 128,256, 1,000 and 32,001.
 At batch 64, kernel microbenchmarks took 25.6\,$\mu$s at $T=0$ and 102.4\,$\mu$s at $T=179/256$. Greedy gateway traffic bypasses the sampler. Ten serial greedy comparisons matched all 5,511 tokens. In a separate paired run at concurrency one only 2/32 replies matched exactly (native self-control 24/24).
 
 \subsection{Agreeing on randomness and preserving token boundaries}
 
-Before sending a request, the client fetches a short-lived \texttt{server\_seed\_commit} $= H(\texttt{"fl2serve.hand"} \| \text{server\_seed})$ from \texttt{POST /v1/hands}, with a batch alternative at \texttt{GET /v1/fp/hands}, then sends \texttt{client\_nonce}.
+The client first obtains a short-lived commitment $H(\texttt{"fl2serve.hand"} \| \text{server\_seed})$ from \texttt{POST /v1/hands} or the batch endpoint \texttt{GET /v1/fp/hands}. It then sends its nonce.
 Both sides derive the same seed after receipt disclosure.
 \[\begin{aligned}\text{seed} &= H(\texttt{"fl2serve.seed"} \| \text{server\_seed} \\ &\quad \| \text{client\_nonce} \| \text{request\_sha256}).\end{aligned}\]
 
@@ -227,21 +237,21 @@ Under \texttt{bytes-v1}, each SSE delta carries \texttt{"fp": \{"b": [...]\}}: p
 Each stream terminates with an Ed25519-signed~\citep{ed25519} canonical float-free JSON receipt over \texttt{"fl2serve.stage1\textbackslash 0"} binding \texttt{profile\_sha256}, \texttt{request\_sha256}, \texttt{sys\_commit}, \texttt{stream\_commit}, \texttt{visible\_commit}, \texttt{finish\_reason}, and a 6-field usage object (\texttt{prompt\_public}, \texttt{hidden\_system}, \texttt{hidden\_reasoning}, \texttt{visible}, \texttt{cached}, \texttt{total}).
 The proof accounts for five counts. The sixth, \texttt{cached}, describes the server's key--value cache. The provider signs this count but does not prove it.
 
-After delivery the customer may choose a specific retained ID. For random audits, our client independently selects each unit (one request or a whole chat) with probability $p_i=\min(1,\lambda n_i)$, where $n_i$ is its token count. It solves $\sum_i p_i n_i = r\sum_i n_i$ for a target token fraction $r$ between 1\% and 5\%. For a fixed altered set $D$, the chance of selecting at least one member is $1-\prod_{i\in D}(1-p_i)$. These are draw probabilities. The gateway enforces a hard allowance (default 5\%, no burst) and queue limits. A lone 1,000-token request earns 50 tokens of credit and can be refused. Admitted requests still need a proof, and a change can satisfy the score rule.
+After delivery the customer may choose a specific retained ID. For random audits, the client independently selects each unit (one request or a whole chat) with probability $p_i=\min(1,\lambda n_i)$, where $n_i$ is its token count. It solves $\sum_i p_i n_i = r\sum_i n_i$ for a target token fraction $r$ between 1\% and 5\%. For a fixed altered set $D$, the chance of selecting at least one member is $1-\prod_{i\in D}(1-p_i)$. These are draw probabilities. The gateway enforces a hard allowance (default 5\%, no burst) and queue limits. A lone 1,000-token request earns 50 tokens of credit and can be refused. Admitted requests still need a proof, and a change can satisfy the score rule.
 
 The verifier reports one of three outcomes: \texttt{VERIFIED}, \texttt{REJECTED}, or \texttt{FAULT\_OR\_UNSETTLED} (missing, truncated, timed-out, or unpinned key/proof).
 Missing evidence leaves the audit unresolved. Invoice reconciliation can still return \texttt{VERIFIED} at receipt level for matching counts. The customer must retain the challenge history separately to identify unfulfilled audits.
 
 \paragraph{Implementation boundaries.}
-We pin FlashProve~2 version 0.20.0 at \href{https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69}{\texttt{c0b90132}}. The public patch set extends converter recognition, exports client inputs after verification and builds a WebAssembly verifier. The replay also uses the depth export. These patches alone cannot rebuild the single-card proving sites. The historical Blackwell experiments used additional scheduling, layout, kernel and model-conversion changes. We distribute their aggregate measurements separately from the H800 replay.
+I pin FlashProve~2 version 0.20.0 at \href{https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69}{\texttt{c0b90132}}. The public patch set extends converter recognition, exports client inputs after verification and builds a WebAssembly verifier. The replay also uses the depth export. These patches alone cannot rebuild the single-card proving sites. The historical Blackwell experiments used additional scheduling, layout, kernel and model-conversion changes. I distribute their aggregate measurements separately from the H800 replay.
 
 \section{Security Analysis and Lean~4 Formalization}
 \label{sec:security}
 
 \subsection{Soundness and Privacy}
 
-\begin{theorem}[Soundness Reduction]
-  Assume a correctly pinned profile, faithful implementations of the wire and verification rules, binding hashes and seals, authentic signatures, FlashProve~2 soundness and knowledge soundness of the configured SP1/PLONK proof. An accepted two-stage audit binds the signed counts to a tape with hidden spans opening the stated commitments and satisfying Eq.~\eqref{eq:fl2} for the reported score, except with the underlying proof and binding errors.
+\begin{theorem}[Flat audit soundness]
+  Assume a correctly pinned profile, faithful implementations of the wire and verification rules, binding hashes and seals, authentic signatures, FlashProve~2 soundness and knowledge soundness of the configured SP1/PLONK proof. An accepted flat audit (\texttt{FL2HZR01}) binds five counts (public prompt, hidden system, hidden reasoning, visible reply and total) to a tape with hidden spans opening the stated commitments and satisfying Eq.~\eqref{eq:fl2} for the reported score, except with the underlying proof and binding errors.
 \end{theorem}
 
 \noindent\emph{Proof sketch (5 steps).}
@@ -249,21 +259,23 @@ We pin FlashProve~2 version 0.20.0 at \href{https://github.com/anthropics/FlashP
 (2)~BLAKE2b collision resistance binds the extracted public digest to the client's locally built \texttt{FL2HZB01}/\texttt{FL2HZR01} blocks.
 (3)~Lean theorem \texttt{split\_fl2} implies the reconstructed tape satisfies Eq.~\eqref{eq:fl2} for the verified batch scalar.
 (4)~The seal binds the mask and tape before verifier coins are drawn. The guest checks its path at the same index used for the scalar.
-(5)~The guest and client boundary predicates fix the split for a given tape and the signed profile rules. Lean covers selected specification lemmas, including \texttt{accepted\_counts\_unique}.
-\emph{Caveats:} Composing in-circuit BLAKE2b with recursive Fiat--Shamir extraction relies on standard heuristic assumptions, so we do not quote a single combined bit-security integer; additionally, our client runs FlashProve~2's direct verifier (exporting public coins) rather than FlashProve~2's Lean-linked verifier.
+(5)~The guest and client check the boundaries. For the same request and equal public prompt and reply lengths, \texttt{accepted\_counts\_unique} fixes usage at a common cache parameter. The provider signs \texttt{cached} without proving it.
+
+\emph{Nested corollary.} For a well-formed \texttt{FL2HZR02} turn with verified layout and ancestors, apply the row map $\rho$ and shared-row subtraction in Section~\ref{sec:chat}. Then \texttt{nested\_split\_fl2} replaces step (3) per turn. The other assumptions still apply. Lean checks the identities, while extraction, binding and faithful wire and layout implementations remain assumptions.
+\emph{Caveats:} Composing in-circuit BLAKE2b with recursive Fiat--Shamir extraction relies on standard heuristic assumptions, so I do not quote a single combined bit-security integer; additionally, the client runs FlashProve~2's direct verifier (exporting public coins) rather than FlashProve~2's Lean-linked verifier.
 
 \begin{theorem}[Masked-Scalar Independence \& Privacy Scope]
   In Eq.~\eqref{eq:fl2}, in the scalar experiment with tape and coins fixed independently of the mask, a uniform $m \xleftarrow{\$} \mathbb{F}_p$ yields a bijection $m \mapsto a_{\text{val}} - s_{\text{pub}} = m + \sum_{t\in\mathcal{H}} h(t)$ over $\mathbb{F}_p$ (Lean theorem \texttt{one\_mask\_per\_value}), so $a_{\text{val}} - s_{\text{pub}}$ is uniform and statistically independent of the hidden tokens.
 \end{theorem}
 
-\noindent\emph{Full protocol leakage scope:} Beyond the masked scalar, an audit bundle intentionally reveals span lengths and positions, salted BLAKE2b commitments (hiding under RO), the FlashProve~2 batch score $(G, K, E)$ (which depends on private reasoning), and public request fields; with \texttt{gnark} \texttt{WithStatisticalZeroKnowledge()}, we rely on the zero-knowledge property of the configured proof system.
+\noindent\emph{Full protocol leakage scope:} Beyond the masked scalar, an audit bundle intentionally reveals span lengths and positions, salted BLAKE2b commitments (repeated commitments are linkable), the FlashProve~2 batch score $(G, K, E)$ (which depends on private reasoning), and public request fields; with \texttt{gnark} \texttt{WithStatisticalZeroKnowledge()}, I rely on the zero-knowledge property of the configured proof system.
 Non-cryptographic side channels remain: for open weights with no hidden system prompt, seed-holding clients can replay hidden reasoning locally; SSE timing reflects decode cadence; and prompt-extraction attacks~\citep{promptextraction,promptdetective} act on model outputs.
 
 \subsection{Lean~4.34 Mechanization}
 \label{sec:lean}
 
-We mechanized \textbf{\factLeanTheorems{} theorems} (\factLeanLines{} lines, \factLeanConstants{} compiled constants checked, zero \texttt{sorry}, zero \texttt{native\_decide}, depending only on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) in Lean~4.34.0~\citep{lean4} (Table~\ref{tab:lean}).
-Lean proves selected properties of the specification (notably \texttt{moved\_token\_not\_proved}, \texttt{accepted\_counts\_unique}, \texttt{split\_fl2}, and \texttt{verified\_bill\_of\_sealed\_tape}); correspondence between the Lean spec and our Rust/Python implementation is established by tests rather than code extraction.
+I mechanized \textbf{\factLeanTheorems{} theorems} (\factLeanLines{} lines, \factLeanConstants{} compiled constants checked, zero \texttt{sorry}, zero \texttt{native\_decide}, depending only on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) in Lean~4.34.0~\citep{lean4} (Table~\ref{tab:lean}).
+Lean proves selected properties of the specification (notably \texttt{moved\_token\_not\_proved}, \texttt{accepted\_counts\_unique}, \texttt{split\_fl2}, and \texttt{verified\_bill\_of\_sealed\_tape}); correspondence between the Lean spec and the Rust/Python implementation is established by tests rather than code extraction.
 
 \begin{table*}[t]
   \centering
@@ -280,12 +292,12 @@ Lean proves selected properties of the specification (notably \texttt{moved\_tok
 \label{sec:setup}
 
 Available compute shaped the configurations in Table~\ref{tab:setup}. The customer protocol fixes neither model size nor GPU count. Moving to a new target can require different conversion, layouts, kernels and keys.
-The \factTotalProved{} sets of audit evidence from the H800 study used our Python client and gateway with the same reference model, \texttt{DeepSeek-R1-Distill-Llama-8B}~\citep{deepseekr1,llama3} (bfloat16, \factContext{} max request tokens, \factSysTokens-token pinned hidden system prompt, greedy $T=0$), using a \texttt{to8K} single-card research key (\texttt{--unkept}, $\approx 99.90$ bits after proof of work).
+The \factTotalProved{} sets of audit evidence from the H800 study used the Python client and gateway with the same reference model, \texttt{DeepSeek-R1-Distill-Llama-8B}~\citep{deepseekr1,llama3} (bfloat16, \factContext{} max request tokens, \factSysTokens-token pinned hidden system prompt, greedy $T=0$), using a \texttt{to8K} single-card research key (\texttt{--unkept}, $\approx 99.90$ bits after proof of work).
 
 \begin{table*}[t]
   \centering
   \scriptsize
-  \setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{.21\linewidth}p{.24\linewidth}p{.26\linewidth}p{.21\linewidth}@{}}
+  \setlength{\tabcolsep}{3pt}\begin{tabular}{@{} >{\raggedright\arraybackslash}p{.21\linewidth} >{\raggedright\arraybackslash}p{.24\linewidth} >{\raggedright\arraybackslash}p{.26\linewidth} >{\raggedright\arraybackslash}p{.22\linewidth}@{}}
     \toprule
     Study & Hardware & Scope & Source JSON \\
     \midrule
@@ -320,26 +332,26 @@ The \factTotalProved{} sets of audit evidence from the H800 study used our Pytho
   \label{tab:h800}
 \end{table*}
 
-We wrote 30 automatically graded tasks in programming, SQLite, and service monitoring (\texttt{eval/tasks.py}; concise engineering exercises chosen to fit well within 8B capability and 8K context, not a frontier benchmark) where direct native vLLM BF16 finishes 30/30 naturally and passes 27/30 (90.0\%, avg 955.5 tokens).
-Completed replies numbered 30 (reference), 30 (4-bit), 29 (substitution, T11 rejected during receipt verification), 10 (prompt change) and 15 (reasoning cut). We audited the same ten coding tasks per condition (\texttt{T01}--\texttt{T10}, \factTotalProved{} request bundles).
-For a retrospective quality comparison we paired the reference and substitution results by task ID, excluding T11 on both sides (\texttt{demo/data/paired.json}). Of \factPairTotal{} pairs, \factPairLost{} changed from pass to fail and \factPairGained{} from fail to pass. These task grades describe two serving configurations. Only the first ten pairs have audit proofs. The replay archive includes their signed streams and both proof layers (\texttt{node demo/verify.mjs}). On T07 the certified bounds $G$ were 4,752 and 2,069,760 against length-dependent limits of 76,032 and 55,232. The latter bound is vacuous. It cannot establish which model ran.
-Proving ten requests in five FlashProve~2 batches with one shared 964-byte PLONK proof took \factMeanRoundProveS\,s on average (\factMeanRoundProveMin\,min proving time; \factMeanPerReqProveS\,s/req amortized, range \factMinPerReqProveS--\factMaxPerReqProveS\,s/req).
-All 50 bundles verified offline on Apple Silicon CPU in \textbf{\factMacVerifyS\,s/req} with 50/50 exact score match, and all five 964-byte HiddenZK PLONK proofs verified live in \texttt{fl2hz.wasm} (~820\,ms each).
+I wrote 30 automatically graded tasks in programming, SQLite, and service monitoring (\texttt{eval/tasks.py}; concise engineering exercises chosen to fit well within 8B capability and 8K context, not a frontier benchmark). In an initial direct vLLM BF16 baseline without the gateway, all 30 tasks finished naturally and 27/30 passed (90.0\%, avg 955.5 tokens), compared with 28/30 (avg 920.7 tokens) in the separate gateway-served BF16 run in Table~\ref{tab:h800}.
+Across the five gateway runs, completed replies numbered 30 (reference), 30 (4-bit), 29 (substitution, after T11 failed receipt verification), 10 (prompt change), and 15 (reasoning cut), and I audited the same ten coding tasks per condition (\texttt{T01}--\texttt{T10}, \factTotalProved{} request bundles).
+Pairing the reference and substitution outcomes by task ID, excluding T11 on both sides (\texttt{demo/data/paired.json}), yielded \factPairTotal{} matched pairs, of which \factPairLost{} regressed from pass to fail while \factPairGained{} flipped from fail to pass (27/29 vs.\ 16/29). Only the first ten pairs carry audit proofs, and the public replay archive includes their signed streams and both proof layers (\texttt{node demo/verify.mjs}). On T07, for instance, the certified bounds $G$ were 4,752 and 2,069,760 against length-dependent limits of 76,032 and 55,232. The second certificate provides no useful closeness guarantee and fails the single-reply policy. Neither certificate identifies the serving checkpoint.
+Proving ten requests in five FlashProve~2 batches (about 14.7 MB per batch proof) with one shared 964-byte PLONK proof took \factMeanRoundProveS\,s on average (\factMeanRoundProveMin\,min proving time; \factMeanPerReqProveS\,s/req amortized, range \factMinPerReqProveS--\factMaxPerReqProveS\,s/req).
+All 50 bundles verified offline on Apple Silicon CPU in \textbf{\factMacVerifyS\,s/req} with 50/50 exact score match, and all five 964-byte HiddenZK PLONK proofs verified live in \texttt{fl2hz.wasm} (about 820\,ms each).
 
-\paragraph{What the Proofs Actually Establish (Figure~\ref{fig:antinerf}, Table~\ref{tab:h800}, Appendix Table~\ref{tab:pertask}).}
+\paragraph{Reading the grades.}
 Five shared HiddenZK proofs covered the 50 requests. Verification authenticates the score against the committed reference. The threshold rule interprets that score separately.
 FlashProve~2's single-reply rule classified \textbf{\factAlteredConsistent{} of 40 altered replies} as consistent. Across configurations the priced mean is descriptive. Grade six contributes $\min(704R,32(R+128))$ to the price numerator, distinct from its certificate cap. FlashProve~2 needs at least 30 replies for its group test and distinguishes pooled price from the mean of per-reply prices.
 \begin{itemize}
   \item \textbf{Original bfloat16 model.} All ten audited programs passed, with $a=1,K=0$. The largest certified mean clipped gap bound was $2444/(483\cdot1024)$ nats (T08). Ten selected tasks cannot establish a population false-alarm rate.
   \item \textbf{4-bit weights and 16-bit activations (W4A16, Marlin).} All 224 linear layers used symmetric int4 (group 128). Nine programs passed. All ten grades rose to 4--6, one exceeded the limit and nine had $K>0$. The pooled price was \factWFourPricedMean. The 80\% far-token condition requires an average length of at most 1,024. Here the mean was 1,194.7.
-  \item \textbf{Substitution.} Six programs passed. All ten replies exceeded the limit ($a=6,K=R$). The log labels this route R1-Distill-Qwen-1.5B. The proxy supports a model override, native chat formatting, re-encoding and special-token filtering. The exact launch override and checkpoint revision are unavailable. The contrast concerns the full route.
+  \item \textbf{Substitution.} Six programs passed. All ten replies exceeded the limit ($a=6,K=R$). The log labels this route R1-Distill-Qwen-1.5B. The proxy supports a model override, native chat formatting, re-encoding and special-token filtering. The exact launch override and checkpoint revision are unavailable. No matched 8B re-encoding control was run. The contrast concerns the full route.
   \item \textbf{Changed system prompt.} Nine programs passed. Scored against the pinned prompt, nine grades rose above 1 and none exceeded the limit. A newly declared, unapproved digest would violate the profile. This arm did not test that receipt path.
   \item \textbf{Reasoning cut.} All ten programs passed after injecting \texttt{</think>} at 128 tokens. All had intermediate $K$ and none exceeded the limit. Signed counts expose the repeated length without establishing its cause.
 \end{itemize}
 
 Of 40 negative controls, count and visible-stream edits gave \factNegRejected{} rejections. Cross-order swaps and changed client profiles gave \factNegUnsettled{} unresolved outcomes, including ten \texttt{profile\_unknown} results.
 
-\subsection{Does sharing prompt rows save time?}
+\subsection{Multi-Turn Prefix Sharing}
 \label{sec:history}
 A separate study on December 24 ran two document chats on DeepSeek-R1-Distill-Llama-8B at $T=179/256$. Each chat used a pinned profile, one FlashProve~2 batch and one 964-byte HiddenZK proof. The Mac client verified the two chats in 24.2 and 54.0\,s, covering all 48 turns. In the 32-turn chat, 59,483 tokens count repeated history across requests. The longest turn had 2,963 tokens. Turn 29 exhausted its 1,000-token budget in hidden reasoning. Its proof verified and the customer received no visible text.
 
@@ -350,31 +362,31 @@ A separate study on December 24 ran two document chats on DeepSeek-R1-Distill-Ll
 \label{tab:history}
 \end{table}
 
-We re-proved the recorded tokens separately for the timing comparison (Table~\ref{tab:history}). Both layouts used our patched engine. The 32-turn tree saved three batches. For 16 turns, loading and trial batches reversed the warm-time advantage. These are individual traces, with no throughput claim against upstream FlashProve~2. In the service run the 32-turn HiddenZK proof alone took 282.6 seconds, and the FlashProve~2 process waited 1,078.09 seconds for locks. Faster batch proving leaves substantial end-to-end costs.
+I re-proved the recorded tokens separately for the timing comparison (Table~\ref{tab:history}). Both layouts used the patched engine. The 32-turn tree saved three batches. For 16 turns, loading and trial batches reversed the warm-time advantage. These are individual traces, with no throughput claim against upstream FlashProve~2. In the service run the 32-turn HiddenZK proof alone took 282.6 seconds, and the FlashProve~2 process waited 1,078.09 seconds for locks. Faster batch proving leaves substantial end-to-end costs.
 
-In a live test the client chose five of 100 requests. After failures and a repeat challenge, the five were ready 814\,s from the first challenge. On this card vLLM and the prover could not co-reside. In four other windows we rechecked 400 receipts. All nine selected proofs verified, six with nonblank natural endings. Across those windows, 66, 100, 59 and 70 of 100 replies met that criterion. Budgets and workloads varied (\texttt{retrospective.json}).
+In a live test the client chose five of 100 requests. After failures and a repeat challenge, the five were ready 814\,s from the first challenge. On this card vLLM and the prover could not co-reside. In four other windows I rechecked 400 receipts. All nine selected proofs verified, six with nonblank natural endings. Across those windows, 66, 100, 59 and 70 of 100 replies met that criterion. Budgets and workloads varied (\texttt{retrospective.json}).
 
-A separate control suite accepted 16 valid cases and rejected 64 modified claims, including altered ancestors, incorrect sharing lengths and cross-chat substitutions. The client pinned keys separately for these older records. The public artifact includes aggregate reports and the Lean specification. We include the nested guest source and native statement tests. The complete proving site and original chat bundles are outside the replay.
+A separate control suite accepted 16 valid cases and rejected 64 modified claims, including altered ancestors, incorrect sharing lengths and cross-chat substitutions. The client pinned keys separately for these older records. The public artifact includes aggregate reports and the Lean specification. I include the nested guest source and native statement tests. The complete proving site and original chat bundles are outside the replay.
 
-\subsection{How proof cost changes with batch size}
+\subsection{HiddenZK Scaling and Batch Amortization}
 \label{sec:eval-hz}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_perf_econ.pdf}
-  \caption{\textbf{Component microbenchmarks and derived sampling cost.} \textbf{(a)}~Generated-token throughput retains \factGwRetainPct\% of native vLLM at concurrency 64 (no proving inline). \textbf{(b)}~HiddenZK amortizes the ~169\,s CPU PLONK wrap across 8--100 synthetic 1K-reasoning requests in one \factProofBytes-byte proof (\factBatchHundredPerReqS\,s/req total, \factBatchHundredGpuPerReqS\,s/req GPU). \textbf{(c)}~Derived fleet GPU overhead (Base~A for single turns, separate agent ratio, \texttt{fastest}, 64 req/proof).}
+  \caption{\textbf{Component microbenchmarks and derived sampling cost.} \textbf{(a)}~Generated-token throughput retains \factGwRetainPct\% of native vLLM at concurrency 64 (no proving inline). \textbf{(b)}~HiddenZK amortizes the about 169\,s CPU PLONK wrap across 8--100 synthetic 1K-reasoning requests in one \factProofBytes-byte proof (\factBatchHundredPerReqS\,s/req total, \factBatchHundredGpuPerReqS\,s/req GPU). \textbf{(c)}~Derived fleet GPU overhead (Base~A for single turns, separate agent ratio, \texttt{fastest}, 64 req/proof).}
   \label{fig:perf}
 \end{figure*}
 
-\begin{table}[t]
+\begin{table*}[t]
   \centering
-  \scriptsize
-  \resizebox{\columnwidth}{!}{\input{generated/tab_hiddenzk_scaling.tex}}
-  \caption{\textbf{HiddenZK scaling \& batch amortization} (\texttt{hidden\_zk\_gpu\_bench.json}, synthetic FlashProve~2-shaped inputs).}
+  \small
+  \setlength{\tabcolsep}{4pt}{\input{generated/tab_hiddenzk_scaling.tex}}
+  \caption{\textbf{HiddenZK scaling \& batch amortization} (\texttt{hidden\_zk\_gpu\_bench.json}, first sweep, synthetic inputs, times in seconds, $N$ requests).}
   \label{tab:hz}
-\end{table}
+\end{table*}
 
-Table~\ref{tab:hz} and Figure~\ref{fig:perf}(b) summarize HiddenZK scaling from 48 to 16,384 hidden tokens.
+Table~\ref{tab:hz} and Figure~\ref{fig:perf}(b) summarize HiddenZK scaling from 48 to 16,384 hidden tokens. The first 16K GPU run took 18.0\,s (three-run median 15.459\,s).
 Across 32 runs, fitting total GPU seconds against millions of instructions gives $6.565+0.1171x$ (maximum residual 6.692\,s). The core and compression phases alone fit $1.774+0.1164x$. Single requests took 3.9--18.0\,s on GPU, versus 35.74\,s for 100. The CPU PLONK wrap took about 169\,s.
 Sharing one \factProofBytes-byte PLONK proof across 100 requests of 1,000 hidden tokens amortizes HiddenZK to \textbf{\factBatchHundredPerReqS\,s/req} (\textbf{\factBatchHundredGpuPerReqS\,s/req} GPU).
 The hidden proof checks in \factNativeVerifyMs\,ms natively and \factWasmVerifyMs\,ms in WASM on Apple M1. A browser verified one customer's complete toy audit in \factDemoEndToEndMs\,ms. Its FlashProve~2 batch contained four requests and the hidden proof covered three statements (\texttt{demo\_browser.json}).
@@ -382,69 +394,69 @@ The hidden proof checks in \factNativeVerifyMs\,ms natively and \factWasmVerifyM
 \subsection{Online Gateway Throughput}
 \label{sec:eval-gw}
 
-\begin{table}[t]
+\begin{table*}[t]
   \centering
-  \scriptsize
-  \resizebox{\columnwidth}{!}{\input{generated/tab_gateway_live.tex}}
-  \caption{\textbf{Online gateway concurrency sweep} (\texttt{gateway\_live\_bench.json}, paired runs in ABBA order, 256-token reply cap, 6,272 requests total across all loads; 1,024 per configuration at $c=64$, no inline proving).}
+  \small
+  \setlength{\tabcolsep}{4pt}{\input{generated/tab_gateway_live.tex}}
+  \caption{\textbf{Online gateway concurrency sweep} (\texttt{gateway\_live\_bench.json}, paired runs in ABBA order, 256-token reply cap, 6,272 requests total across all loads; 1,024 per configuration at $c=64$, tokens/s for native and gateway, gap between tokens, CPU and energy per 1K and 1M tokens respectively).}
   \label{tab:gw}
-\end{table}
+\end{table*}
 
-At concurrency 64 the gateway retained \textbf{\factGwRetainPct\%} of generated-token throughput (\factGwProxyTps{} vs.\ \factGwNativeTps{}\,tok/s, ratio of medians over four runs per configuration). All 6,272 load requests reached the length cap. Only one of 1,024 gateway requests at this concurrency recorded a first reply token event. These rates include hidden tokens. In a separate greedy test capped at 2,048, 384/384 gateway and 382/384 native replies reached nonempty text. Median times to that text were 5.040 and 5.002\,s. The outputs differed, so the difference does not isolate gateway latency.
+At concurrency 64 the gateway retained \textbf{\factGwRetainPct\%} of generated-token throughput (\factGwProxyTps{} vs.\ \factGwNativeTps{}\,tok/s, ratio of medians over four runs per configuration). Native also loaded the idle sampler. All 6,272 load requests reached the length cap. Only one of 1,024 gateway requests at this concurrency recorded a first reply token event. These rates include hidden tokens. In a separate greedy test capped at 2,048, 384/384 gateway and 382/384 native replies reached nonempty text. Median times to that text were 5.040 and 5.002\,s. The outputs differed, so the difference does not isolate gateway latency.
 
-\subsection{Which changes did the verifier reject?}
+\subsection{Adversarial Protocol Testing}
 \label{sec:eval-adv}
 
-Unlike integrity checks against an outside tamperer, our toy-model protocol harness (\texttt{adversarial\_matrix.json}) models an adversary holding the provider's signing key and secrets across \textbf{\factAdvTotal{} attacks}: boundary shifts (6, including 2 where 48/0$\to$47/1 passes the guest and is caught strictly by client boundary checks), count edits (7), forbidden-token injections (5), hidden-content/commitment edits (8), forged public coins/weights/rows/seeds/temperatures (17), cross-batch/digest-index/fake-guest attacks (11), and missing/truncated/unpinned-key faults (6).
+Unlike integrity checks against an outside tamperer, the toy-model protocol harness (\texttt{adversarial\_matrix.json}) models an adversary holding the provider's signing key and secrets across \textbf{\factAdvTotal{} attacks}: boundary shifts (6, including 2 where 48/0$\to$47/1 passes the guest and is caught strictly by client boundary checks), count edits (7), forbidden-token injections (5), hidden-content/commitment edits (8), forged public coins/weights/rows/seeds/temperatures (17), cross-batch/digest-index/fake-guest attacks (11), and missing/truncated/unpinned-key faults (6).
 Result: \textbf{\factAdvRejected{} \texttt{REJECTED}, \factAdvUnsettled{} \texttt{FAULT\_OR\_UNSETTLED}, 0 accepted}.
 Flipping every byte of the 964-byte proof and 32-byte public values (\factBytePositions{} positions checked by both native Rust and WASM = \textbf{\factByteFlips{} checks}) achieved 100\% rejection.
 
-\subsection{Can hidden reasoning mask a change to the visible answer?}
+\subsection{Whole-Reply Dilution and Token-Level Disagreements}
 \label{sec:eval-t07}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.96\textwidth]{figures/fig_boundaries.pdf}
-  \caption{\textbf{Score sensitivity to changes in the visible answer (\texttt{score\_t07.json}, float32 surrogate at $T=179/256$, project-extended temperature thresholds).} \textbf{(a)}~Whole-reply 30-reply group pass rates (INT8 passes; NF4 and 3B fail). \textbf{(b)}~Priced mean of a $\le 48$-token cheated visible tail behind honest reasoning on the 960+ reasoning subset ($n=89$ NF4, $n=47$ 3B); on the separate full-reasoning set ($n=237$), 4-bit tails pass 98.4\% (95\% CI [77.5\%, 100\%]).}
+  \caption{\textbf{Score sensitivity to changes in the visible answer (\texttt{score\_t07.json}, float32 surrogate at $T=179/256$, project-extended temperature thresholds).} \textbf{(a)}~Whole-reply 30-reply group pass rates (INT8 passes; NF4 and 3B fail). \textbf{(b)}~Priced mean of a $\le 48$-token cheated visible tail behind honest reasoning on the 960+ reasoning subset ($n=89$ NF4, $n=47$ 3B); on the separate full-reasoning set ($n=237$), 4-bit tails pass 98.4\% (prompt resampling, 2.5th--97.5th percentiles [77.5\%, 100\%]).}
   \label{fig:bounds}
 \end{figure*}
 
-\begin{table}[t]
+\begin{table*}[t]
   \centering
-  \scriptsize
-  \resizebox{\columnwidth}{!}{\input{generated/tab_score_t07.tex}}
-  \caption{\textbf{Group tests at $T=179/256$} (float32 surrogate). Whole and mixed rows use 240 replies per condition. Tail rows give their own sample sizes. Each resampled group contains 30 distinct prompts.}
+  \small
+  \setlength{\tabcolsep}{4pt}{\input{generated/tab_score_t07.tex}}
+  \caption{\textbf{Group tests at $T=179/256$} (float32 surrogate). Gap is in $1/256$ nat units. Price is the pooled mean. Whole and mixed rows use 240 replies per condition. Tail rows give their own sample sizes. Each resampled group contains 30 distinct prompts.}
   \label{tab:t07}
-\end{table}
+\end{table*}
 
-Our proxy uses float32 logits and extended thresholds. Stock FlashProve~2 does not judge inexact replies at $179/256$. Whole-reply and full-reasoning draws reuse 120 bilingual prompts. The long-tail study adds 40 problems, yielding 89 qualifying replies from 62 prompts. Resampled groups are dependent. For 3B tails, a template mismatch led us to exclude 61 immediate endings from the full set and assign the first token zero gap in retained replies.
+The proxy uses float32 logits and extended thresholds. Stock FlashProve~2 does not judge inexact replies at $179/256$. Whole-reply and full-reasoning draws reuse 120 bilingual prompts. The long-tail study adds 40 problems, yielding 89 qualifying replies from 62 prompts. Resampled groups are dependent. For 3B tails, a template mismatch led us to exclude 61 immediate endings from the full set and assign the first token zero gap in retained replies.
 In this separate surrogate study of resampled 30-reply groups, honest BF16 (0.09/256) and INT8 weights (0.57/256) pass 100\%, whereas 4-bit NF4 (17.68/256), 3B swaps (123.44/256), and wrong seeds (62.74/256) pass 0\%.
-Partial mixes bound the floor: 1/30 3B replies passes 100\%, 3/30 3B passes 0\%, 3/30 4-bit NF4 passes 58.5\%, and 10\% wrong-seed tokens passes 28.8\%.
+Of groups with one or three complete 3B replies, 100\% and 0\% passed respectively. With three NF4 replies, 58.5\% passed. For the 10\% wrong-seed mix (28.8\% pass), each replacement used the original prefix without propagating edits. In \texttt{score\_t07.json}, the definition of priced mean conflates the grade-6 certificate with its price. The latter uses $\min(704R,32(R+128))$.
 
 Figure~\ref{fig:bounds}(b) compares the same short visible tails with different amounts of preceding honest reasoning.
-For NF4, adding 960 reasoning tokens reduced priced mean from 2.955 to 1.067 on the long subset ($n=89$). In the larger set ($n=237$), adding all available reasoning reduced it from 4.769 to 1.334.
-The tail alone ($\le48$ visible tokens) is too short for the 64-token average required for a group verdict. With full reasoning, \textbf{\factDilutionPassPct\%} of resampled NF4-tail groups passed.
+Both NF4 tail means were already below 7.75 (2.955 for 89 long examples, 4.769 for 237 full examples). Adding reasoning reduced them to 1.067 and 1.334.
+Tails alone ($\le48$ tokens) miss the 64-token average length requirement. With full reasoning, NF4 and original BF16 tails had identical group outcomes: 98.4\% passed, 1.6\% had no verdict and 0\% failed.
 For a 3B tail ($n=47$ long-reasoning subset), dilution pulls the priced mean from 28.0 down to 5.58 (below 7.75) at 960 hidden tokens, leaving only FlashProve~2's separate far-token bar to reject it.
 Prompt tokens are outside the reply denominator. For a fixed layout and challenge, replacing equal-length hidden system tokens leaves the client equation's score terms unchanged (\texttt{score\_ignores\_system}). This does not imply that the model generates the same answer.
 
 \paragraph{From a passing reply to a disputed token.}
-In a separate matched study~\citep{fplocal}, we applied both checks to the same 58 greedy receipts. A candidate search nominated a visible position. Two statements used the same committed prefix, one with the delivered token and one with an alternative. A zero gap for a different alternative certified a local disagreement. Search alone supplied no evidence.
+In a separate matched study~\citep{fplocal}, I applied both checks to the same 58 greedy receipts. A candidate search nominated a visible position. Two statements used the same committed prefix, one with the delivered token and one with an alternative. A zero gap for a different alternative certified a local disagreement. Search alone supplied no evidence.
 
 Of 13 edited replies, 11 passed FlashProve~2's whole-reply rule. All 11 had a certified disagreement and ten crossed the study's alert threshold. The other two edits triggered both checks. Three of 43 untreated controls also disagreed locally, with no alerts. Two continuations were unchanged. A retrospective $K>0$ screen flagged the same twelve edits. The additional proof identifies a specific alternative at a particular prefix. Numerical disagreement alone cannot establish a cause.
 
-\subsection{Projected cost of sampling requests}
+\subsection{Fleet Sampling Cost Projections}
 \label{sec:eval-fleet}
 
-\begin{table}[t]
+\begin{table*}[t]
   \centering
-  \scriptsize
-  \resizebox{\columnwidth}{!}{\input{generated/tab_fleet_cost.tex}}
-  \caption{\textbf{Projected additional GPU time} (\texttt{fastest}, 64 requests per hidden proof). Single turns use prefill baselines A and B. Agent rows use their own decode-inclusive serving ratios.}
+  \small
+  \setlength{\tabcolsep}{4pt}{\input{generated/tab_fleet_cost.tex}}
+  \caption{\textbf{Projected additional GPU time} (\texttt{fastest}, 64 requests per hidden proof). A and B use vLLM prefill rates of 10,340 and 19,140 tokens/s per H100 at 1K. Agent rows use their own decode-inclusive serving ratios.}
   \label{tab:fleet}
-\end{table}
+\end{table*}
 
 At 1\% token coverage, the single-turn projections add \factFleetOneLow\%--\factFleetOneHigh\% on A and 10.8--17.1\% on B. Both price even decoded tokens as prefill. The agent model uses 30 turns starting at 22K and a $60\times$ proof-to-serving ratio (+\factFleetAgentThirtyOne\%). Substituting FlashProve~2's $163\times$ ratio from 133 turns gives +\factFleetAgentLongOne\%. This sensitivity test keeps the 30-turn HiddenZK workload.
-We assume full slots, published multi-GPU H100 rates, equal HiddenZK GPU speed across hardware and sufficient parallel CPU capacity. Gateway cost uses the median of paired ABBA ratios (99.51\% retained versus 99.46\% from the throughput medians). Concurrent fleet operation remains unmeasured.
+I assume full slots, published multi-GPU H100 rates, equal HiddenZK GPU speed across hardware and sufficient parallel CPU capacity. Gateway cost uses the median of paired ABBA ratios (99.51\% retained versus 99.46\% from the throughput medians). Concurrent fleet operation remains unmeasured.
 
 \section{Limitations, Open Directions \& Related Work}
 \label{sec:limits}
@@ -452,37 +464,34 @@ We assume full slots, published multi-GPU H100 rates, equal HiddenZK GPU speed a
 \subsection{Open research questions}
 \begin{enumerate}
   \item \textbf{Calibrating short spans.} A prototype re-proved four intervals per synthetic call (whole, reasoning, suffix and body). One call had $G=1612$ overall and $G=0$ on the body. All eight native interval results matched across macOS and Linux (\texttt{retrospective.json}). A single proof with calibrated short-span decisions remains open.
-  \item \textbf{Incremental / KV-Committed Prefix Proving.} Our chat layout shares rows within one batch (\S\ref{sec:chat}). Reusing authenticated state across separate audit rounds remains open. The fleet projection does not measure savings from nesting.
+  \item \textbf{Incremental / KV-Committed Prefix Proving.} The chat layout shares rows within one batch (\S\ref{sec:chat}). Reusing authenticated state across separate audit rounds remains open. The fleet projection does not measure savings from nesting.
 \end{enumerate}
 
 \subsection{Cryptographic and Operational Caveats}
 \begin{itemize}
   \item \textbf{BN254 Migration Path.} SP1's PLONK wrap targets BN254 (see~\citep{extnfs,nfschallenges,pairingkeysizes,twistedtowers}, flagged by the Ethereum Foundation in December 2026~\citep{bn254warning}). The wrapper introduces a separate trust assumption. Changing its curve~\citep{sp1bn254} would require a compatible prover, new verification material and renewed testing.
-  \item \textbf{Research Keys \& Direct Verifier.} Our study uses an \texttt{--unkept} single-card research key and FlashProve~2's direct verifier rather than FlashProve~2's Lean-verified schedules.
+  \item \textbf{Research Keys \& Direct Verifier.} The study uses an \texttt{--unkept} single-card research key and FlashProve~2's direct verifier rather than FlashProve~2's Lean-verified schedules.
   \item \textbf{Scope.} Cooperative provider enrollment is required; \texttt{cached} prompt hits are unproved signed claims; and weight-to-brand attribution requires an external voucher~\citep{hollowllm}.
 \end{itemize}
 
 \subsection{Related Work}
 
-\paragraph{Who sees the tokens?}
-Work on verifiable ML~\citep{mystique,zkcnn,zkml,ezkl,zkllm,zkgpt,zkpytorch,deepprove,zkagent} and inference systems~\citep{flashprove,flashprove2,verinf,sekisho} motivates a distinction between two privacy boundaries. In zk-Sable~\citep{zksable}, each client learns its own statement while other clients' sequences remain private. Here even one client's own sequence contains spans that the provider withholds from that client. LinearSplit preserves FlashProve~2's final check across that boundary.
+\paragraph{Privacy boundaries in verifiable inference.}
+Prior work on verifiable ML~\citep{mystique,zkcnn,zkml,ezkl,zkllm,zkgpt,zkpytorch,deepprove,zkagent} and inference proving~\citep{flashprove,flashprove2,verinf,sekisho} highlights two distinct privacy boundaries. In zk-Sable~\citep{zksable}, each client learns its own statement while other clients' sequences stay private. In commercial reasoning APIs, however, even a single client's own request contains system-prompt and chain-of-thought spans withheld from that client; LinearSplit preserves FlashProve~2's final check across this intra-request boundary.
 
-\paragraph{From execution samples to delivered replies.}
-Our earlier FlashProve-Next study~\citep{fpnextprior} sampled positions, layers and weight blocks of a committed execution trace. It did not check reply-token sampling. Here the customer selects a delivery, and the FlashProve~2 score covers all judged reply positions. A separate local check can resolve a particular greedy choice. The circuits, cost measurements and guarantees differ.
+\paragraph{Sampling unit and verification granularity.}
+Black-box audits~\citep{modelequality,payfor} test behavioral agreement without provider enrollment, whereas cooperative designs use verifiable computation~\citep{immaculate} or spot-check execution traces~\citep{slp,sampledreplay}, echoing proofs of retrievability~\citep{pors}. My earlier FlashProve-Next study~\citep{fpnextprior} likewise sampled positions, layers, and weight blocks inside a committed execution trace without verifying reply-token sampling. FlashProve-Serve instead lets the customer select delivered replies after signing, certifying FlashProve~2's whole-sequence deviation bound~\citep{difr} over every judged reply token and optionally pairing it with a fixed-prefix local check~\citep{fplocal}.
 
-\paragraph{What gets sampled?}
-Black-box tests~\citep{modelequality,payfor} compare behavior without provider enrollment. Cooperative approaches include verifiable computation~\citep{immaculate} and sampling within an execution~\citep{slp,sampledreplay}, related to spot checks in proofs of retrievability~\citep{pors}. Our earlier FlashProve-Next~\citep{flashprovenext} samples positions, layers and weight blocks in a committed trace. Here the customer selects delivered requests. Within each selected reply the FlashProve~2 bound covers the whole sequence. It inherits the limits of deviation scoring~\citep{difr}.
-
-\paragraph{What gets billed?}
-Studies of opaque APIs~\citep{invisiblebills,palace,tokeninflation} motivate verification even when disclosure is undesirable~\citep{antidistillation}. CoIn~\citep{coin} uses embedding fingerprints and a trusted auditor. TokenProv~\citep{tokenprov} addresses settlement coverage and cache-dependent pricing across calls. AEX~\citep{aex} addresses multi-hop provenance. We bind counts to a reply and leave physical cache use and prices outside the proof. Hardware attestation~\citep{h100cc} offers a different trust boundary, with its own platform assumptions~\citep{teefail}.
+\paragraph{Opaque token billing and attestation.}
+Studies of hidden reasoning and opaque API metering~\citep{invisiblebills,palace,tokeninflation} motivate verifiable accounting even when providers resist revealing reasoning traces~\citep{antidistillation}. CoIn~\citep{coin} relies on embedding fingerprints and a trusted auditor, TokenProv~\citep{tokenprov} targets settlement coverage and cache-dependent pricing across calls, and AEX~\citep{aex} addresses multi-hop provenance. I bind five token counts cryptographically to the signed reply while leaving physical KV-cache reuse and pricing outside the proof. Hardware attestation~\citep{h100cc} offers an alternative trust model with distinct platform assumptions~\citep{teefail}.
 
 \section{Conclusion}
 
-FlashProve-Serve connects a provider's model commitment to evidence a customer can keep, challenge and verify after delivery. Separating delivery from proving lets the customer choose which records to check. It also leaves the provider responsible for retaining evidence and completing audits while new traffic arrives. The next deployment test is whether an independent operator can sustain useful delivery and timely verification under the same workload, with costs and failures accounted for across supported models.
+A customer can keep a signed reply, select it later and verify a whole-reply bound even when the provider withholds the reasoning. The 29 altered replies that met the rule illustrate its limits. An open deployment question is how quickly an independent provider can settle audits under concurrent serving load.
 
 \begingroup
-\fontsize{8.5}{9.7}\selectfont
-\setlength{\bibsep}{1.6pt}
+\footnotesize
+\setlength{\bibsep}{0.6pt}
 \bibliographystyle{plainnat}
 \bibliography{refs}
 \endgroup
@@ -491,7 +500,7 @@ FlashProve-Serve connects a provider's model commitment to evidence a customer c
 \appendix
 \section{Results for each task and service configuration}
 \label{app:50proofs}
-We used the same ten Python tasks in each configuration. Each column combines the proved score with a separate test result from the run log. Compare T06 and T08 in the 4-bit column. The only over-limit program passes its tests, and the only failing program is within the limit.
+I used the same ten Python tasks in each configuration. Each column combines the proved score with a separate test result from the run log. Compare T06 and T08 in the 4-bit column. The only over-limit program passes its tests, and the only failing program is within the limit.
 
 \begin{table}[h!]
   \centering
@@ -503,18 +512,18 @@ We used the same ten Python tasks in each configuration. Each column combines th
 
 \section{Reproducing the audit}
 \paragraph{Verify a single disputed reply.}
-Get the \href{https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0}{replay archive and checksums}. Compare the download with \texttt{SHA256SUMS}. Extract \texttt{FlashProve-Serve-replay.zip} and run \texttt{node demo/verify.mjs T06} with Node 22.12 or later. The verifier reconstructs the public tokens, checks the signed record and FlashProve~2 proofs, rebuilds the public inputs for HiddenZK and checks the proof against them. The 4-bit reply accounts for \factExampleVisible{} public tokens (including controls) and \factExampleHidden{} hidden tokens. Its grade is six. The original receives grade one. No model or GPU is needed.
+Download the \href{https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0.4}{replay archive and checksums}, check the archive against \texttt{SHA256SUMS}, extract \texttt{FlashProve-Serve-replay.zip}, and run \texttt{node demo/verify.mjs T06} with Node 22.12 or later (no model or GPU required). The verifier reconstructs public tokens from SSE frames, checks the signed receipt and FlashProve~2 proofs, rebuilds the public inputs for HiddenZK, and verifies the private proof. For the 4-bit T06 reply, this accounts for \factExampleVisible{} public tokens (including controls) and \factExampleHidden{} hidden tokens, confirming grade~6 against grade~1 for the original.
 
 \paragraph{Separate evidence from policy.}
-For a negative control, serve the extracted \texttt{demo/} directory locally and open \texttt{remove.html}. Withhold the extra proof in memory. The receipt and FlashProve~2 batch still verify, but the individual audit remains unresolved. Restore the proof. The audit can now authenticate the score even though the score exceeds the limit. The provider must opt in before delivery.
+For a negative control, serve the extracted \texttt{demo/} directory locally, open \texttt{remove.html}, and withhold the 964-byte private proof in memory. Although the receipt signature and FlashProve~2 batch still verify, the individual audit remains unresolved until the proof is restored, at which point the score authenticates even though it exceeds the policy limit.
 
 \paragraph{Reproduce the denominators.}
-Run \texttt{node demo/verify.mjs} without arguments for 30 records (the original, quantized and substituted models, 15 FlashProve~2 batches and three hidden proofs). The full five-arm study used 25 FlashProve~2 batches and five hidden proofs. Only the original, quantized and substituted models have complete public replay inputs. The Python commands \texttt{python3 demo/replay.py} and \texttt{python3 eval/paired.py} check four saved program examples and recount the 29 matched task outcomes, respectively. Neither regenerates answers.
+Running \texttt{node demo/verify.mjs} without arguments verifies all 30 public replay records across the original, quantized, and substituted deployments (15 FlashProve~2 batches and three shared hidden proofs); the full five-arm study spans 25 FlashProve~2 batches and five hidden proofs, with summaries for the remaining two arms in \texttt{results.json}. Separately, \texttt{python3 demo/replay.py} and \texttt{python3 eval/paired.py} execute the four saved program examples and recount the 29 matched task outcomes without regenerating model outputs.
 
 \paragraph{Linking evaluation and service.}
-Two additional H800 exercises used a common reference within each exercise (\texttt{benchmarks/evaluation\_link.json}). In both, one operator verified five evaluation records before submitting 100 customer requests and selecting five. The first exercise verified none of the five selected records after a memory stop. The second verified all five, but five planned substitutions ended in provider errors (10/15 original proofs). A separate exploratory arm produced five proofs for truncated replies with no visible text. This demonstrates the distinction between reusing a commitment and proving a benchmark result. Neither exercise proves the test labels, dataset coverage or an aggregate grade.
+Two additional H800 exercises reused a single model commitment across evaluation and serving (\texttt{benchmarks/evaluation\_link.json}). In each exercise, the operator verified five evaluation replies before sending 100 customer requests and selecting five for audit. The first exercise stopped at a memory limit before proving any selected customer record; the second verified all five customer records, while five planned substitutions ended in provider errors (10/15 original proofs, plus five exploratory proofs on truncated replies with no visible text). These runs show that sharing a commitment links evaluation and serving records without proving dataset coverage, test labels, or aggregate benchmark scores.
 
 \paragraph{Inspect the other evidence.}
-The source checkout contains \texttt{docs/EVIDENCE.md}, including the upstream revision, historical measurement scope and commands to rebuild the tables and audit the Lean declarations. The research keys, labels and thresholds used here are experiment inputs. A deployment would need an independent process for distributing trusted commitments and setting contract terms.
+The source repository includes \texttt{docs/EVIDENCE.md}, detailing the pinned upstream revision, historical measurement boundaries, and commands to rebuild tables and audit all Lean declarations. Research keys, model labels, and policy thresholds are experiment inputs; production deployment requires an independent process for distributing trusted commitments and setting contract terms.
 
 \end{document}

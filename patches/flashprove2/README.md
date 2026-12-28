@@ -42,4 +42,4 @@ sh patches/flashprove2/build_wasm.sh "$PATCHED" OUT.wasm
 
 ## Temperature 0.7
 
-FlashProve 2 leaves groups at temperature 0.7 unjudged. Our [calibration script](temp07.py) derives thresholds from the upstream rules for temperatures 0 and 1. The [recorded comparison](../../benchmarks/score_t07.json) covers one 8B model. From this directory, use `python3 temp07.py calibrate LOGITS.npz` to check another model’s logits.
+FlashProve 2 leaves groups at temperature 0.7 unjudged. The [calibration script](temp07.py) derives thresholds from the upstream rules for temperatures 0 and 1. The [recorded comparison](../../benchmarks/score_t07.json) covers one 8B model. From this directory, use `python3 temp07.py calibrate LOGITS.npz` to check another model’s logits.

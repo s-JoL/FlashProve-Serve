@@ -1,10 +1,11 @@
 cff-version: 1.2.0
 message: "Please cite the research paper for the method and identify the software revision used in any reproduction."
 type: software
+license: Apache-2.0
 abstract: >-
   Verifiable inference infrastructure for LLM APIs. FlashProve-Serve separates the customer audit protocol from model-specific profiles. A vLLM gateway signs streamed replies for later selection and local verification.
 title: FlashProve-Serve
-version: "2.0.2"
+version: "2.0.4"
 authors:
   - family-names: Song
     given-names: Liang
@@ -18,4 +19,5 @@ preferred-citation:
     - family-names: Song
       given-names: Liang
   year: 2026
-  url: "https://s-jol.github.io/FlashProve-Serve/paper.pdf"
+  month: 12
+  url: "https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve.pdf"

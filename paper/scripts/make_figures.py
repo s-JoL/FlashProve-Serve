@@ -1,4 +1,4 @@
-"""Generate all 4 publication figures + paired task card using benchmark JSON, paired rows and the H800 audit records.
+"""Generate all 4 publication figures and optionally a paired task card using benchmark JSON, paired rows and the H800 audit records.
 
 Usage:
     python3 paper/scripts/make_figures.py [--copy-hero PATH]
@@ -21,6 +21,7 @@ FIGS = ROOT / "paper" / "figures"
 FIGS.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
+    "pdf.fonttype": 42,
     "font.family": "sans-serif",
     "font.sans-serif": ["DejaVu Sans", "Helvetica Neue", "Arial"],
     "axes.edgecolor": "#CBD5E1",
@@ -46,7 +47,7 @@ MUTED = "#64748B"
 
 
 def save(fig, name: str, dpi: int = 240):
-    fig.savefig(FIGS / f"{name}.pdf", bbox_inches="tight", pad_inches=0.12)
+    fig.savefig(FIGS / f"{name}.pdf", bbox_inches="tight", pad_inches=0.12, metadata={"CreationDate": None})
     fig.savefig(FIGS / f"{name}.png", dpi=dpi, bbox_inches="tight", pad_inches=0.12)
     plt.close(fig)
     print(f"Saved {name}.pdf / .png")
@@ -77,15 +78,15 @@ def make_fig1_arch_split():
     box(0.15, 3.15, 2.20, 1.25, "Customer Client",
         "Pins profile and keys\nStreams reply normally\nSaves the signed receipt",
         fc=BLUE_BG, ec=BLUE)
-    box(3.55, 3.15, 2.95, 1.25, "FlashProve-Serve Gateway",
+    box(3.83, 3.15, 2.65, 1.25, "FlashProve-Serve Gateway",
         "Commit-reveal seed handshake\nLossless bytes-v1 SSE framing\nEd25519 receipt + 6-field bill",
         fc="#F8FAFC", ec="#475569")
     box(7.45, 3.15, 2.90, 1.25, "vLLM + Noise Plugin",
         "Fused Triton BLAKE2b kernel\nFlashProve 2 sampling noise\nPrivate prompt and reasoning",
         fc="#F8FAFC", ec="#475569")
 
-    arrow(2.40, 3.92, 3.50, 3.92, "Prompt + nonce")
-    arrow(3.50, 3.45, 2.40, 3.45, "SSE + receipt", dy=-0.27)
+    arrow(2.40, 3.92, 3.77, 3.92, "Prompt + nonce")
+    arrow(3.77, 3.45, 2.40, 3.45, "SSE + receipt", dy=-0.27)
     arrow(6.55, 3.78, 7.40, 3.78, "Token IDs")
 
     ax.plot([0.15, 10.35], [2.76, 2.76], linestyle="--", color="#CBD5E1", lw=1.0)
@@ -100,7 +101,7 @@ def make_fig1_arch_split():
         fc=GREEN_BG, ec=GREEN)
 
     box(3.85, 0.30, 2.95, 1.95, "LinearSplit Decomposition",
-        "a = scalar_public\n  + mask\n  + Σ_{t ∈ hidden} h(t)\n\nNo cross-token terms.\nO(|V|) scan uses public seed,\nposition and weights.",
+        "$a_{\\mathrm{val}} = s_{\\mathrm{pub}} + m + \\sum_{t \\in \\mathcal{H}} h(t)$\n\nThe client computes the scan\nfrom the public seed, position\nand vocabulary weights.",
         fc="#FEF3C7", ec=AMBER, tc="#92400E")
 
     box(7.40, 0.30, 2.95, 1.95, "Offline Audit Pool",
@@ -177,8 +178,8 @@ def make_fig2_antinerf_5arm(h800: dict):
                         zorder=3 + (r["K_bucket"] != "zero"))
 
     ax2.scatter([], [], s=42, color=MUTED, edgecolors="#FFFFFF", marker="o", label="K=0")
-    ax2.scatter([], [], s=68, color=RED, edgecolors=SLATE, marker="^", label="K=mid (≤1+⌊m/1024⌋)")
-    ax2.scatter([], [], s=76, color=RED, edgecolors=SLATE, marker="D", label="K=m (saturated)")
+    ax2.scatter([], [], s=68, color=RED, edgecolors=SLATE, marker="^", label="K=mid (≤1+⌊R/1024⌋)")
+    ax2.scatter([], [], s=76, color=RED, edgecolors=SLATE, marker="D", label="K=R (saturated)")
 
     ax2.set_xticks(x)
     ax2.set_xticklabels([lbl for _, lbl, _ in arms_meta], fontsize=8.3)
@@ -238,7 +239,8 @@ def make_fig3_perf_econ(gw: dict, gpu: dict, fleet: dict):
     ax2.grid(True, which="both", linestyle="--", alpha=0.45)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="lower left", fontsize=7.4, frameon=True, facecolor="#FFFFFF")
+    ax2.set_ylim(top=110)
+    ax2.legend(loc="upper right", fontsize=7.4, frameon=True, facecolor="#FFFFFF")
 
     fl_idx = {(r["workload"], r["spec"], r["baseline"], r["audit_rate"]): r for r in fleet["rows"]}
     specs = [
@@ -511,7 +513,8 @@ def main():
     make_fig2_antinerf_5arm(h800)
     make_fig3_perf_econ(gw, gpu, fleet)
     make_fig4_boundaries(t07)
-    make_hero_x_card(h800, args.copy_hero or None)
+    if args.copy_hero:
+        make_hero_x_card(h800, args.copy_hero)
 
 
 if __name__ == "__main__":

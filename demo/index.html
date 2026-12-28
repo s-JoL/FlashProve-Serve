@@ -155,7 +155,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <p>FlashProve-Serve lets you ask a participating API for proof about yesterday’s reply. It signs the stream at delivery. You pick a request later and verify how closely the <strong>whole reply</strong> followed the promised model’s token choices, even with reasoning kept private.</p>
 <details id="meaning"><summary>Does a high score prove which model ran?</summary>
 <p>No. The labels come from my controlled experiment. A different model can make similar choices. A valid proof certifies an upper bound on deviation. If that bound exceeds the limit, you lose the guarantee of closeness. You still don’t know what caused it.</p>
-<p>At each step we compare the delivered token with the one the reference preferred, given the same prefix. <a href="https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs#L40-L53">FlashProve 2’s rule</a> allows more total deviation for longer replies. Here the ceiling on the sum of capped gaps is <code>64 × (reply tokens + 128)</code>. No provider integration and signed record? An old chat alone won’t work.</p></details>
+<p>Each gap compares the delivered token with the reference model’s preferred token at the same prefix. <a href="https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs#L40-L53">FlashProve 2’s rule</a> allows more total deviation for longer replies. Here the single-reply policy limit is <code>64 × (reply tokens + 128)</code>. No provider integration and signed record? An old chat alone won’t work.</p></details>
 </header>
 <section id="coverage" aria-labelledby="coverage-title">
 <p class="explain">Anthropic’s FlashProve 2 normally needs every token on your device. <strong>I split the check so the provider can prove the part you can’t see.</strong> <a href="remove.html">Try taking that proof away.</a></p>
@@ -204,7 +204,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <div class="cols" id="verified" hidden></div>
 <details><summary>What does the limit mean?</summary>
 <p>At each step, the committed 8B model sees the original prefix. How much did it prefer its top token to the token actually delivered? FlashProve 2 adds up those gaps, with a cap, across the reply including hidden reasoning. The proof certifies an upper bound, G, on that total. A larger bound gives less assurance.</p>
-<p>For these greedy replies, FlashProve 2 assigns grade 6 when the bound exceeds 64 × (reply tokens + 128). Grades 1–5 fall within that limit. Even a correct program can cross it. Grade 6 gives no useful guarantee. It does not show how large the actual gap was. A small one can miss changes. Only 1 of 10 four-bit replies crossed the line. We know what ran from our own experiment log.</p>
+<p>For these greedy replies, FlashProve 2 assigns grade 6 when the bound exceeds 64 × (reply tokens + 128). Grades 1–5 fall within that limit. Even a correct program can cross it. Grade 6 gives no useful guarantee. It does not show how large the actual gap was. A tight bound can still miss a local change. Only 1 of 10 four-bit replies crossed the line. The experiment log supplies the route labels.</p>
 </details>
 <details><summary>Inspect the prompt, complete answers and request IDs</summary><p id="question"></p><div class="cols" id="full"></div></details>
 </div>
@@ -212,7 +212,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <p><a href="#bug">See what broke after the switch ↓</a> &nbsp; <a href="#audit">Try editing a signed reply</a> &nbsp; <a href="blind.html">All five experiments</a></p>
 </section>
 <section id="ten">
-<div class="kicker">The same ten tasks · H800 · Greedy decoding</div>
+<div class="kicker">02 / The same ten tasks · H800 · Greedy decoding</div>
 <h2>All ten grades weakened. Only one crossed the limit.</h2>
 <p>All ten original replies earned grade 1. With 4-bit weights, one earned grade 4, eight earned grade 5 and one earned grade 6. Higher grades give weaker guarantees. Only <strong>6</strong> exceeds the single-reply limit. Pick any grade to verify the pair.</p>
 <div id="sweep"></div>
@@ -236,7 +236,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <section id="audit">
 <div class="kicker">03 / The original requests</div>
 <h2>Support reran it. How do I check my reply?</h2>
-<p>The provider committed to an 8B reference before either call. We kept each request, answer and signed receipt. <strong>Both receipts name the same 8B service.</strong></p>
+<p>The provider committed to an 8B reference before either call. I kept each request, answer and signed receipt. <strong>Both receipts name the same 8B service.</strong></p>
 <div class="box">
 <div class="row"><button class="primary" id="verify-receipts" disabled>1. Verify both receipts</button><button id="change" disabled>Try changing one answer</button></div>
 <div id="receipt-result" role="status">Check the provider’s signatures and match the saved requests and replies in this browser.</div>
@@ -244,7 +244,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <p>It’s fine for the provider to bring back the 8B model for the audit. It must score the exact sequence on your receipt. A new answer won’t match. It sends a proof of that score. Your computer checks the proof against your saved record, without seeing the provider’s private instructions or reasoning.</p>
 <button id="scores" aria-expanded="false" aria-controls="report">Show scores for task 1</button></div>
 <div id="report" hidden><div class="cols" id="grades"></div><a href="#T01">Verify both outage replies on this device ↑</a>
-<p><strong>Both signatures were valid. Only the substitute exceeded the audit limit.</strong> The provider signed both deliveries. The proofs certify bounds on their deviation from the reference. We know the cause because we made the switch ourselves.</p></div>
+<p><strong>Both signatures were valid. Only the substitute exceeded the audit limit.</strong> The provider signed both deliveries. The proofs certify bounds on their deviation from the reference. I switched the service route in this experiment.</p></div>
 </div>
 <small>This panel checks signatures and reads saved scores. The first panel can independently verify both layers of proof with the replay data. No new API call or proof generation occurs here. If the provider withholds a proof, the request stays unresolved.</small>
 <p><a href="blind.html">Inspect five configurations and verify the hidden proofs →</a></p>
@@ -252,15 +252,15 @@ footer{padding-top:24px}details{margin-top:14px}
 <section id="study">
 <div class="kicker">04 / The wider experiment</div>
 <h2>12 tasks broke. One improved.</h2>
-<p>We compared the 8B service with a smaller-model route logged as 1.5B. Formatting and token handling also changed. Passes fell from 27 to 16 across the same 29 coding, SQL and structured-output tasks. Each column is one task.</p>
+<p>I compared the 8B service with a smaller-model route logged as 1.5B. Formatting and token handling also changed. Passes fell from 27 to 16 across the same 29 coding, SQL and structured-output tasks. Each column is one task.</p>
 <div class="box"><div id="bars"></div></div>
 <small>Solid green means pass. Stripes mean failure. The smaller model’s T11 request failed the receipt check, so both sides of T11 are excluded. This is a small, retrospective comparison of two specific models.</small>
 <details><summary>See all 29 paired outcomes</summary><table><thead><tr><th>Task</th><th>8B</th><th>Smaller route</th><th>Audited pair</th></tr></thead><tbody id="pairs"></tbody></table></details>
-<p><strong>Which replies had proofs?</strong> We audited the first ten tasks (T01–T10) in five configurations. All ten smaller-model replies exceeded the single-reply limit, including six programs that passed their tests. None of the ten reference replies did. Only one of ten 4-bit replies exceeded it.</p>
+<p><strong>Which replies had proofs?</strong> I audited the first ten tasks (T01–T10) in five configurations. All ten smaller-model replies exceeded the single-reply limit, including six programs that passed their tests. None of the ten reference replies did. Only one of ten 4-bit replies exceeded it.</p>
 <a href="data/paired.json">Paired outcomes</a> · <a href="bill.html">Try both verifiers on a toy batch</a>
 </section>
-<footer><strong>Built by <a href="mailto:sl12160010@gmail.com">Liang Song</a> · Independent research</strong>
-<p>FlashProve-Serve lets customers audit past API replies while the provider keeps its system prompt and hidden reasoning private. This independent project builds on Anthropic’s FlashProve 2. The H800 study used greedy decoding and a research key whose parameter schedule was not checked by Lean. The operator supplied the link between the weight commitment and the 8B model name. An unanswered proof request stays unresolved.</p></footer>
+<aside class="note"><strong>Built by <a href="mailto:sl12160010@gmail.com">Liang Song</a> · Independent research</strong>
+<p>FlashProve-Serve lets customers audit past API replies while the provider keeps its system prompt and hidden reasoning private. This independent project builds on Anthropic’s FlashProve 2. The H800 study used greedy decoding and a research key whose parameter schedule was not checked by Lean. The operator supplied the link between the weight commitment and the 8B model name. An unanswered proof request stays unresolved.</p></aside>
 </main>
 <script type="module" src="js/share.mjs"></script>
 <script type="module" src="js/incident.mjs"></script>

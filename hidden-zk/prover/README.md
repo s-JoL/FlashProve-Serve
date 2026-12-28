@@ -4,7 +4,7 @@ The [gateway](../../gateway/README.md) can schedule this step after the customer
 
 The `hidden-prover` tool takes a compiled guest program (ELF) and its private input file (`.hzin`). It produces a 964-byte PLONK proof. This proof accompanies the FlashProve 2 batch proofs.
 
-The GPU runs SP1’s core, compression, shrink and wrap stages. The CPU generates the final proof using gnark’s statistical zero-knowledge option. Our [patch](patches/gnark_stat_zk.patch) enables that option in the SP1 6.10.0 wrapper used here.
+The GPU runs SP1’s core, compression, shrink and wrap stages. The CPU generates the final proof using gnark’s statistical zero-knowledge option. The [patch](patches/gnark_stat_zk.patch) enables that option in the SP1 6.10.0 wrapper used here.
 
 Build on x86-64 Linux, without root or a GPU. The pinned toolchain goes into the work dir:
 

@@ -152,7 +152,7 @@ A proof is 964 bytes: SP1's PLONK encoding. The public value digest is SP1's, ov
 
 **What the proof rests on.** PLONK over the curve BN254, which estimates put near 100 bits, and SP1's inner proofs, whose memory argument uses a second curve
 over KoalaBear's extension of degree 7. On 6 December 2026 the Ethereum Foundation advised to treat BN254 as insecure, also against classical attackers. It published no
-attack, and we know of no practical one. Who could break the curve could forge the statement of section 5, and with it the whole check of a request with hidden spans. Two things would not fall: the hidden tokens stay hidden, since the wrap is
+attack, and I know of no practical one. Who could break the curve could forge the statement of section 5, and with it the whole check of a request with hidden spans. Two things would not fall: the hidden tokens stay hidden, since the wrap is
 statistically zero knowledge, and FlashProve 2's own proof, which is hash-based and all that a request without hidden spans needs. SP1 has announced a wrap over
 BLS12-381. A change of curve changes the pins and nothing else here.
 

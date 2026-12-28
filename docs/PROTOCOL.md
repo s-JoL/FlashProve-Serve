@@ -12,7 +12,7 @@ the seal of its tape lies under that root and its value equals
 
     mask + k0·G + k1·K + Σ_t r[t]·( k2·x[t] + k3·x[t+1] + k4·judged[t] + k5·end[t] + k6·S[t] )
 
-`x` is the tape, `(G, K, E)` the score, and the `k` and `r` are random coins that a hash gives after the provider has committed to the tape. `S[t]` runs
+`x` is the tape, `G` bounds the sum of clipped gaps after seeded noise and tie breaking, `K` bounds how many gaps exceed the clip, `E = 1` certifies a last gap below half a nat (the client checks stop tokens separately), and the `k` and `r` are random coins that a hash gives after the provider has committed to the tape. `S[t]` runs
 over the whole vocabulary and ties each reply token to FlashProve 2's sampling noise. (A key with a safeguard adds one more public term.)
 
 For the seal and for that sum, FlashProve 2's client needs every `x[t]`. A commercial API keeps two spans of the tape to itself: its system prompt and the model's
@@ -55,12 +55,12 @@ own = lambda t, v: sum(w[:v]) - sum(w) * N(t, v)             # the part of S[t] 
 value = mask + k0 * G + k1 * K + sum(
     r[t] * (k2 * x[t] + k3 * nxt(t) + judged(t) * (k4 + k5 * end(t) + k6 * (scan(t) + own(t, nxt(t))))) for t in range(n))
 
-# our client: the score, the scan of every judged row, and the terms of the tokens that it holds
+# my client: the score, the scan of every judged row, and the terms of the tokens that it holds
 term = lambda t, v: k2 * r[t] * v + (k3 * r[t - 1] * v if t else 0) + (k6 * r[t - 1] * own(t - 1, v) if t >= P else 0)
 scalar_public = k0 * G + k1 * K + sum(r[t] * (k4 + k5 * end(t) + k6 * scan(t)) for t in range(n) if judged(t))
 scalar_public += sum(term(t, v) for t, v in enumerate(x) if t not in hidden)
 
-# our guest: the terms of the hidden tokens
+# my guest: the terms of the hidden tokens
 secret = sum(term(t, x[t]) for t in hidden)
 assert (value - scalar_public - mask - secret) % p == 0
 print(value % p, scalar_public % p, secret % p)              # 88 91 34
@@ -158,14 +158,14 @@ material and failed. `FAULT_OR_UNSETTLED`: something is missing, late, cut or un
 ## 7. What the proof rests on
 
 *Soundness.* FlashProve 2's theorem bounds a false score by about q/2^128 + 2^-119 a request after q hash queries, and its authors note that the prover's own proof of work
-leaves at most 97.6 bits behind a batch. The theorem is about FlashProve 2's verifier in Lean, which a second theorem ties to the Rust verifier that FlashProve 2's clients run. Ours runs FlashProve 2's
+leaves at most 97.6 bits behind a batch. The theorem is about FlashProve 2's verifier in Lean, which a second theorem ties to the Rust verifier that FlashProve 2's clients run. My client runs FlashProve 2's
 other one, the direct verifier, with an option that writes out the public values. FlashProve 2 tests that one and has no theorem about it. Requests with hidden spans rest on SP1 as
-well: on its inner proofs, which use a curve of their own in the memory argument, and on its last step, PLONK over the curve BN254. Published estimates put that
-curve near 100 bits. On 6 December 2026 the Ethereum Foundation went further and advised to treat it as insecure, without showing an attack. Whoever breaks it could
+well: on its inner proofs, which use a curve of their own in the memory argument, and on its last step, PLONK over the curve BN254. [Published estimates](https://doi.org/10.1007/s00145-018-9280-5) put that
+curve near 100 bits. On 6 December 2026 the [Ethereum Foundation](https://blog.ethereum.org/2026/12/06/bn254-security-warning) went further and advised to treat it as insecure, without showing an attack. Whoever breaks it could
 forge the hidden half. FlashProve 2's own proof has no curve in it.
 
 *Privacy.* The customer sees the lengths of the hidden spans, the score, which covers the hidden reasoning too, salted commitments, a uniformly masked difference, and a PLONK proof made with gnark's option for
-statistical zero knowledge, which SP1's stock prover leaves off. A break of the curve wouldn't uncover hidden tokens. FlashProve 2's seal opening would let the customer test
+statistical zero knowledge, which I enabled in the SP1 v6.10.0 wrapper. Repeated system commitments can link requests. FlashProve 2's seal opening would let the customer test
 guesses, so for a request with hidden spans the provider keeps it.
 
 *What leaks anyway.* The customer knows the seed. If the weights are public and there is no hidden system prompt, anybody can run the model again and read the same

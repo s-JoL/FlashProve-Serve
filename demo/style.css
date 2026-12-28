@@ -107,3 +107,11 @@ svg[hidden] { display: none; }
   .buttons button { width: 100%; text-align: left; }
   .steps .icon { margin-top: .1rem; }
 }
+
+@media (prefers-color-scheme: dark) {
+  body .fp-head, body .fp-foot {
+    --fp-ink: #f0f5f3;
+    --fp-green: #8fe4c3;
+    --fp-line: #475c56;
+  }
+}

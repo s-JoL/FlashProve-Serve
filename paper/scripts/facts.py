@@ -253,7 +253,7 @@ def main():
     hz_rows = [
         r"\begin{tabular}{@{}lrrrrrrr@{}}",
         r"\toprule",
-        r"Case & Requests & System & Reasoning & $T_{256}$ & GPU (s) & PLONK CPU (s) & Seconds/request \\",
+        r"Case & N & Sys. & Think & $T_{256}$ & GPU & CPU & Total/N \\",
         r"\midrule",
     ]
     want_cases = [
@@ -286,7 +286,7 @@ def main():
     gw_rows = [
         r"\begin{tabular}{@{}lrrrrrr@{}}",
         r"\toprule",
-        r"Load & Native (tok/s) & Gateway (tok/s) & Retained & Time between tokens (ms) & Gateway CPU (s/1K) & Wh/1M tok \\",
+        r"Load & Native & Gateway & Retained & Gap (ms) & CPU (s/1K) & Wh/1M \\",
         r"\midrule",
     ]
     for lk, lbl in [("c1", "Concurrency 1"), ("c8", "Concurrency 8"), ("c32", "Concurrency 32"), ("c64", "Concurrency 64"), ("r6", "Poisson 6/s")]:
@@ -356,7 +356,7 @@ def main():
     s_rows = [
         r"\begin{tabular}{@{}lrrr@{}}",
         r"\toprule",
-        r"Server / Regime ($T = 179/256$, float32 surrogate) & Mean Gap (/256 nat) & Priced Mean & 30-Reply Pass \\",
+        r"Condition & Gap & Price & Pass \\",
         r"\midrule",
         f"Original BF16 (whole reply) & {a179['mean_gap']:.2f} & {a179['priced_mean']:.2f} & {100*a179['group_passes']['line 7.75']['passed']:.1f}\\% \\\\",
         f"INT8 weights (whole reply) & {b179['8-bit weights']['mean_gap']:.2f} & {b179['8-bit weights']['priced_mean']:.2f} & {100*b179['8-bit weights']['group_passes']['line 7.75']['passed']:.1f}\\% \\\\",
@@ -376,7 +376,7 @@ def main():
     fc_rows = [
         r"\begin{tabular}{@{}lrrrr@{}}",
         r"\toprule",
-        r"Workload (\texttt{fastest}, 64 req/proof) & Base A @ 1\% & Base A @ 5\% & Base B @ 1\% & Base B @ 5\% \\",
+        r"Workload & A 1\% & A 5\% & B 1\% & B 5\% \\",
         r"\midrule",
     ]
     for wk, lbl in [("1K", "Single-turn 1K"), ("8K", "Single-turn 8K"), ("32K", "Single-turn 32K")]:
@@ -389,7 +389,7 @@ def main():
         r"\midrule",
         r"Agent model & Own @ 1\% & Own @ 5\% & & \\",
         f"Agent (30 turns, $60\\times$) & +{fag30_1:.1f}\\% & +{fag30_5:.1f}\\% & --- & --- \\\\",
-        f"Agent (30 turns, $163\\times$ extrapolation) & +{fag133_1:.1f}\\% & +{fag133_5:.1f}\\% & --- & --- \\\\",
+        f"Agent (30 turns, $163\\times$ projection) & +{fag133_1:.1f}\\% & +{fag133_5:.1f}\\% & --- & --- \\\\",
         r"\bottomrule",
         r"\end{tabular}",
     ]
