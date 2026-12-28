@@ -1,5 +1,9 @@
 # Audit a reply as a customer
 
+To inspect a saved example without a provider, use the [offline replay](../demo/README.md). For your own requests, agree on the reference and verifier before delivery. The examples below assume a participating provider.
+
+**Chat compatibility.** Multi-turn records need a verifier that accepts version 2 spans. The [single-request verifier](../hidden-zk/verifier/src/lib.rs) reads a different record format. Check compatibility before relying on a live chat audit.
+
 The Python package `fl2serve-client` installs the `fl2serve` command. Use it to pin a model profile before a call, save the signed stream and choose a request to audit later. The client reconstructs the public tokens from your record and checks the [provider’s evidence](../hidden-zk/PROTOCOL.md).
 
 For a first look without a provider, [verify a saved reply](https://s-jol.github.io/FlashProve-Serve/hidden.html). The following example assumes a [configured gateway](../gateway/README.md). Run it from the repository root and substitute your service URL, key material, local model directory and request IDs.

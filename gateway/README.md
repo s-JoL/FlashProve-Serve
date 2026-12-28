@@ -1,5 +1,7 @@
 # Sign vLLM replies and answer audits
 
+The gateway signs a streamed reply so a customer can choose it for audit later. A provider also needs a model profile, retained records and a separate proof worker to settle that audit. Start with the [customer workflow](../client/README.md) or inspect the [recorded example](../demo/README.md).
+
 The `fl2serve-gateway` service exposes an OpenAI-compatible API in front of vLLM. It converts the prompt into token IDs and streams the public reply. The signed receipt binds that reply to commitments to the private system prompt and reasoning. The [customer client](../client/README.md) can challenge a saved receipt later.
 
 ## Gateway commands

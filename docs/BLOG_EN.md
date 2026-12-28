@@ -1,6 +1,6 @@
-# Did they nerf the model, or is it just me?
+# The same Python code, two different audit results
 
-I tried two ways to downgrade my API on the same ten coding tasks. All ten replies from the smaller model exceeded the original model’s audit limit. Just one did when I quantized the weights to four bits. All ten original replies met the limit.
+I tried two ways to downgrade my API on the same ten coding tasks. All ten replies from the smaller model exceeded the original model’s audit limit. Quantizing the weights to four bits weakened all ten grades, but only one reply crossed the limit. All ten original replies met the limit.
 
 [Compare the three runs](https://s-jol.github.io/FlashProve-Serve/compare.html#ten) or [verify the hidden token count](https://s-jol.github.io/FlashProve-Serve/hidden.html). Here’s what happened on the one 4-bit reply that exceeded the limit.
 
@@ -27,12 +27,12 @@ FlashProve 2’s standard client needs every token of the customer’s own reque
 
 ## What a downgrade looks like when the code still works
 
-I deliberately downgraded my own coding API. The receipts still named the same 8B service. Behind it, I switched to a 1.5B model. The number of tasks it passed fell from **27 out of 29 to 16**.
+I kept the same 8B reference on the receipts and routed requests to a smaller model. The log labels it 1.5B. Its chat template and token handling also differed, so this compares two serving routes. The number of tasks it passed fell from **27 out of 29 to 16**.
 
 The result that surprised me was a program that worked.
 
 ```python
-# T07, from the 1.5B reply
+# Clamp values, from the smaller-model route
 def clamp_values(nums, lo, hi):
     return [max(lo, min(num, hi)) for num in nums]
 ```
@@ -61,7 +61,7 @@ The 8B version leaves the source alone. The smaller model’s program changes it
 
 Anthropic’s FlashProve 2 gives a provider a way to prove how far a reply’s token choices deviated from a reference model. FlashProve-Serve brings that research to a streaming API. A participating provider commits to a profile in advance. Keep the request, reply and signed receipt. Within the retention period, pick a request and ask for its proof. Verify it offline without downloading weights or reading private instructions or hidden reasoning. No proof means the dispute remains unresolved.
 
-We audited ten of the 29 tasks, T01 through T10. For T01, the 8B reply scored grade 1 and the substitute scored grade 6, above the single-reply limit. The code test tells you what broke. The proof authenticates the deviation score. We know who wrote each answer from our experiment log. That score alone cannot name a model, determine intent or measure intelligence.
+We audited the first ten tasks. In the outage example, the 8B reply scored grade 1 and the substitute scored grade 6, above the single-reply limit. The code test tells you what broke. The proof authenticates the deviation score. We know who wrote each answer from our experiment log. That score alone cannot name a model, determine intent or measure intelligence.
 
 All ten substitutions exceeded the limit, including six that passed their tests. Only one out of ten 4-bit replies did. That difference matters when deciding what this tool can catch.
 
@@ -101,7 +101,7 @@ The public scan still runs on the client. Inside the zkVM, computing sampling no
 A valid proof can coexist with a misleading bill, a privacy leak or a missing audit. Here are four checks we made while building the service.
 
 1. **Where does private reasoning end?** Moving a token across the boundary preserves the tape but changes the bill. The guest excludes terminators from hidden reasoning. The client requires a public reasoning terminator or stop immediately afterwards, or a reply that exhausted its budget. The 120 Lean theorems include boundary, framing, split and accounting properties of the specification. Five token counts are bound by the audit. Cache hits remain signed claims.
-2. **Unblinded PLONK proofs in SP1.** SP1's inner STARK is not zero-knowledge; privacy rests on the outer `gnark` PLONK wrap. While auditing SP1 v6.10.0, we found stock `sp1-recursion-gnark-ffi` did not pass `WithStatisticalZeroKnowledge()`. Worse, both default and patched proofs verify under the exact same `plonk_vk.bin` and both randomize across runs, so normal tests stay green either way. We patched the wrapper and confirmed under scripted randomness that random field draws rise from **12 to 14** and the quotient commitment $H$ shifts by exactly the two blinding terms (`benchmarks/hidden_zk_zk_option.json`).
+2. **A privacy setting that verification alone cannot confirm.** SP1's inner STARK is not zero-knowledge; privacy rests on the outer `gnark` PLONK wrap. While auditing SP1 v6.10.0, we found stock `sp1-recursion-gnark-ffi` did not pass `WithStatisticalZeroKnowledge()`. Both default and patched proofs verify under the exact same `plonk_vk.bin` and both randomize across runs, so neither test confirms the privacy setting. We patched the wrapper and confirmed under scripted randomness that random field draws rise from **12 to 14** and the quotient commitment $H$ shifts by exactly the two blinding terms (`benchmarks/hidden_zk_zk_option.json`).
 3. **Token boundaries in server-sent events (SSE).** Two BPE token sequences can decode to the same UTF-8 string, and multi-byte characters split across SSE chunks. Instead of asking the client to re-tokenize text, our `bytes-v1` frame attaches raw token byte lengths and negative allowlisted control-token IDs (`"fp": {"b": [4, 3, -128015]}`), reconstructing the exact token tape losslessly.
 4. **Sampling and audit coverage.** A noise mismatch can change the chosen token. The Triton microbenchmark took 102.4 μs at batch 64 and temperature 179/256. Greedy requests bypass this sampler. The gateway retained 99.5% of generated-token throughput at concurrency 64 without inline proofs. Every load request hit its 256-token cap. Selection is also separate from admission. An over-quota challenge can be refused, and a bill can match a signed receipt while an audit remains unresolved.
 
@@ -115,17 +115,21 @@ On a toy-model protocol harness where the attacker holds the provider's signing 
 
 From a 30-task suite we obtained 30 reference replies, 30 quantized replies, 29 substitutions (T11 rejected at receipt checking), 10 prompt changes and 15 reasoning cuts. We audited T01–T10 in every condition with an 8,162-token context limit and greedy decoding. The 50 bundles share 25 FlashProve 2 batch proofs and five hidden-span proofs. Each ten-request round took about 11.2 minutes to prove (67.4 s per request amortized). Offline verification averaged 0.71 s per request.
 
-In FlashProve 2, `G` maps to buckets `a ∈ {1..6}` (`a=6` is over-limit) and `K` is a 3-level upper bound `{0, 1 + floor(m/1024), m}` (`0`, `mid`, `sat`). Here are three tasks. PASS and FAIL refer to the Python tests. BF16 is the original bfloat16 model. W4A16 uses 4-bit weights and 16-bit activations.
+In this study grade 1 gives the tightest bound. Grades 1 through 5 meet the single-reply rule. Grade 6 gives no useful bound. The number printed for a grade is an upper bound on the deviation. It does not tell us the exact gap.
 
-| Task | Original 8B (BF16) | 4-bit W4A16 | Smaller model (1.5B) | Prompt change | 128-token cap |
-|---|---|---|---|---|---|
-| **`T01 merge_outages`** | PASS · `a=1, K=0` | PASS · `a=5, K=sat` | FAIL · `a=6, K=sat` | PASS · `a=1, K=0` | PASS · `a=1, K=mid` |
-| **`T03 group_by_status`** | PASS · `a=1, K=0` | PASS · `a=5, K=mid` | FAIL · `a=6, K=sat` | PASS · `a=2, K=mid` | PASS · `a=2, K=mid` |
-| **`T07 clamp_values`** | PASS · `a=1, K=0` | PASS · `a=5, K=sat` | PASS · `a=6, K=sat` | PASS · `a=2, K=0` | PASS · `a=3, K=mid` |
+| Service configuration | Programs passing tests | Replies outside the limit | Grades observed |
+|---|---:|---:|---|
+| Original 8B | 10/10 | 0/10 | 1 |
+| 4-bit weights | 9/10 | 1/10 | 4–6 |
+| Smaller-model route | 6/10 | 10/10 | 6 |
+| Changed system prompt | 9/10 | 0/10 | 1–4 |
+| Reasoning capped at 128 tokens | 10/10 | 0/10 | 1–3 |
 
-Two honest takeaways from all 50 replies:
-- **The score and the bill answer different questions.** The original ten had `a=1, K=0`. Under W4A16 all ten grades rose to 4–6 and the pooled price was 16.05. This sample is too small for FlashProve 2’s 30-reply rule. The changed-prompt replies were scored against the pinned prompt. Nine grades rose above 1. The separate profile-change control gave ten unresolved results, without testing new prompt digests on signed receipts. All ten cut replies reported 128 reasoning tokens. The count alone cannot establish why.
-- **29 of 40 altered replies met the single-reply rule.** Nine were quantized, ten had changed prompts and ten had shortened reasoning. All ten substitutions exceeded the limit. That result covers the entire substituted route, including reformatting and token conversion.
+**Quantization changed every grade.** The original earned grade 1 on all ten tasks. With 4-bit weights one reply earned grade 4, eight earned grade 5 and one earned grade 6. A yes-or-no decision hides most of that change. Ten examples do not tell us how well a threshold would work on new traffic.
+
+**The score and the program tests disagreed in both directions.** The [version sorter](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) passed its tests and exceeded the limit. The [role lookup](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) counted Alice twice and met the limit.
+
+Across the four modified configurations, 29 of 40 replies met the single-reply rule. The prompt-change experiment scored replies against the original prompt. Separately, all ten capped replies recorded 128 reasoning tokens. A count alone cannot explain why generation ended there. The [study data](https://github.com/s-JoL/FlashProve-Serve/blob/main/benchmarks/h800_8k_5arm/results.json) include all 50 scores. The first three rows have complete public replays.
 
 ---
 
@@ -135,7 +139,7 @@ Two honest takeaways from all 50 replies:
 
 **A separate sampling study.** The [historical experiment](../benchmarks/score_t07.json) used a floating-point approximation on an RTX PRO 6000. At temperature 1 the compiled FlashProve 2 rule passed all eight groups of 30 original replies and all eight INT8 groups. The prompts repeat across seeds. These proxy scores cannot establish a false alarm rate for sampled proofs.
 
-**How much can hidden reasoning dilute a visible change?** In a separate float32 proxy study at 179/256, we changed only the last 48 or fewer public tokens to NF4. Adding 960 honest reasoning tokens lowered the priced mean from 2.955 to 1.067 on 89 long examples. On 237 examples, including all available reasoning lowered it from 4.769 to 1.334. Under our extended thresholds, **98.4%** of resampled groups of 30 then passed. The short tail alone was below the minimum length for a verdict. An early prototype separately re-proved eight intervals on two synthetic calls. Short-span calibration remains open.
+**How much can hidden reasoning dilute a visible change?** In a separate float32 proxy study at 179/256, we changed only the last 48 or fewer public tokens to NF4. Adding 960 honest reasoning tokens lowered the group score (a weighted measure of deviation) from 2.955 to 1.067 on 89 long examples. On 237 examples, including all available reasoning lowered it from 4.769 to 1.334. Under our extended thresholds, **98.4%** of resampled groups of 30 then passed. The short tail alone was below the minimum length for a verdict. An early prototype separately re-proved eight intervals on two synthetic calls. Short-span calibration remains open.
 
 ## What would audits cost a provider?
 

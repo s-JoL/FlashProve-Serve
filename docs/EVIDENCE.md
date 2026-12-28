@@ -1,5 +1,9 @@
 # FlashProve-Serve design and evidence
 
+**Start with the evidence you want to inspect.** The [five-configuration study](../benchmarks/h800_8k_5arm/results.json) reports 50 verified scores. The [offline exercise](../demo/README.md) checks 30 complete records from three configurations. The [other two configurations](https://s-jol.github.io/FlashProve-Serve/blind.html) expose their private proofs and recorded scores. The multi-turn and Qwen measurements come from separate runs.
+
+The study logs name the model routes and the test runner supplies the program outcomes. A proof authenticates the score against the chosen reference. Whether the score meets a policy and whether the answer solves the task are separate questions.
+
 ## Deployment choices
 
 [FlashProve 2, Section 9](https://www.anthropic.com/research/progress-on-flashprove) raises five research directions and then asks how to deploy provable inference. We address the four design decisions in that deployment discussion. They are choices in a research implementation, not a production qualification.
@@ -92,7 +96,7 @@ The client pins each profile separately. The [converter check](../benchmarks/fl2
 
 **R1.** In the [historical reports](../benchmarks/blackwell_history.json), checkpoint and key disagreed about two token numbers. Of 320 recorded requests, 35 contained one of them. After aligning the prepared tokenizer, gateway ID mapping and sampler with the key, all four turns of a new chat containing the affected ID verified. This test exercises the fix. It does not retroactively validate the failed chat.
 
-**Qwen3-4B.** FlashProve 2 supplied QK-Norm. Serve adapted conversion and GPU grouping. On the same 24,552 positions, first-choice disagreement with float32 fell from 23.27% without the GPU fix to 0.5661% with it. Two live requests (331 and 283 total tokens) verified under a research profile with room for 996 tokens. The second exercised a remapped ID. Re-proving one recorded batch of 63 requests five times in a single FlashProve 2 process took 61.934 s median per batch. This excludes other stages of the service.
+**Qwen3-4B.** FlashProve 2 supplied QK-Norm. Serve adapted conversion and [GPU grouping](https://github.com/s-JoL/FlashProve-Serve/blob/3240a2a9d4e3426d3be5564e5f0d64c1cdc349be/answer-audit/provider/patches/flashprove2-v2/qknorm/0005-factors-on-the-card.patch). On the same 24,552 positions, first-choice disagreement with float32 fell from 23.27% without the GPU fix to 0.5661% with it. Two live requests (331 and 283 total tokens) verified under a research profile with room for 996 tokens. The second exercised a remapped ID. Re-proving one recorded batch of 63 requests five times in a single FlashProve 2 process took 61.934 s median per batch. This excludes other stages of the service.
 
 **Shared prefixes.** Upstream FlashProve 2 already nests complete earlier text. A template that drops earlier reasoning can preserve only part of that text. Serve shares this common part up to the previous prompt boundary and adjusts the equation at the first unshared token. The recorded Mac client took 24.2 and 54.0 seconds for the 16- and 32-turn chats respectively.
 

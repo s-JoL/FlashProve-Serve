@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Did they nerf the model? · FlashProve-Serve</title>
+<title>What changes when an API switches models? · FlashProve-Serve</title>
 <meta name="description" content="Ten coding tasks. Ten smaller-model replies exceeded the audit limit. Only one 4-bit reply did. Verify the signed replies yourself.">
 <style>
 :root{--paper:#f9f8f4;--ink:#17272b;--dim:#47585c;--line:#cdd3d0;--good:#076854;--bad:#ac391c}
@@ -142,7 +142,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <nav><strong>FlashProve-Serve</strong><span><!-- research-links --></span><button data-copy-page="./index.html">Copy experiment link</button></nav>
 <header class="intro">
 <div class="kicker">A controlled API experiment · 10 coding tasks · Greedy decoding</div>
-<h1>Did they nerf the model?</h1>
+<h1>What changes when an API switches models?</h1>
 <p class="lead">I tried two ways to downgrade my own API. How often did the reply exceed the original model’s audit limit?</p>
 <div id="totals" aria-label="Recorded results across the same ten tasks"></div>
 <p><strong>The one 4-bit reply over the limit contained exactly the same Python as the original.</strong> Both passed the tests. Their explanations and hidden reasoning lengths differed.</p>
@@ -160,7 +160,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <section id="coverage" aria-labelledby="coverage-title">
 <p class="explain">Anthropic’s FlashProve 2 normally needs every token on your device. <strong>I split the check so the provider can prove the part you can’t see.</strong> <a href="remove.html">Try taking that proof away.</a></p>
 <div class="proof-sheet">
-<div class="row"><span class="tag">T06 &nbsp; / &nbsp; 4-bit reply</span><span id="coverage-state">Recorded counts</span></div>
+<div class="row"><span class="tag">Version sorting · 4-bit</span><span id="coverage-state">Recorded counts</span></div>
 <h2 id="coverage-title">64 tokens visible. 636 audited.</h2>
 <div class="segments" role="img" aria-label="572 private reasoning tokens followed by 64 visible tokens, including control tokens">
 <div><strong>572</strong> hidden reasoning</div><div><strong>64</strong> visible</div>
@@ -213,14 +213,14 @@ footer{padding-top:24px}details{margin-top:14px}
 </section>
 <section id="ten">
 <div class="kicker">The same ten tasks · H800 · Greedy decoding</div>
-<h2>The audit missed nine of ten 4-bit changes.</h2>
-<p>Each number is a recorded FlashProve 2 grade for the entire reply. Higher grades give weaker guarantees. Only <strong>6</strong> exceeds the single-reply limit. Pick any grade to verify the pair.</p>
+<h2>All ten grades weakened. Only one crossed the limit.</h2>
+<p>All ten original replies earned grade 1. With 4-bit weights, one earned grade 4, eight earned grade 5 and one earned grade 6. Higher grades give weaker guarantees. Only <strong>6</strong> exceeds the single-reply limit. Pick any grade to verify the pair.</p>
 <div id="sweep"></div>
-<p>The only 4-bit program that failed its tests was <a href="#Q08">T08</a>. It counted Alice twice. Its bound landed exactly on the limit. In a separate <a href="#T07">smaller-model run</a>, six programs passed their tests and all ten replies exceeded the limit.</p>
+<p>The only 4-bit program that failed its tests was <a href="#Q08">the role lookup</a>. It counted Alice twice. Its grade of 5 still passes. The number shown is the grade ceiling, not a measurement of the exact gap. In a separate <a href="#T07">smaller-model run</a>, six programs passed their tests and all ten replies exceeded the limit.</p>
 <p class="note">The rows describe this experiment. Ten replies per run fall short of FlashProve 2’s 30-reply group rule. Greedy decoding can’t establish a false alarm rate for sampled API traffic.</p>
 </section>
 <section id="bug">
-<div class="row"><span class="kicker">02 / The bug · T01</span><button id="copy">Copy link to this case</button></div>
+<div class="row"><span class="kicker">The outage log bug</span><button id="copy">Copy link to this case</button></div>
 <h2>A two-minute outage became four.</h2>
 <p>Both functions returned the right result on this input. The request had two parts. Merge overlapping or touching outages. <strong>Leave the original log untouched.</strong></p>
 <div class="box">
@@ -243,7 +243,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <div><strong>2. Ask for proof by request ID</strong>
 <p>It’s fine for the provider to bring back the 8B model for the audit. It must score the exact sequence on your receipt. A new answer won’t match. It sends a proof of that score. Your computer checks the proof against your saved record, without seeing the provider’s private instructions or reasoning.</p>
 <button id="scores" aria-expanded="false" aria-controls="report">Show scores for task 1</button></div>
-<div id="report" hidden><div class="cols" id="grades"></div><a href="#T01">Verify both proofs for task 1 on this device ↑</a>
+<div id="report" hidden><div class="cols" id="grades"></div><a href="#T01">Verify both outage replies on this device ↑</a>
 <p><strong>Both signatures were valid. Only the substitute exceeded the audit limit.</strong> The provider signed both deliveries. The proofs certify bounds on their deviation from the reference. We know the cause because we made the switch ourselves.</p></div>
 </div>
 <small>This panel checks signatures and reads saved scores. The first panel can independently verify both layers of proof with the replay data. No new API call or proof generation occurs here. If the provider withholds a proof, the request stays unresolved.</small>
@@ -252,11 +252,11 @@ footer{padding-top:24px}details{margin-top:14px}
 <section id="study">
 <div class="kicker">04 / The wider experiment</div>
 <h2>12 tasks broke. One improved.</h2>
-<p>We switched from an 8B model to a 1.5B model. Passes fell from 27 to 16 across the same 29 coding, SQL and structured-output tasks. Each column is one task.</p>
+<p>We compared the 8B service with a smaller-model route logged as 1.5B. Formatting and token handling also changed. Passes fell from 27 to 16 across the same 29 coding, SQL and structured-output tasks. Each column is one task.</p>
 <div class="box"><div id="bars"></div></div>
 <small>Solid green means pass. Stripes mean failure. The smaller model’s T11 request failed the receipt check, so both sides of T11 are excluded. This is a small, retrospective comparison of two specific models.</small>
-<details><summary>See all 29 paired outcomes</summary><table><thead><tr><th>Task</th><th>8B</th><th>1.5B</th><th>Audited pair</th></tr></thead><tbody id="pairs"></tbody></table></details>
-<p><strong>Which replies had proofs?</strong> We audited the first ten tasks (T01–T10) in five configurations. All ten 1.5B substitutions exceeded the single-reply limit, including six programs that passed their tests. None of the ten reference replies did. Only one of ten 4-bit replies exceeded it.</p>
+<details><summary>See all 29 paired outcomes</summary><table><thead><tr><th>Task</th><th>8B</th><th>Smaller route</th><th>Audited pair</th></tr></thead><tbody id="pairs"></tbody></table></details>
+<p><strong>Which replies had proofs?</strong> We audited the first ten tasks (T01–T10) in five configurations. All ten smaller-model replies exceeded the single-reply limit, including six programs that passed their tests. None of the ten reference replies did. Only one of ten 4-bit replies exceeded it.</p>
 <a href="data/paired.json">Paired outcomes</a> · <a href="bill.html">Try both verifiers on a toy batch</a>
 </section>
 <footer><strong>Built by <a href="mailto:sl12160010@gmail.com">Liang Song</a> · Independent research</strong>

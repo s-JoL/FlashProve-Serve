@@ -15,7 +15,7 @@ const logs = {
   touching: [[1,3],[3,5]], separate: [[1,3],[4,5]],
   test: [[5,8],[1,3],[3,5],[10,12],[11,15]]
 };
-const spec = [['8B reference','honest_8b','reference'],['1.5B substitute','swap_r1_1.5b','substitute']];
+const spec = [['8B reference','honest_8b','reference'],['Smaller route','swap_r1_1.5b','substitute']];
 function add(parent,tag,text='',cls=''){
   const node=document.createElement(tag);
   node.className=cls; node.textContent=text; parent.append(node);

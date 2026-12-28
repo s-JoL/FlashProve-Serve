@@ -1,97 +1,83 @@
 # FlashProve-Serve
 
-**Bringing verifiable inference to real-world LLM APIs**
+**How can you verify a model’s reply when most of its tokens are private?**
 
-[**Project website**](https://s-jol.github.io/FlashProve-Serve/) · [Verify a reply in your browser](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [Paper PDF](https://s-jol.github.io/FlashProve-Serve/paper.pdf) · [Code walkthrough](docs/ENGINEERING.md) · [Download the proofs](https://github.com/s-JoL/FlashProve-Serve/releases/latest) · [中文](https://s-jol.github.io/FlashProve-Serve/zh.html)
+[Liang Song](mailto:sl12160010@gmail.com) · Independent research in inference systems and verifiable computation
 
-**Did you get the model you paid for?** Repeating yesterday’s prompt only tests the service you get today. FlashProve-Serve lets you **audit the reply you actually received**.
+[**Paper**](https://s-jol.github.io/FlashProve-Serve/paper.pdf) · [**Verify a reply**](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [How it works](docs/ENGINEERING.md) · [Project site](https://s-jol.github.io/FlashProve-Serve/) · [中文](https://s-jol.github.io/FlashProve-Serve/zh.html)
 
-A provider puts a gateway in front of vLLM and signs each streamed reply. The customer saves the record, chooses which replies to challenge later and checks the proofs locally. Each proof bounds how far the recorded token choices deviate from the model agreed on before the call.
+My API reported **636 reply tokens**. Only 64 appeared in the public stream, including control tokens. You can verify the count of the other **572** in your browser without reading the reasoning.
 
-[Anthropic’s FlashProve 2](https://www.anthropic.com/research/progress-on-flashprove) supplies the scoring rule and batch proofs. FlashProve-Serve adds the signed delivery record, checks for private prompts and reasoning, and reuse of shared conversation prefixes. The same customer workflow has been verified with DeepSeek-R1-Distill-Llama-8B and Qwen3-4B.
+[FlashProve 2](https://www.anthropic.com/research/progress-on-flashprove) checks a reply against a model the provider committed to. Its final client check needs every token of that request. **The expensive sum in the sampling check depends only on public inputs.** I split the equation so the client can scan the vocabulary even at hidden positions. The provider proves the private contribution in zero knowledge. I proved in Lean that the two parts recover the original score.
+
+I built a gateway for vLLM that signs the delivery before the customer chooses what to audit. This lets a customer challenge yesterday’s reply even if the service has changed since then.
 
 ## Try a recorded audit
 
-[![A reply with 64 public tokens and 572 private reasoning tokens. Open the browser verifier.](paper/figures/hero_x_card.png)](https://s-jol.github.io/FlashProve-Serve/hidden.html)
+[Verify the count](https://s-jol.github.io/FlashProve-Serve/hidden.html) → [Remove one proof](https://s-jol.github.io/FlashProve-Serve/remove.html) → [Compare the two replies](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06)
 
-[**Verify the count**](https://s-jol.github.io/FlashProve-Serve/hidden.html) in your browser. The provider reported 636 reply tokens. Only 64 were public, including stream controls. Can you check the other 572 without reading them? No account, GPU or model weights required.
+Remove the proof for the private tokens. The signature and batch proof still verify, but the count and score for this reply become unresolved. Restore it and you can verify both again. **The count checks out. The score is outside the agreed limit.**
 
-[**Remove one proof**](https://s-jol.github.io/FlashProve-Serve/remove.html) from the same record. The signature and batch proof still verify, but the client can no longer establish the private count or this reply’s score. Restore the proof and you can verify the score again. **The score is over the limit.** A valid proof can give the customer evidence of a failed check.
+This replay needs no account, model weights or GPU. A live audit requires a participating provider and a trusted link between the advertised model and its commitment. A score measures agreement with that reference. It cannot identify the hardware or guarantee a correct answer.
 
-The provider must sign the original stream. An arbitrary chat transcript lacks that evidence.
+## Research results
 
-| What do you want to check? | Where to start |
+[![Sampling noise inside the private proof, 8,016 hash compressions reduced to one per hidden sampled token. The client still scans the vocabulary.](paper/figures/linear_split.png)](docs/ENGINEERING.md#2-linearsplit-moves-the-vocabulary-scan-out-of-the-private-proof)
+
+- **Private verification.** For a 128,256-token vocabulary, computing sampling noise inside the proof takes **one hash compression per hidden reasoning token**, down from 8,016 for an in-proof scan. The client does the scan. This counts operations for one term. The greedy browser example skips sampling noise. [Derivation and Rust implementation](docs/ENGINEERING.md#2-linearsplit-moves-the-vocabulary-scan-out-of-the-private-proof) · [Equivalence proof in Lean](lean/FlashProveServe/LinearSplitEquivalence.lean#L363)
+- **Shared conversations.** Some chat templates drop old reasoning. I derived the correction needed to reuse the surviving prefix. For one 32-turn conversation, sharing rows reduced warm FlashProve 2 proving time from **166.4 to 59.7 seconds** on the same recorded tokens. This excludes serving and the private proof. In the 16-turn case startup costs reversed the saving. [Timings](docs/EVIDENCE.md#prefix-sharing-and-the-historical-experiments) · [Shared-prefix theorem](lean/FlashProveServe/NestedSplitEquivalence.lean#L744)
+- **GPU correctness.** A model can pass conversion and still disagree numerically. In a separate Qwen3-4B study, correcting how the GPU grouped differently scaled neurons reduced top-token disagreement with float32 from **23.27% to 0.5661%** on the same 24,552 positions. Two live requests verified under that research profile. [Recorded comparison](benchmarks/blackwell_history.json#L670-L697) · [Archived GPU patch](https://github.com/s-JoL/FlashProve-Serve/blob/3240a2a9d4e3426d3be5564e5f0d64c1cdc349be/answer-audit/provider/patches/flashprove2-v2/qknorm/0005-factors-on-the-card.patch)
+- **What a passing score can miss.** In a separate study, **11 of 13 edited replies** passed the whole-reply rule. An extra proof at a fixed prefix identified a different token choice in each of those 11. Three of 43 untreated controls also showed a local difference. Two further examples were unchanged continuations. [Inspect the 58 receipts](https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched) · [Study and controls](docs/EVIDENCE.md#whole-replies-and-individual-tokens)
+
+## What changed under quantization?
+
+I ran the same ten programming tasks under five configurations, with greedy decoding, a single H800 and a research key. The reference was DeepSeek-R1-Distill-Llama-8B. The experiment log supplies the route labels and test results. The proofs authenticate the scores.
+
+| Configuration | Programs passing tests | Replies outside the limit | Complete public replays |
+|---|---:|---:|---:|
+| Original 8B model | 10/10 | 0/10 | 10 |
+| 4-bit weights | 9/10 | 1/10 | 10 |
+| Smaller-model route, logged as 1.5B | 6/10 | 10/10 | 10 |
+| Changed system prompt | 9/10 | 0/10 | — |
+| Reasoning capped at 128 tokens | 10/10 | 0/10 | — |
+
+**All ten 4-bit replies received weaker grades. Only one crossed the limit.** That [version sorter](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) contained exactly the same Python as the original. The [role lookup](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) returned a duplicate user and still met the limit. The score covers the whole reply, including private reasoning.
+
+All 50 records verified in the study. CPU verification averaged **0.71 seconds per reply**. Proving ten took **11.2 minutes** on average. Each group of ten shared a 964-byte proof of the private contribution in addition to the FlashProve 2 proofs. [Measurements](benchmarks/h800_8k_5arm/results.json) · [Study design and limitations](docs/EVIDENCE.md#what-the-recorded-results-can-establish)
+
+## Quick start
+
+Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/FlashProve-Serve-replay.zip) (239 MB), check its [SHA-256 digest](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/SHA256SUMS), and open the extracted `FlashProve-Serve/` directory. Node.js 22.12 or later runs the checks offline without package installation.
+
+```sh
+node demo/verify.mjs T06 T08   # version sorting and role lookup, three configurations each
+node demo/verify.mjs           # all 30 public records
+```
+
+Expect 30 verified records, with 0, 1 and 10 replies over the limit in the first three rows above. A Git checkout and the [smaller source ZIP](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/FlashProve-Serve-source.zip) omit the large batch proofs. Both support these examples.
+
+```sh
+node demo/test.mjs       # small teaching model, including changed and missing evidence
+python3 demo/replay.py   # run the four saved programs
+python3 eval/paired.py   # recount a separate 29-task comparison
+```
+
+## Explore the implementation
+
+| Question | Evidence |
 |---|---|
-| Can the same code get different audit results? | [Compare two version sorters](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) or [inspect a bug that passed the audit](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08). |
-| How would I integrate this with a service? | [Customer client](client/README.md) · [Provider gateway](gateway/README.md) · [Wire protocol](hidden-zk/PROTOCOL.md). Live audits require a configured prover and keys. |
-| What does the proof establish? | [Technical walkthrough](docs/ENGINEERING.md) · [Paper](https://s-jol.github.io/FlashProve-Serve/paper.pdf) · [Lean specifications](lean/FlashProveServe) · [Evidence and limitations](docs/EVIDENCE.md). |
-| Can I check a single disputed token? | [Inspect 58 receipts](https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched) or [run the single-token study](https://github.com/s-JoL/FlashProve-Serve/tree/main/answer-audit/online). |
+| How does a customer keep and challenge a streamed reply? | [Customer client](client/README.md) · [vLLM gateway](gateway/README.md) · [Protocol walkthrough](docs/PROTOCOL.md) · [Wire format](hidden-zk/PROTOCOL.md) |
+| Can proof verification alone tell us which privacy option was used? | [Controlled comparison](benchmarks/hidden_zk_zk_option.json) · [SP1 wrapper change](hidden-zk/prover/patches/gnark_stat_zk.patch) |
+| What changes for Qwen3-4B and other models? | [Numerical alignment and model-specific tests](docs/EVIDENCE.md#model-adaptation) |
+| What would it cost to operate? | [Gateway measurements](benchmarks/gateway_live_bench.json) · [GPU cost projections](benchmarks/fleet_cost.json) · [Deployment questions](docs/EVIDENCE.md#project-goals-and-current-coverage) |
+| How do I check the research? | [Browser and offline guide](demo/README.md) · [Rebuild the paper and run tests](docs/EVIDENCE.md#reproduce-the-checks) · [Lean specifications](lean/FlashProveServe) |
 
-## Quick Start
+## Paper and related work
 
-**From the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/FlashProve-Serve-replay.zip)** (about 239 MB), compare the file with [SHA256SUMS](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/SHA256SUMS), extract it, and enter `FlashProve-Serve/`. Node 22.12+ runs both proof layers offline with no package installation.
+[**FlashProve-Serve · Bringing Verifiable Inference to Real-World LLM APIs**](https://s-jol.github.io/FlashProve-Serve/paper.pdf) · [Source and citation guide](paper/README.md) · [Research article](https://s-jol.github.io/FlashProve-Serve/en.html)
 
-```sh
-node demo/verify.mjs T06 T08   # six records, three deployments per task
-node demo/verify.mjs           # all 30 records
-```
+The earlier [FlashProve-Next](https://arxiv.org/abs/2611.33741v2) sampled parts of an execution trace. Serve lets customers select a signed delivery and check the score for the entire reply, including private reasoning.
 
-The full run verifies 30 records. Of ten replies per configuration, **zero from the original model, one from the 4-bit model and all ten from the smaller model** exceeded the limit.
+[Earlier single-token study](https://github.com/s-JoL/FlashProve-Serve/releases/download/v1.0.0/FlashProve-Serve.pdf) · [Archived code](https://github.com/s-JoL/FlashProve-Serve/tree/main/answer-audit) · [Evaluation to deployment](docs/EVIDENCE.md#from-evaluation-to-service) · [License](LICENSE) · [Notices](THIRD_PARTY.md)
 
-**From Git**, run these commands at the repository root. The [small source archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/FlashProve-Serve-source.zip) opens directly to the same project. Both omit the large 8B batch proofs.
-
-```sh
-node demo/test.mjs       # toy batch, both verifiers and negative controls
-python3 demo/replay.py   # run four saved program examples
-python3 eval/paired.py   # recount the 29 matched outcomes
-```
-
-[Local browser instructions and archive contents](demo/README.md) · [Rebuild the paper and run checks](docs/EVIDENCE.md#reproduce-the-checks)
-
-## What the customer learns
-
-The customer needs independent evidence connecting the provider’s model commitment to the advertised weights. A score cannot identify the backend, establish how much computation ran, judge an answer or settle a price.
-
-[![Ten tasks per configuration. Original 0, smaller model 10, 4-bit 1 over the limit.](paper/figures/experiment.png)](https://s-jol.github.io/FlashProve-Serve/compare.html#ten)
-
-In our [five-condition study](benchmarks/h800_8k_5arm/results.json), we audited the same ten programming tasks under each configuration. We used greedy decoding, an 8B reference and a single H800 with a research key. We controlled the service and recorded the routes. We did not test commercial APIs.
-
-| Service configuration | Programs passing tests | Replies over the FlashProve 2 limit |
-|---|---:|---:|
-| Original 8B model (bfloat16) | 10/10 | 0/10 |
-| 4-bit weights, 16-bit activations | 9/10 | 1/10 |
-| Smaller model (1.5B parameters) | 6/10 | 10/10 |
-| Changed system prompt, scored under the original commitment | 9/10 | 0/10 |
-| Reasoning cut at 128 tokens | 10/10 | 0/10 |
-
-With 4-bit weights, only the version sorter (T06) exceeded the score limit. Only the role lookup (T08) failed its code tests. All 50 audits verified. The first three rows have complete downloadable replays. [See the other two rows, 40 negative controls and selection limits](docs/EVIDENCE.md#what-the-recorded-results-can-establish).
-
-**Can a single token disagree even when the reply passes?** Yes. In a [separate study of 58 receipts](https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched), 11 of 13 deliberately edited replies passed the whole-reply rule. A check at a specific prefix certified a different token choice on all 11. Three of 43 untreated controls also had local disagreements. Numerical differences can matter. [Earlier report and controls](https://github.com/s-JoL/FlashProve-Serve/blob/8c988464c2ad5dfccdce7574a9c6b99e03ecfcfa/paper/main.pdf)
-
-## How it works across models and workloads
-
-The gateway signs replies while serving traffic. A separate worker proves the selected records later. The verifier reconstructs the public part of each check from the customer’s own copy.
-
-![The gateway signs the stream. A separate job generates evidence. The customer rebuilds the public statement locally.](paper/figures/fig_arch_split.png)
-
-- **Private context.** We split the final calculation into public and private terms (LinearSplit). The customer scans the vocabulary locally. A zero-knowledge proof (HiddenZK) covers the private terms. For sampled reasoning with 128,256 vocabulary entries, computing the noise term inside the proof takes one BLAKE2b compression per hidden token instead of 8,016. The greedy demo skips this term. In the five-condition study each group of ten requests shared a 964-byte HiddenZK proof in addition to the FlashProve 2 proofs.
-- **Shared history.** Reusing prompt rows for the same 32 turns reduced warm FlashProve 2 proving time from 166.4 to 59.7 seconds. The Mac client verified the chat in 54 seconds. Including startup reversed the gain for 16 turns. [Both comparisons](docs/EVIDENCE.md#prefix-sharing-and-the-historical-experiments)
-- **Model support.** Changing models can require new conversion rules, kernels and keys. Across 21 models, our converter patch raised the number of configurations passing initial checks from 9 of 46 to 35 of 46. Each still needs numerical validation and proving. [Model-specific requirements](docs/EVIDENCE.md#model-adaptation)
-
-**A verifier can pass while an important privacy setting is off.** In the SP1 v6.10.0 wrapper we examined, both the default and patched prover produced proofs that verified under the same key. The [wrapper patch](hidden-zk/prover/patches/gnark_stat_zk.patch) enables statistical zero knowledge. A [controlled comparison](benchmarks/hidden_zk_zk_option.json) checks the change in randomness and commitments. The [120 Lean theorems](benchmarks/lean_audit.json) cover selected specification properties, including both splits. They do not certify the deployed stack.
-
-## What would it cost to operate?
-
-[Online delivery](benchmarks/gateway_live_bench.json) retained 99.5% of generated-token throughput at concurrency 64 without inline proofs. Every request hit the 256-token cap. In a separate, longer test, 384/384 gateway replies and 382/384 native replies reached nonempty text.
-
-[Proving ten requests](benchmarks/h800_8k_5arm/results.json) took 11.2 minutes on average. Offline verification averaged 0.71 seconds per request. [Fleet projections](benchmarks/fleet_cost.json) put additional GPU time at 6.1–11.4% for a 1% token audit budget on single-turn workloads under one prefill baseline. For a 30-turn agent workload with a different baseline, the projection rises to 61.3%. Concurrent production costs remain unmeasured.
-
-Customers must track selection, quota admission and completion separately. An invoice can match a signed receipt while the proof is missing. [Audit policy and open questions](docs/EVIDENCE.md#project-goals-and-current-coverage)
-
----
-
-**[Liang Song](mailto:sl12160010@gmail.com)** · Independent research in inference systems and verifiable computation. I welcome technical questions, independent reproductions and research collaborations.
-
-The [single-token study](https://github.com/s-JoL/FlashProve-Serve/tree/main/answer-audit) preserves the original files and checksums. Its guides use `FL2` for FlashProve 2. Run their commands from `answer-audit/` unless a guide specifies a different directory.
-
-[Evaluation-to-API study](docs/EVIDENCE.md#from-evaluation-to-service) · [License](LICENSE) · [Notices](THIRD_PARTY.md) · Built with Llama. Independent of Anthropic.
+Built with Llama. Independent of Anthropic.

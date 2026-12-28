@@ -17,7 +17,7 @@ The records label the version sorter T06 and the role lookup T08. The original u
 | Role lookup · original | Pass | 483 | 2,444 | 39,104 | 1 |
 | Role lookup · 4-bit | Fail | 771 | 57,536 | 57,536 | 5 |
 
-[FlashProve 2’s grading rule](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs#L40-L53) allows a larger total for longer replies. For these lengths the ceiling is `64 × (reply tokens + 128)`. Equality qualifies. Grade 6 gives no useful guarantee about the actual deviation. See the [offline checker](../eval/verify_offline.py#L26) and [H800 records](../benchmarks/h800_8k_5arm/results.json).
+[FlashProve 2’s grading rule](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs#L40-L53) allows a larger total for longer replies. For these lengths the ceiling is `64 × (reply tokens + 128)`. All eight grade-5 replies in the 4-bit group report that ceiling. Equality qualifies, but the actual gap can be smaller. Grade 6 gives no useful bound on the actual deviation. See the [offline checker](../eval/verify_offline.py#L26) and [H800 records](../benchmarks/h800_8k_5arm/results.json).
 
 The [4-bit T06 recording](https://s-jol.github.io/FlashProve-Serve/compare.html#coverage) contains 64 visible tokens, including stream controls. The provider kept 572 reasoning tokens and 26 system prompt tokens private. FlashProve 2’s standard client needs every token to finish the check. I split that calculation between the customer’s CPU and a proof supplied by the provider. This preserves the original score for the complete reply.
 
@@ -37,7 +37,7 @@ Re-encoding displayed text can change token boundaries. [Stream framing](../gate
 
 ## 2. LinearSplit moves the vocabulary scan out of the private proof
 
-For sampled decoding, the most expensive term looks as if it needs the hidden token. It sums noise across the entire vocabulary. The sum uses only public inputs, including the seed, position and weights. Your CPU can compute it even at a hidden position. The private proof needs the noise for just the token the model selected.
+For sampled decoding, the most expensive term looks as if it needs the hidden token. It sums noise across the entire vocabulary. The sum uses the public seed, position and verifier coefficients. It requires no access to the model weights. Your CPU can compute it even at a hidden position. The private proof needs the noise for just the token the model selected.
 
 ![Sampling noise work inside the zkVM drops from 8,016 BLAKE2b compressions to one per sampled hidden reasoning token.](../paper/figures/linear_split.png)
 
@@ -81,7 +81,7 @@ The T01 instruction forbids mutating the log. Both functions return the right un
 | Run log | Request ID | FlashProve 2 grade | Input preserved |
 |---|---|---|---|
 | 8B reference | `fbabb7e022519c1e51e1bc165585752f` | 1 | Yes |
-| 1.5B substitute | `fc8abeb6b84c0874a50fed7f2e6d44d4` | 6, over limit | No |
+| Smaller route (logged as 1.5B) | `fc8abeb6b84c0874a50fed7f2e6d44d4` | 6, over limit | No |
 
 The [retrospective comparison](../demo/data/paired.json) matches tasks on both sides, excluding T11 after a receipt rejection. The reference passed 27/29 and the substitute 16/29. Run `python3 eval/paired.py` to recount the recorded grades. The proof study covers T01–T10 only.
 

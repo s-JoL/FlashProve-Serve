@@ -6,7 +6,7 @@ Each link opens a fresh check in your browser. The page first shows the counts t
 
 ## Verify the 30 recorded replies offline
 
-Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
+Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
 
 ```sh
 node demo/verify.mjs T06 T08   # two tasks, three configurations each
@@ -16,7 +16,7 @@ node demo/verify.mjs           # all 30 records
 The verifier exits with an error if evidence is missing, verification fails or the recomputed grade differs from the saved grade. The full run should verify 30 records. Of ten replies per configuration, zero from the original model, one with 4-bit weights and all ten from the smaller model exceeded the limit.
 
 - [Version sorting (T06)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) was the only 4-bit reply over the limit. Its Python code matched the original exactly.
-- [Role lookup (T08)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) was the only 4-bit program that failed its tests. Its score met the limit exactly.
+- [Role lookup (T08)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) was the only 4-bit program that failed its tests. Its grade of 5 still passes. The displayed bound is the ceiling of the grade.
 
 The proofs cover the scores. The experimenter supplied the model labels, task descriptions, test results and link between the 8B model name and its commitment. This study used greedy decoding, a fixed subset of token data and a research key generated with `--unkept`. The replay only works on the supplied records.
 
