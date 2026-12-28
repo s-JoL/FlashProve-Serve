@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Can you audit yesterday’s LLM reply? · FlashProve-Serve</title>
-<meta name="description" content="Verify a past reply in your browser. Remove the proof for 572 private tokens and see exactly what you can still check.">
+<title>Could you spot a model switch? · FlashProve-Serve</title>
+<meta name="description" content="Two replies, one API model name. Both programs passed their tests. Check both replies against the promised model in your browser.">
 <link rel="stylesheet" href="site.css">
 <script>
 // Older links to individual tasks and sections belong to the comparison.
@@ -15,73 +15,81 @@ if (location.hash && !['#research','#reproduce','#main','#audits'].includes(loca
 <meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:title" content="Can you audit yesterday’s LLM reply? · FlashProve-Serve">
-<meta name="twitter:title" content="Can you audit yesterday’s LLM reply? · FlashProve-Serve">
-<meta property="og:description" content="Verify a past reply in your browser. Remove the proof for 572 private tokens and see exactly what you can still check.">
-<meta name="twitter:description" content="Verify a past reply in your browser. Remove the proof for 572 private tokens and see exactly what you can still check.">
-<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/remove_proof.png">
-<meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/remove_proof.png">
+<meta property="og:title" content="Could you spot a model switch? · FlashProve-Serve">
+<meta name="twitter:title" content="Could you spot a model switch? · FlashProve-Serve">
+<meta property="og:description" content="Two replies, one API model name. Both programs passed their tests. Check both replies against the promised model in your browser.">
+<meta name="twitter:description" content="Two replies, one API model name. Both programs passed their tests. Check both replies against the promised model in your browser.">
+<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/model_swap.png">
+<meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/model_swap.png">
 </head>
-<body class="home" data-demo="remove">
+<body class="home audit-home">
 <header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="research.html">Author</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav></header>
 <main id="main">
 <div class="intro-grid launch">
   <div>
-    <p class="eyebrow">Verifiable inference for LLM APIs</p>
-    <h1>Can you audit yesterday’s LLM reply?</h1>
-    <p class="pitch">Rerunning the prompt tests today’s deployment.</p>
-    <p>A participating provider signs the stream. Later, you choose a saved reply and check it against the agreed model, even if the provider keeps its reasoning private.</p>
-    <div class="actions"><a href="outage.html">Did they nerf your LLM? →</a><a href="paper.pdf">Read the paper ↗</a></div>
-    <p class="byline">Independent research by <a href="research.html">Liang Song</a></p>
+    <p class="eyebrow">FlashProve-Serve · Browser demo</p>
+    <h1>Could you tell if your AI provider switched models?</h1>
+    <p class="pitch">I switched my API from 8B to 1.5B and kept the model name the same.</p>
+    <p>Both wrote Python that passed the same tests. Can you spot the switch by checking the full replies, even with the reasoning hidden?</p>
+    <p class="byline">An experiment by <a href="research.html">Liang Song</a> using <a href="https://www.anthropic.com/research/progress-on-flashprove">FlashProve 2</a></p>
   </div>
-  <div class="receipt live" id="panel" data-state="idle">
-    <div class="slip"><span>Saved reply · 8B study</span><span>T06 / 4-bit</span></div>
-    <h2>636 reply tokens</h2>
-    <div class="tokenbar" aria-hidden="true"></div>
-    <div class="legend"><span>572 private</span><span>64 visible</span></div>
-    <div class="checks">
-      <div>Signed delivery <b id="signed">Unchecked</b></div>
-      <div>Batch proof <b id="batch">Unchecked</b></div>
-      <div>Private proof <b id="private">Unchecked</b></div>
-    </div>
-    <div class="controls"><button id="action" disabled>Verify this reply</button><button id="repeat" hidden>Start over</button><small>~26 MB · Local CPU</small></div>
-    <p id="message" role="status">Check the recorded counts, then remove the 964-byte proof shared by ten requests. No account or GPU needed.</p>
-    <div hidden><span id="step0"></span><span id="step1"></span><span id="step2"></span></div>
-    <details><summary>Inspect the signed reply</summary><code id="request"></code><pre id="answer"></pre></details>
+  <div class="receipt live audit-pair" id="pair-demo" data-state="idle">
+    <div class="slip"><span>Recorded API calls</span><span>Task 07</span></div>
+    <h2>Which reply meets the 8B standard?</h2>
+    <table aria-label="Two recorded replies compared against the agreed 8B model">
+      <thead><tr><th>Reply</th><th>Code tests</th><th>8B audit</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A</th><td>Passed</td><td id="result-a">Unchecked</td></tr>
+        <tr><th scope="row">B</th><td>Passed</td><td id="result-b">Unchecked</td></tr>
+      </tbody>
+    </table>
+    <button type="button" id="check-pair" disabled>Check both replies</button>
+    <p id="pair-status" role="status">Runs locally · About 40 MB · No account or GPU</p>
+    <details><summary>See the prompt and both Python functions</summary>
+      <p id="pair-prompt"></p>
+      <strong>Reply A</strong><pre id="code-a"></pre>
+      <strong>Reply B</strong><pre id="code-b"></pre>
+      <a href="compare.html#T07">Full records and proof details →</a>
+    </details>
   </div>
 </div>
-<script type="module" src="js/private-replay.mjs"></script>
-<aside class="scope-note"><strong>What does a verified proof tell you?</strong> It certifies an upper bound on how far the whole reply deviates from the reference. A valid proof can certify a bound that exceeds the audit limit. It cannot identify the backend or guarantee correct code. <a href="compare.html#Q06">Compare this pair →</a></aside>
-<section id="research">
-  <h2>One protocol across model profiles</h2>
-  <p class="explain">The gateway signs every streamed delivery before the customer chooses what to audit, letting the provider schedule proof jobs off the serving path. That workflow stays fixed across deployments even when tokenization, numerical conversion, kernels, and verification keys change.</p>
-  <p class="explain">The client verified all 50 scores across five configurations against DeepSeek-R1-Distill-Llama-8B. All ten 4-bit replies earned weaker grades than their BF16 counterparts. FlashProve 2’s single-reply rule still accepted nine. <a href="compare.html#ten">Inspect the grades →</a></p>
-  <p class="explain"><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/benchmarks/lean_audit.json">120 Lean 4 theorems</a> cover the split, shared prefixes and token accounting. In <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#adversarial-and-fault-tests">60 toy-model cases</a>, the checks rejected 54 altered claims and flagged six evidence faults. No false claim passed.</p>
-  <img class="protocol" loading="lazy" src="service.png" alt="Pin a profile, sign the stream, select a saved request, prove that record and verify locally.">
-  <div class="findings">
-    <div><h3>From vLLM to a signed record</h3><p>The gateway signs lossless token frames as it streams. At concurrency 64 it retained 99.5% of native vLLM generated-token throughput, counting hidden reasoning under a 256-token cap. Proving ran separately.</p><a href="engineering.html">Trace a request through the code →</a></div>
-    <div><h3>Finding a GPU mismatch</h3><p>A model can pass conversion and still disagree numerically. On Qwen3-4B, fixing how the GPU grouped neurons cut top-token disagreement with float32 from 23.27% to 0.5661% across 24,552 positions. Two live Qwen requests verified.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#model-adaptation">Inspect the numerical comparison →</a></div>
-    <div><h3>Reusing conversation history</h3><p>Two sampled 8B chats at T = 179/256 verified across 48 turns. In the 32-turn chat, sharing prefixes cut warm FlashProve 2 batch time from 166.4 to 59.7 seconds, excluding serving and HiddenZK.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#prefix-sharing-and-the-historical-experiments">See both timing comparisons →</a></div>
-    <div><h3>Checking private reasoning</h3><p>LinearSplit moves the vocabulary scan to the customer’s CPU. For 128,256 entries, the noise calculation inside the zkVM drops from 8,016 BLAKE2b compressions to one per hidden sampled token.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/ENGINEERING.md#2-linearsplit-moves-the-vocabulary-scan-out-of-the-private-proof">Read the derivation →</a></div>
+<script type="module" src="js/home-audit.mjs"></script>
+<section id="audits" class="outcomes">
+  <div>
+    <h2>What happened across ten tasks?</h2>
+    <p>Six programs from the smaller model passed their tests. None of its replies met the original model’s audit threshold.</p>
+    <a href="compare.html#ten">Explore all ten tasks →</a>
+  </div>
+  <div class="rates">
+    <div class="rate-labels"><span>Service used</span><span>Replies within the 8B limit</span></div>
+    <div><span>Original 8B</span><span class="meter" aria-hidden="true"><i style="width:100%"></i></span><b>10/10</b></div>
+    <div><span>8B at 4 bits</span><span class="meter" aria-hidden="true"><i style="width:90%"></i></span><b>9/10</b></div>
+    <div><span>Smaller 1.5B</span><span class="meter" aria-hidden="true"></span><b>0/10</b></div>
+    <a href="compare.html#Q06">Why did identical Python get different results? →</a>
   </div>
 </section>
-<div class="paths" id="audits">
-  <h2>Try three recorded audits</h2>
-  <p class="explain">Run these checks in your browser with no account, model weights, or GPU. Each proof certifies an upper bound on deviation from the committed model. It cannot identify backend hardware or guarantee answer correctness.</p>
-  <div class="examples">
-    <a href="compare.html#Q06"><strong>Compare replies <span>→</span></strong>The same Python function passed its tests twice, yet only one reply met the agreed limit. Verify both proofs.</a>
-    <a href="outage.html"><strong>Catch a coding bug <span>→</span></strong>Two functions return the same result. One silently changes the input. Check the original log and verify both deliveries.</a>
-    <a href="remove.html"><strong>Remove a proof <span>→</span></strong>Drop the 964-byte private proof: the signature and batch proof still verify, while the individual score becomes unresolved.</a>
-  </div>
-  <p class="explain more"><a href="compare.html#ten">Compare ten tasks</a> · <a href="hidden.html">Verify a private count</a> · <a href="https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched">Check individual tokens in the earlier study</a></p>
-</div>
-<section id="reproduce">
-  <h2>Reproduce the results</h2>
-  <p class="explain">In the 50-reply H800 study (greedy decoding, research key), proving ten replies averaged 11.2 minutes while offline CPU verification averaged 0.71 seconds per reply.</p>
-  <p class="explain">The replay archive includes 30 complete public records covering the original, 4-bit, and smaller-model deployments. Extract it, enter <code>FlashProve-Serve/</code>, and run the command below with Node.js 22.12 or later.</p>
-  <pre><code>node demo/verify.mjs</code></pre>
-  <div class="actions"><a class="cta" href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">Download replay · 239 MB ↓</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md">All studies and limitations ↗</a></div>
-  <p class="explain"><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/paper/README.md">Paper source and citation guide</a> · <a href="https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0.4">Release v2.0.4</a> · <a href="https://arxiv.org/abs/2611.33741v2">Earlier FlashProve-Next paper</a></p>
+<section id="research" class="guide">
+  <h2>How can you check a past reply?</h2>
+  <p>A participating provider signs every reply as it streams. You save the receipt and choose which calls to audit later. The provider sends a proof that your laptop can check without downloading the model.</p>
+  <p>The provider proves an upper bound on how far the full reply deviated from the agreed model’s predictions. “Within limit” means that bound met the agreed threshold. It can’t identify which weights ran or guarantee correct code. These examples use my own vLLM service. They don’t test GPT or Claude.</p>
+  <details>
+    <summary>What if the provider hides the reasoning?</summary>
+    <p>In one reply you see 64 of 636 tokens. I split the last verification step so the provider can prove the contribution of the other 572 without revealing them.</p>
+    <p><a href="remove.html">Verify this reply</a>, then remove the private proof and see what you can still check.</p>
+  </details>
+  <details>
+    <summary>What did I build on top of FlashProve 2?</summary>
+    <p>I built a vLLM gateway that signs the stream, a client that lets customers select past requests, and a proof for the parts of each reply the client can’t see.</p>
+    <img class="protocol" loading="lazy" src="service.png" alt="Pin the model profile, save a signed reply, select a request, generate its proof and verify it locally.">
+    <p><a href="engineering.html">Engineering walkthrough</a> · <a href="research.html">GPU and Lean results</a> · <a href="paper.pdf">Paper</a></p>
+  </details>
+  <details id="reproduce">
+    <summary>How much does it cost? Can I reproduce it?</summary>
+    <p>In a five-configuration study, proving ten replies took 11.2 minutes on average on an H800. Offline verification averaged 0.71 seconds per reply on a Mac CPU. The verifier checked 50 scores. The public archive contains 30 complete records.</p>
+    <p>Extract the <a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">replay archive (239 MB)</a>, enter <code>FlashProve-Serve/</code> and use Node.js 22.12 or newer.</p>
+    <pre><code>node demo/verify.mjs T07</code></pre>
+    <p><a href="SHA256SUMS">Checksums</a> · <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md">Measurements and limitations</a></p>
+  </details>
 </section>
 </main>
 <footer class="fp-foot"><a href="research.html">Liang Song</a><a href="mailto:sl12160010@gmail.com">Email ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>

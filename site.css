@@ -201,3 +201,56 @@ body.home,body.essay{margin:0;color:var(--fp-ink);background:var(--fp-paper);fon
  .case-head #copy{font-size:12px;padding:6px 8px}
  .incident #bug{padding-top:18px}
 }
+
+/* Keep the first visit focused on the two recorded calls. */
+.audit-home .launch{grid-template-columns:1.1fr 1fr;gap:7%;padding:clamp(44px,5.5vw,76px) 0}
+.audit-home .launch>div{min-width:0}
+.audit-home .launch h1{font-size:clamp(46px,4.8vw,66px);line-height:1.04;letter-spacing:-.047em}
+.audit-home .launch .eyebrow{color:var(--fp-green)}
+.audit-home .audit-pair{max-width:none;padding:clamp(21px,2.6vw,35px)}
+.audit-home .audit-pair h2{font-size:clamp(30px,2.7vw,38px);margin:18px 0 20px}
+.audit-pair table{border-collapse:collapse;width:100%;font-size:16px;text-align:left;line-height:1.4;font-variant-numeric:tabular-nums}
+.audit-pair td,.audit-pair th{padding:10px 0;border-bottom:1px solid #416462}
+.audit-pair td:last-child,.audit-pair th:last-child{text-align:right}
+.audit-pair th:first-child{width:24%}
+.audit-pair thead th{font-size:13px;font-weight:500;color:#b7d7d0}
+.audit-pair td:last-child{font-weight:550;color:#dae7e4}
+.audit-pair[data-state=verified] td[data-over=false]{color:#98efc7}
+.audit-pair[data-state=verified] td[data-over=true]{color:#ffcf90}
+.audit-home .audit-pair button{width:100%;margin:22px 0 10px;font-size:16px}
+.audit-home #pair-status{text-align:center;line-height:1.5;margin-bottom:16px}
+.audit-home .audit-pair details{padding-top:14px}
+.audit-pair #pair-prompt{margin-top:16px}
+.audit-home .audit-pair a{color:#9ae6c8}
+.audit-pair pre{font-size:13px;margin:8px 0 14px;padding:12px}
+.outcomes{display:grid;grid-template-columns:1.1fr 1fr;gap:7%;align-items:center}
+.outcomes a{font-size:15px;font-weight:600}
+.rates>div{display:flex;gap:14px;align-items:center;margin-bottom:13px;font-size:15px}
+.rates .rate-labels{color:var(--fp-dim);justify-content:space-between;font-size:13px;border-bottom:1px solid var(--fp-line);padding-bottom:8px}
+.rates div:not(.rate-labels) span:first-child{width:104px}
+.rates b{min-width:50px;text-align:right;font:600 15px var(--fp-mono)}
+.meter{flex:1;height:10px;background:#dee6e0;border-radius:2px;overflow:hidden}
+.meter i{display:block;background:var(--fp-green);height:100%}
+.guide p{max-width:74ch}
+.guide details{border-top:1px solid var(--fp-line);padding:16px 0}
+.guide details:first-of-type{margin-top:26px}
+.guide details[open] summary{margin-bottom:14px}
+@media(max-width:900px){
+ .audit-home .launch,.outcomes{grid-template-columns:1fr;gap:24px;max-width:620px;margin:auto}
+ .audit-home .launch{padding:30px 0}
+ .audit-home .launch h1{font-size:clamp(36px,7vw,51px)}
+ .audit-home .guide{max-width:620px;margin:auto}
+}
+@media(max-width:600px){
+ .audit-home .launch{padding:22px 0;gap:18px}
+ .audit-home .launch p{font-size:15px;line-height:1.45;margin-bottom:10px}
+ .audit-home .launch .pitch{font-size:17px}
+ .audit-home .launch .eyebrow{font-size:10px}
+ .audit-home .launch .byline,.audit-home #pair-status{font-size:12px;margin-bottom:0}
+ .audit-home .audit-pair{padding:19px}
+ .audit-home .audit-pair h2{font-size:26px;margin:10px 0}
+ .audit-pair td,.audit-pair th{font-size:14px;padding:7px 0}
+ .audit-home .audit-pair button{margin:15px 0 8px}
+ .audit-home .audit-pair details{margin-top:13px;font-size:13px}
+ .rates>div{gap:8px}
+}
