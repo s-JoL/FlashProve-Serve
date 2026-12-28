@@ -56,14 +56,14 @@ function render(id,arm){
   const pair=tasks[id], second=pair[arm], q=arm==='quantized';
   mode.value=arm;
   arms=['reference',arm];
-  labels=['Original BF16',q?'4-bit W4A16':'1.5B substitute'];
+  labels=['Original 8B',q?'4-bit weights':'Smaller model'];
   task.value=id;
   $('case-title').textContent=q && id==='T06'?'Same function. Different audit results.':
     q && id==='T08'?'A duplicate user slipped through.':
     (second.passed?'Both programs passed.':'One program failed.')+(second.grade===6?' One reply exceeded the limit.':' Both replies met the limit.');
-  $('context').textContent=q?'Same 8B model, different weight precision. Both proofs use the original BF16 reference.':'I replaced 8B with 1.5B and kept the same 8B reference for both proofs.';
+  $('context').textContent=q?'Same 8B model, different weight precision. Both proofs use the original 8B reference.':'The experiment log labels the smaller route 1.5B. Both proofs use the original 8B reference.';
   $('case-desc').textContent=q && id==='T06'?'Both sort 1.2.9 before 1.10.0. The explanations and hidden reasoning lengths differ. The audit covers each full reply.':
-    q && id==='T08'?'The 4-bit program listed Alice twice. Its bound equals the limit, so the reply still qualifies.':
+    q && id==='T08'?'The 4-bit program listed Alice twice. It earned grade 5, the last passing grade.':
     id==='T07'?'Clamp each number to 0–10 without modifying the input.':pair.prompt.split('Put the complete')[0];
   $('question').textContent=pair.prompt;
   for (const el of [$('examples'),$('full'),results]) el.replaceChildren();
@@ -105,7 +105,7 @@ async function verifyOriginal(omitHidden){
   for(const id of ['signed','batch','private']) $(id).removeAttribute('data-state');
   finish('checking','Checking…',omitHidden
     ? 'Repeating the same check with the hidden proof left out of this run.'
-    : 'Loading the signed T06 record and verifying both proof layers on this device…');
+    : 'Loading the signed version-sorting record and verifying both proof layers on this device…');
   try{
     verify??=await makeVerifier(read);
     const r=await checkExample(verify,omitHidden,(id,state)=>$(id).dataset.state=state);
@@ -179,7 +179,7 @@ async function init(){
     $('load-size').textContent='Source-only copy';
     finish('archive','Recorded only','Use the replay archive to run both checks here. The smaller source download omits the proof files.');
     $('volume').textContent='Source-only copy · proof files required';
-    status.textContent='Recorded grades only. The separate replay archive includes the proof files. The T01 receipt check below works in this copy.';
+    status.textContent='Recorded grades only. The separate replay archive includes the proof files. The outage receipt check below works in this copy.';
   }
 }
 init().catch(e=>status.textContent=e.message);

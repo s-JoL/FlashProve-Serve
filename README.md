@@ -6,7 +6,7 @@ Each link opens a fresh check in your browser. The page first shows the counts t
 
 ## Verify the 30 recorded replies offline
 
-Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
+Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
 
 ```sh
 node demo/verify.mjs T06 T08   # two tasks, three configurations each
@@ -16,7 +16,7 @@ node demo/verify.mjs           # all 30 records
 The verifier exits with an error if evidence is missing, verification fails or the recomputed grade differs from the saved grade. The full run should verify 30 records. Of ten replies per configuration, zero from the original model, one with 4-bit weights and all ten from the smaller model exceeded the limit.
 
 - [Version sorting (T06)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) was the only 4-bit reply over the limit. Its Python code matched the original exactly.
-- [Role lookup (T08)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) was the only 4-bit program that failed its tests. Its score met the limit exactly.
+- [Role lookup (T08)](https://s-jol.github.io/FlashProve-Serve/compare.html#Q08) was the only 4-bit program that failed its tests. Its grade of 5 still passes. The displayed bound is the ceiling of the grade.
 
 The proofs cover the scores. The experimenter supplied the model labels, task descriptions, test results and link between the 8B model name and its commitment. This study used greedy decoding, a fixed subset of token data and a research key generated with `--unkept`. The replay only works on the supplied records.
 
@@ -36,7 +36,7 @@ Without the private proof, the signature and batch proof still verify. The clien
 
 `proofs/profile/` contains the public profile and verification key files. `proofs/{reference,quantized,substitute}/Txx/` contains the request body, public prompt token IDs and handshake fields from the client, SSE and bundle manifest. `proofs/objects/` deduplicates bundle files by SHA-256, including 15 FlashProve 2 batches and 3 shared hidden-span proofs. The signed streams expose the original prompts and visible answers. No private instructions, hidden text or signing keys are needed. The included pins describe this experiment. A live customer must separately trust their profile and tokenizer.
 
-The 8B build uses [nested.wasm](fl2/nested.wasm), SHA-256 `2a88fedf7e9b5e2b1673f7743252d650efecc8ec21594dfc9ee4f28cce496d1c`. In a clean temporary copy of FlashProve 2 at `c0b901329435f3060a9b98720529ef1d5575ae69`, apply 0002 and 0003 from `patches/flashprove2/`, then [the nested export patch](../patches/flashprove2-v2/nested/0001-export-depths.patch). Run [the WASM builder](../patches/flashprove2/build_wasm.sh) on Linux with FlashProve 2's prefetched crates. The toy verifier keeps its original build. Both use the same client-side [hidden verifier](../hidden-zk/verifier/src/lib.rs).
+The 8B build uses [nested.wasm](fl2/nested.wasm), SHA-256 `2a88fedf7e9b5e2b1673f7743252d650efecc8ec21594dfc9ee4f28cce496d1c`. In a clean temporary copy of FlashProve 2 at `c0b901329435f3060a9b98720529ef1d5575ae69`, apply 0002 and 0003 from `patches/flashprove2/`, then [the nested export patch](https://github.com/s-JoL/FlashProve-Serve/blob/a6c3196067b57ce0926298fe2e59d6908087b0bc/patches/flashprove2-v2/nested/0001-export-depths.patch). Run [the WASM builder](https://github.com/s-JoL/FlashProve-Serve/blob/a6c3196067b57ce0926298fe2e59d6908087b0bc/patches/flashprove2/build_wasm.sh) on Linux with FlashProve 2's prefetched crates. The toy verifier keeps its original build. Both use the same client-side [hidden verifier](https://github.com/s-JoL/FlashProve-Serve/blob/a6c3196067b57ce0926298fe2e59d6908087b0bc/hidden-zk/verifier/src/lib.rs).
 
 # Demo: a bill for tokens that nobody sees
 
