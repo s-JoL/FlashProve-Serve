@@ -57,7 +57,7 @@ For sampled decoding, the most expensive term looks as if it needs the hidden to
 
 ![Sampling noise work inside the zkVM drops from 8,016 BLAKE2b compressions to one per sampled hidden reasoning token.](../paper/figures/linear_split.png)
 
-Each compression produces 16 noise words. A full scan inside the zkVM would take 128,256 / 16 = 8,016 compressions. LinearSplit computes the single block containing the private token inside the zkVM. The public scan still runs on the client. These are operation counts for one term. The greedy T06 replay uses no sampling noise.
+Each compression produces 16 noise words. A full scan inside the zkVM would take 128,256 / 16 = 8,016 compressions. LinearSplit computes the single block containing the private token inside the zkVM. The public scan still runs on the client. These are operation counts for one term. The greedy T06 replay uses no sampling noise. The [sampled 8B chats](EVIDENCE.md#sampled-8b-chats) report guest instructions and proof times with the split enabled.
 
 | Follow one check | What to look for |
 |---|---|
@@ -68,9 +68,9 @@ Each compression produces 16 noise words. A full scan inside the zkVM would take
 
 The [protocol](PROTOCOL.md) defines the statement. The Lean model covers specified identities and invariants. It does not certify every line of the implementation.
 
-### An implementation detail that changed what I tested
+### Checking the SP1 wrapper
 
-When I checked SP1 v6.10.0, I found that the PLONK wrapper omitted gnark’s statistical zero-knowledge option. A successful verification alone would miss the difference. The [wrapper patch](../hidden-zk/prover/patches/gnark_stat_zk.patch), [differential check](../hidden-zk/prover/check_zk_option.py) and [recorded result](../benchmarks/hidden_zk_zk_option.json) document how I tested the change. This is a separate implementation check from the model-swap experiment. The tested p4u/gnark fork blinds L, R, O and Z by default. The option adds statistical blinding for H. I have no concrete attack or public upstream issue or PR to cite.
+In SP1 v6.10.0 the PLONK wrapper omitted `WithStatisticalZeroKnowledge()`. The tested gnark fork already blinds L, R, O and Z. My [wrapper patch](../hidden-zk/prover/patches/gnark_stat_zk.patch) adds statistical blinding for the quotient H. With [scripted randomness](../hidden-zk/prover/check_zk_option.py), [both proofs verified](../benchmarks/hidden_zk_zk_option.json) under the same key. L, R, O and Z matched, while H differed by exactly the added blinding terms. This is defensive hardening. The test demonstrates the effect of the option without establishing an attack.
 
 ## 3. Separate the cost of serving from the cost of proving
 

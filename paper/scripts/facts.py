@@ -30,6 +30,31 @@ def main():
     lean = load("lean_audit.json")
     fleet = load("fleet_cost.json")
     t07 = load("score_t07.json")
+    history = load("blackwell_history.json")
+    assert "T = 179/256" in history["workload"]
+    chats = history["chats"]
+    assert [c["turns"] for c in chats] == [16, 32]
+    assert all(c["verdict"] == "VERIFIED" and c["service_plonk"]["proof_bytes"] == 964 for c in chats)
+    sampled_hidden = sum(c["tokens"]["hidden_reasoning"] for c in chats)
+
+    # Some cases exercise only a guest or verifier. Count a refusal once per case.
+    summary = adv["summary"]
+    assert summary["honest controls pass at every layer"]
+    assert len(adv["attacks"]) == summary["refused"]
+    audits = [case["layers"]["audit"] for case in adv["attacks"] if "audit" in case["layers"]]
+    assert len(audits) == 49 and all(result["verdict"] == "REJECTED" for result in audits)
+    assert all(any(layer["verdict"] in {"REJECT", "REJECTED"} for layer in case["layers"].values())
+               for case in adv["attacks"])
+    assert len(adv["unsettled"]) == summary["unsettled"]
+    assert all(case["layers"]["audit"]["verdict"] == "FAULT_OR_UNSETTLED" for case in adv["unsettled"])
+    assert summary["refused"] + summary["unsettled"] == summary["attacks"]
+    assert summary["falsely accepted"] == 0 and not adv["falsely accepted"]
+    byte_checks = summary["changed bytes"]
+    assert byte_checks["tried"] == byte_checks["refused"] and byte_checks["falsely accepted"] == 0
+    for verifier in ("PLONK, native", "PLONK, WASM"):
+        checks = [group[verifier] for group in adv["changed bytes"].values()]
+        assert all(c["verdicts"] == {"REJECT": c["tried"]} for c in checks)
+        assert sum(c["tried"] for c in checks) * 2 == byte_checks["tried"]
 
     arms = h800["arms"]
     tot = h800["totals"]
@@ -82,12 +107,17 @@ def main():
     assert example_row["think_tokens"] + example_row["visible_tokens"] == example_row["reply_tokens"]
     ref = arms["honest_8b"]["audited"]["rows"]
     swapped = arms["swap_r1_1.5b"]["audited"]["rows"]
-    assert sorted(r["task_id"] for r in ref) == sorted(r["task_id"] for r in swapped)
-    assert all(r["mac_crypto_verdict"] == "VERIFIED" for r in ref + swapped)
+    reference_grades = {r["task_id"]: r["grade_a"] for r in ref}
+    assert len(reference_grades) == len(ref) == 10
+    for arm in ["honest_8b", *altered_keys]:
+        rows = arms[arm]["audited"]["rows"]
+        assert sorted(r["task_id"] for r in rows) == sorted(reference_grades)
+        assert all(r["mac_crypto_verdict"] == "VERIFIED" for r in rows)
+    assert (1 + len(altered_keys)) * len(ref) == tot["proved_and_mac_verified"]
     quant = arms["quant_w4a16"]["audited"]["rows"]
+    assert all(r["grade_a"] > reference_grades[r["task_id"]] for r in quant)
     assert [r["task_id"] for r in quant if r["grade_a"] == 6] == ["T06"]
     assert [r["task_id"] for r in quant if not r["unit_test_passed"]] == ["T08"]
-    assert all(r["mac_crypto_verdict"] == "VERIFIED" for r in quant)
     pair = json.loads((ROOT / "demo/data/pairs8b.json").read_text())["T06"]
     for arm, rows in [("quantized", quant), ("reference", ref)]:
         row = next(r for r in rows if r["task_id"] == "T06")
@@ -111,6 +141,8 @@ def main():
         "Context": f"{h800['context_tokens']:,}",
         "SysTokens": str(h800["hidden_system_tokens"]),
         "TotalProved": str(tot["proved_and_mac_verified"]),
+        "SampledHidden": f"{sampled_hidden:,}",
+        "FullScanBlocks": f"{sampled_hidden * (128256 // 16):,}",
         "MacVerifyS": f"{tot['mac_avg_verify_s']:.2f}",
         "NegBlocked": str(tot["negative_controls_blocked"]),
         "NegTested": str(tot["negative_controls_tested"]),
@@ -302,7 +334,6 @@ def main():
     (GEN / "tab_gateway_live.tex").write_text("\n".join(gw_rows) + "\n")
 
     # Same-token comparison from the separate Blackwell experiments.
-    history = load("blackwell_history.json")
     rows = [r"\begin{tabular}{@{}lr rrrr@{}}", r"\toprule",
             r"Turns & Rows & Batches & Warm (s) & Start (s) & Wh \\", r"\midrule"]
     for chat in history["chats"]:

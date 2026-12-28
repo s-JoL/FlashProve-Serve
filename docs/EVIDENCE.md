@@ -1,6 +1,6 @@
 # FlashProve-Serve design and evidence
 
-[What the recorded results can establish](#what-the-recorded-results-can-establish) · [Deployment choices](#deployment-choices) · [Project goals and current coverage](#project-goals-and-current-coverage) · [Other research directions](#other-research-directions) · [Whole replies and individual tokens](#whole-replies-and-individual-tokens) · [From evaluation to service](#from-evaluation-to-service) · [Code and evidence by layer](#code-and-evidence-by-layer) · [Prefix sharing and the historical experiments](#prefix-sharing-and-the-historical-experiments) · [Model adaptation](#model-adaptation) · [Reading the archived scores](#reading-the-archived-scores) · [Reproduce the checks](#reproduce-the-checks)
+[What the recorded results can establish](#what-the-recorded-results-can-establish) · [Sampled 8B chats](#sampled-8b-chats) · [Adversarial and fault tests](#adversarial-and-fault-tests) · [Short answers](#short-answers-after-long-reasoning) · [Deployment choices](#deployment-choices) · [Project goals and current coverage](#project-goals-and-current-coverage) · [Other research directions](#other-research-directions) · [Whole replies and individual tokens](#whole-replies-and-individual-tokens) · [From evaluation to service](#from-evaluation-to-service) · [Code and evidence by layer](#code-and-evidence-by-layer) · [Prefix sharing and the historical experiments](#prefix-sharing-and-the-historical-experiments) · [Model adaptation](#model-adaptation) · [Reading the archived scores](#reading-the-archived-scores) · [Reproduce the checks](#reproduce-the-checks)
 
 The [five-configuration study](../benchmarks/h800_8k_5arm/results.json) reports 50 verified scores. The [offline exercise](../demo/README.md) checks 30 complete records from three configurations. The [other two configurations](https://s-jol.github.io/FlashProve-Serve/blind.html) expose their private proofs and recorded scores. The multi-turn and Qwen measurements come from separate runs.
 
@@ -8,10 +8,41 @@ The study logs name the model routes and the test runner supplies the program ou
 
 ## What the recorded results can establish
 
-- The [five-condition study](../benchmarks/h800_8k_5arm/results.json) records the substituted route as 1.5B. The [proxy](../eval/nerf_proxy.py) calls this mode `swap_3b`, accepts a `model_3b` override, applies the other server's chat template, limits generation to 4,096 tokens, re-encodes the response and filters special tokens. The exact launch override and checkpoint revision are absent. The proof scores the sequence against the committed 8B reference. It cannot attest the route or isolate parameter count.
+- The [five-condition study](../benchmarks/h800_8k_5arm/results.json) records the substituted route as 1.5B. The [proxy](../eval/nerf_proxy.py) calls this mode `swap_3b`, accepts a `model_3b` override, applies the other server's chat template, limits generation to 4,096 tokens, re-encodes the response and filters special tokens. The exact launch override and checkpoint revision are absent. The original 8B control skipped this conversion. A matched control would send that same 8B model through the proxy with the same template, budget and token filtering, recording both checkpoints and the token IDs before and after conversion. The proof scores the sequence against the committed 8B reference. It cannot attest the route or isolate parameter count.
 - The control named `unpinned_sys_commit` in [offline evaluation](../eval/verify_offline.py) changes the client profile. Ten such checks and ten cross-order swaps were unresolved. Ten count edits and ten visible-stream edits were rejected. A separate [receipt predicate](../client/fl2serve_client/receipt.py) checks the allowed prompt commitment. A [signed fixture test](../client/tests/test_client.py) exercises an unknown digest under the same profile.
 - [Additional studies](../benchmarks/retrospective.json) identify three historical reports by SHA-256. A prototype re-proved whole reply, reasoning, suffix and body on two public synthetic calls. The eight native results agreed across macOS and Linux. One whole-reply score had G=1612 and its body had G=0. This took extra proofs and supplies no calibrated short-span rule. A separate local recheck covered four windows of 100 receipts each. Counts of nonblank, naturally stopped replies were 66, 100, 59 and 70. All nine selected proofs verified, six on such replies. These windows differ in budget and workload. The aggregates contain no original bundles.
-- The [gateway study](../benchmarks/gateway_live_bench.json) counts hidden tokens toward throughput. At concurrency 64 only one of 1,024 gateway requests logged a first reply token event before the 256-token cap. In a separate longer test the median time to nonempty text was 5.040 s through the gateway versus 5.002 s natively. Outputs differed. These medians do not isolate gateway latency.
+- The [gateway study](../benchmarks/gateway_live_bench.json) counts hidden tokens toward throughput. At concurrency 64 the gateway delivered 3,563.3 generated tokens/s versus 3,582.7 for native vLLM with the idle sampler loaded. Proving ran separately. At concurrency 64 only one of 1,024 gateway requests logged a first reply token event before the 256-token cap. In a separate longer test the median time to nonempty text was 5.040 s through the gateway versus 5.002 s natively. Outputs differed. These medians do not isolate gateway latency.
+
+## Sampled 8B chats
+
+The [Blackwell service traces](../benchmarks/blackwell_history.json) record two DeepSeek-R1-Distill-Llama-8B chats at **T = 179/256**. Each used one FlashProve 2 batch and one 964-byte HiddenZK proof. The Mac client verified both chats. These are historical aggregates from a research build. Proof verification at this temperature is separate from applying a decision threshold. The stock single-reply rule only judges inexact replies at T = 0 or 1. The downloadable replay covers a separate **T = 0** H800 study.
+
+| Turns | Hidden reasoning tokens | Guest instructions | HiddenZK proving (wall s) | Mac verification (s) |
+|---:|---:|---:|---:|---:|
+| 16 | 5,176 | 18,384,338 | 287.5 | 24.2 |
+| 32 | 8,423 | 32,858,599 | 282.6 | 54.0 |
+
+Each row is a single run. The instruction count covers the whole guest. Proving time covers HiddenZK alone. On the longer trace, FlashProve 2 also waited 1,078.09 seconds for locks. The prover and vLLM could not fit on that GPU together.
+
+**What LinearSplit saves.** Across 13,599 sampled reasoning tokens, the [guest](../hidden-zk/core/src/check.rs) needs 13,599 [noise compressions](../hidden-zk/core/src/noise.rs). Scanning a 128,256-entry vocabulary inside the guest at those same positions would require 13,599 × 8,016 = 109,009,584. These are operation counts for the noise term. The client still scans the vocabulary. The [layout comparison](#prefix-sharing-and-the-historical-experiments) measures prefix sharing.
+
+To measure elapsed savings, run both guest implementations on identical signed tokens, seeds and verifier inputs with the same hardware and build settings. Check that the scores agree and both proofs verify with their respective keys. Report guest instructions, GPU time, CPU wrapping, client time and wall time separately, including failed runs. No full-scan timing is available here.
+
+## Adversarial and fault tests
+
+All [60 toy-model cases](../benchmarks/adversarial_matrix.json) behaved as expected with access to the provider’s signing key. The 54 refusals include **49** client audit rejections and **five** cases tested directly at the guest or proof verifier. For example, moving a token from private reasoning into the visible reply preserved the tape but failed the client’s boundary check.
+
+The remaining **six** cases deliberately supplied two truncated proofs, two missing proofs, an unpinned profile and an unlisted signing key. Each returned `FAULT_OR_UNSETTLED`. The client withholds acceptance without inferring fraud from incomplete evidence. No false claim passed.
+
+Native Rust and WASM each rejected one mutation at each of 964 proof bytes and 32 public-value bytes, for **1,992 checks across 996 positions**. This tests the protocol and implementations under a toy key. The [historical controls](#prefix-sharing-and-the-historical-experiments) used separate research keys.
+
+## Short answers after long reasoning
+
+In the H800 study, the [single-reply rule](ENGINEERING.md#a-worked-example-from-the-8b-study) accepted 29 of 40 replies from altered configurations. All ten 4-bit grades were weaker than their paired BF16 grades. At those lengths grade 5 qualified by equality. Eight received grade 5, one grade 4 and one grade 6.
+
+The [float32 proxy study](../benchmarks/score_t07.json) asks how a short answer affects a group score. At T = 179/256, adding 960 original reasoning tokens to 47 examples with 3B endings reduced the pooled price from 28.0 to 5.58, below 7.75. The separate far-token check still rejected those groups. With all reasoning included in a different sample, 98.4% of resampled groups passed for both BF16 and NF4 endings. The endings alone were too short for the 64-token average length requirement.
+
+The proxy uses extended temperature thresholds and generates no proofs. Its separate T = 1 result of zero passes in eight NF4 groups of 30 changes the quantizer, decoding and decision rule relative to the H800 study. It cannot establish how grouping alone would affect those W4A16 replies.
 
 ## Deployment choices
 
@@ -123,7 +154,9 @@ Use the integer fields for arithmetic. In historical H800 exports, `mean_gap_nat
 
 ## Reproduce the checks
 
-From the repository root, use Python 3, Lean 4.34 via elan, and Node 22.12+. The [replay guide](../demo/README.md) lists the additional files needed for the 8B checks.
+The [CI workflow](../.github/workflows/ci.yml) runs CPU checks on pull requests and pushes to main. It regenerates the paper tables and checks for drift. GPU proving and the large replay archive are separate.
+
+From the repository root, use Python 3.11+, Lean 4.34 via elan, and Node 22.12+. The [replay guide](../demo/README.md) lists the additional files needed for the 8B checks.
 
 ```sh
 python3 -B lean/audit.py
@@ -144,6 +177,8 @@ python3 -m pip install -e 'client[prompt,fast,test]' -e 'gateway[test]' openai
 (cd gateway && python3 -m pytest tests)
 (cd hidden-zk/tests && cargo test --release --locked)
 (cd hidden-zk/nested && cargo test --release --locked)
+(cd hidden-zk/verifier && cargo test --release --locked && cargo build --release --locked)
+node --test hidden-zk/tests/wasm.mjs
 ```
 
 Client integration tests need external binaries via `FL2SERVE_VERIFIER` and `FL2SERVE_FL2HZ`, a matching FlashProve 2 checkout via `FL2SERVE_FL2` and a [prepared fixture](../client/tests/test_real_tools.py) via `FL2SERVE_REAL_AUDIT`. Some gateway tests need the R1 tokenizer via `FL2SERVE_MODEL`. Check the skip summary.

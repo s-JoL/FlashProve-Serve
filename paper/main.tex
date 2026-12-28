@@ -49,11 +49,13 @@
 \maketitle
 
 \begin{abstract}
-FlashProve-Serve lets a customer select a past reply signed by a vLLM gateway and verify a bound on its deviation from an agreed model, including private reasoning.
+FlashProve-Serve lets customers audit a reply after delivery. A vLLM gateway signs the stream. The customer later verifies FlashProve~2's deviation bound for the entire reply without seeing the system prompt or private reasoning.
 
-I split FlashProve~2's final check between the client and a zero-knowledge proof. For a vocabulary of 128,256 tokens, moving the public scan to the client reduces the sampling-noise work inside the zkVM from 8,016 BLAKE2b compressions to one per hidden sampled token. I formalize the split and a correction for partially shared chat prefixes in Lean~4.
+LinearSplit moves the public vocabulary scan to the client. With a vocabulary of 128,256, this reduces the noise calculation inside the zkVM from 8,016 BLAKE2b compressions to one per hidden sampled token. I formalize the split and partial chat prefix sharing in Lean~4.
 
-I tested DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. In a 50-reply greedy study against the 8B reference, offline CPU verification averaged \factMacVerifyS{} seconds per reply. Proving ten averaged \factMeanRoundProveMin{} minutes. Of 40 replies from altered configurations, 29 met the single-reply rule. All ten 4-bit replies received weaker grades than their BF16 counterparts, yet nine met the limit.
+The client verified all 48 turns in two sampled 8B chats. In a separate greedy study of five deployments, the client verified all 50 scores against DeepSeek-R1-Distill-Llama-8B. Proving ten replies averaged \factMeanRoundProveMin{} minutes. Offline CPU verification averaged \factMacVerifyS{} seconds per reply.
+
+All ten 4-bit replies received weaker grades than their BF16 counterparts. FlashProve~2's single-reply rule accepted nine. The grades revealed a shift across all ten tasks that the binary decision largely missed.
 \end{abstract}
 
 \section{Introduction}
@@ -307,7 +309,7 @@ The \factTotalProved{} sets of audit evidence from the H800 study used the Pytho
     Sampled chats (\S\ref{sec:history}) & RTX PRO 6000 Blackwell, ECC off & Historical aggregates, separate research build & \texttt{blackwell\_history.json} \\
     HiddenZK Microbench (\S\ref{sec:eval-hz}) & 1$\times$ RTX PRO 6000 Blackwell 96GB + 22 CPUs; M1 client & Synthetic FlashProve~2-shaped inputs, 48--16K tok, 8--100 batch & \texttt{hidden\_zk\_gpu\_bench.json} \\
     Online Gateway Sweep (\S\ref{sec:eval-gw}) & 1$\times$ RTX PRO 6000 Blackwell 96GB & 6,272 ABBA reqs, 256-tok cap, no proving inline & \texttt{gateway\_live\_bench.json} \\
-    Protocol Attack Suite (\S\ref{sec:eval-adv}) & Apple M1 + Linux x86\_64 & 60 toy-model attacks + 996$\times$2 byte flips & \texttt{adversarial\_matrix.json} \\
+    Protocol Attack Suite (\S\ref{sec:eval-adv}) & Apple M1 + Linux x86\_64 & 60 toy cases + 996$\times$2 byte checks & \texttt{adversarial\_matrix.json} \\
     $T=179/256$ Floor \& Dilution (\S\ref{sec:eval-t07}) & 1$\times$ RTX PRO 6000 Blackwell 96GB & 240 whole replies/server, separate tail subsets & \texttt{score\_t07.json} \\
     Fleet Sampling Model (\S\ref{sec:eval-fleet}) & Derived (no live fleet measured) & Published FlashProve~2 H100 rates + measured HiddenZK/GW & \texttt{fleet\_cost.json} \\
     \bottomrule
@@ -355,7 +357,7 @@ Of 40 negative controls, count and visible-stream edits gave \factNegRejected{} 
 
 \subsection{Multi-Turn Prefix Sharing}
 \label{sec:history}
-A separate study on December 24 ran two document chats on DeepSeek-R1-Distill-Llama-8B at $T=179/256$. Each chat used a pinned profile, one FlashProve~2 batch and one 964-byte HiddenZK proof. The Mac client verified the two chats in 24.2 and 54.0\,s, covering all 48 turns. In the 32-turn chat, 59,483 tokens count repeated history across requests. The longest turn had 2,963 tokens. Turn 29 exhausted its 1,000-token budget in hidden reasoning. Its proof verified and the customer received no visible text.
+On December 24 I ran two DeepSeek-R1-Distill-Llama-8B chats at $T=179/256$. Each used a pinned profile, one FlashProve~2 batch and one 964-byte HiddenZK proof. The Mac client verified 16 turns in 24.2\,s and 32 in 54.0\,s. The longer chat counted 59,483 tokens with repeated history, at most 2,963 per turn. Turn 29 used all 1,000 tokens for private reasoning and verified with no visible answer.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -364,11 +366,13 @@ A separate study on December 24 ran two document chats on DeepSeek-R1-Distill-Ll
 \label{tab:history}
 \end{table}
 
-I re-proved the recorded tokens separately for the timing comparison (Table~\ref{tab:history}). Both layouts used the patched engine. The 32-turn tree saved three batches. For 16 turns, loading and trial batches reversed the warm-time advantage. These are individual traces, with no throughput claim against upstream FlashProve~2. In the service run the 32-turn HiddenZK proof alone took 282.6 seconds, and the FlashProve~2 process waited 1,078.09 seconds for locks. Faster batch proving leaves substantial end-to-end costs.
+The \factSampledHidden{} hidden reasoning tokens require one in-guest noise compression each. A full scan at those positions would require \factFullScanBlocks{} for a vocabulary of 128,256. Only the split was timed.
 
-In a live test the client chose five of 100 requests. After failures and a repeat challenge, the five were ready 814\,s from the first challenge. On this card vLLM and the prover could not co-reside. In four other windows I rechecked 400 receipts. All nine selected proofs verified, six with nonblank natural endings. Across those windows, 66, 100, 59 and 70 of 100 replies met that criterion. Budgets and workloads varied (\texttt{retrospective.json}).
+Table~\ref{tab:history} instead compares two layouts on the same tokens and patched engine. The 32-turn tree saved three batches. At 16 turns, startup reversed the warm advantage. In the 32-turn service trace, HiddenZK took 282.6\,s and FlashProve~2 waited 1,078.09\,s for locks. The GPU could not hold vLLM and the prover together.
 
-A separate control suite accepted 16 valid cases and rejected 64 modified claims, including altered ancestors, incorrect sharing lengths and cross-chat substitutions. The client pinned keys separately for these older records. The public artifact includes aggregate reports and the Lean specification. I include the nested guest source and native statement tests. The complete proving site and original chat bundles are outside the replay.
+In a live test the client selected five of 100 requests. After failures and a repeat challenge, all five were ready 814\,s after the first challenge. Four other windows of 100 receipts yielded 66, 100, 59 and 70 nonblank, naturally finished replies under different workloads and budgets. All nine selected proofs verified, six for such replies (\texttt{retrospective.json}).
+
+Separate tests with independently pinned keys for older receipts accepted 16 controls and rejected 64 altered claims about ancestors, sharing lengths and chat membership. The public artifact includes aggregates, the Lean specification, nested guest source and native tests. It omits the proving site and original chat bundles.
 
 \subsection{HiddenZK Scaling and Batch Amortization}
 \label{sec:eval-hz}
@@ -409,9 +413,9 @@ At concurrency 64 the gateway retained \textbf{\factGwRetainPct\%} of generated-
 \subsection{Adversarial Protocol Testing}
 \label{sec:eval-adv}
 
-Unlike integrity checks against an outside tamperer, the toy-model protocol harness (\texttt{adversarial\_matrix.json}) models an adversary holding the provider's signing key and secrets across \textbf{\factAdvTotal{} attacks}: boundary shifts (6, including 2 where 48/0$\to$47/1 passes the guest and is caught strictly by client boundary checks), count edits (7), forbidden-token injections (5), hidden-content/commitment edits (8), forged public coins/weights/rows/seeds/temperatures (17), cross-batch/digest-index/fake-guest attacks (11), and missing/truncated/unpinned-key faults (6).
-Result: \textbf{\factAdvRejected{} \texttt{REJECTED}, \factAdvUnsettled{} \texttt{FAULT\_OR\_UNSETTLED}, 0 accepted}.
-Flipping every byte of the 964-byte proof and 32-byte public values (\factBytePositions{} positions checked by both native Rust and WASM = \textbf{\factByteFlips{} checks}) achieved 100\% rejection.
+The tester held the provider's signing key. All \factAdvTotal{} toy cases behaved as expected (\texttt{adversarial\_matrix.json}). The guest, verifiers and client together rejected \factAdvRejected{} altered claims. Twice, exposing the last thought token preserved the tape and passed the guest, but the client caught the boundary change. Missing or truncated proofs and unpinned profiles or keys produced \factAdvUnsettled{} expected \texttt{FAULT\_OR\_UNSETTLED} verdicts. No false claim passed.
+
+Rust and WASM each rejected a change at every byte of the 964-byte proof and 32-byte public values (\factBytePositions{} positions, \factByteFlips{} checks).
 
 \subsection{Whole-Reply Dilution and Token-Level Disagreements}
 \label{sec:eval-t07}

@@ -8,7 +8,7 @@ FlashProve-Serve studies verifiable inference as infrastructure for LLM APIs. A 
 
 The [public replay](../demo/README.md) includes 30 full records from the five-configuration study. The [evidence guide](../docs/EVIDENCE.md) separates those records from the other experiments. The [earlier FlashProve-Next paper](https://arxiv.org/abs/2611.33741v2) sampled parts of an execution trace. This paper checks the complete scored reply selected by the customer.
 
-The current author revision clarifies the cost of the private sampling check and the difference between a certified grade and the audit decision. The [v2.0.4 PDF](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve.pdf) preserves the original text. Both use the same study and proof records.
+The current author revision separates verified scores from single-reply decisions and derives the sampling-noise work from two recorded 8B chats. It also distinguishes rejected claims from expected evidence faults. The [v2.0.4 PDF](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve.pdf) preserves the original text. Both use the same study and proof records.
 
 The manuscript, bibliography, tables and figures are included. To rebuild the PDF from this directory with Tectonic, run `tectonic -X compile main.tex`. No inference or proving run is required.
 

@@ -27,7 +27,7 @@ In this run ten requests shared a 964-byte PLONK proof of the private terms alon
 
 ## What changed on the smaller-model route
 
-The log names R1-Distill-Qwen-1.5B without a checkpoint revision. The proxy re-encodes the decoded output with the 8B tokenizer and filters special tokens. I did not run the original through the same conversion, so these differences cover the entire route.
+The smaller-model route included an extra token conversion. These results compare complete service paths. See the [proxy steps and controls](EVIDENCE.md#what-the-recorded-results-can-establish).
 
 ### T07. A clamp that passes its tests
 
@@ -77,9 +77,11 @@ A fresh uniform mask hides the private sum in the isolated scalar equation. The 
 
 ## What I checked in the implementation
 
-Move one token from hidden to visible and the full sequence stays the same while the bill changes. The guest checks forbidden tokens inside private spans. The client checks terminators, stop tokens and the generation budget. Five counts follow from the tape. Physical KV cache hits remain a signed claim. On a small test model I ran 60 cases with the provider’s signing key. The client rejected 54 and left six unresolved.
+Move one token from hidden to visible and the full sequence stays the same while the bill changes. The guest checks forbidden tokens inside private spans. The client checks terminators, stop tokens and the generation budget. Five counts follow from the tape. Physical KV cache hits remain a signed claim.
 
-The SP1 v6.10.0 PLONK wrapper omitted `WithStatisticalZeroKnowledge()`. The tested gnark fork already blinds L, R, O and Z. My [wrapper patch](../hidden-zk/prover/patches/gnark_stat_zk.patch) adds statistical blinding to the quotient H. Both builds verified and produced fresh bytes. Neither observation establishes which option ran. I have no concrete attack or public upstream issue or PR to cite.
+With the provider’s signing key, I ran [60 adversarial and fault cases](EVIDENCE.md#adversarial-and-fault-tests) on a toy model. **All 60 behaved as expected, with zero false accepts.** The checks rejected 54 altered claims. The client returned `FAULT_OR_UNSETTLED` for six cases involving missing or truncated proofs or untrusted profiles or keys. It withheld acceptance without treating missing evidence as fraud.
+
+The SP1 v6.10.0 PLONK wrapper omitted `WithStatisticalZeroKnowledge()`. The tested gnark fork already blinds L, R, O and Z. My [wrapper patch](../hidden-zk/prover/patches/gnark_stat_zk.patch) adds statistical blinding to the quotient H. In a [controlled comparison](../benchmarks/hidden_zk_zk_option.json) with scripted randomness, both proofs verified and H differed by exactly the added blinding terms.
 
 The stream carries token byte lengths and control IDs because different token sequences can decode to the same text. At concurrency 64 the gateway retained 99.5% of native generated-token throughput (3,563.3 vs. 3,582.7 tokens/s). Native vLLM also loaded the idle sampler. Only one of 1,024 gateway requests emitted a visible first token before the 256-token cap. Proving ran separately.
 
@@ -119,7 +121,9 @@ The [GPU projections](../benchmarks/fleet_cost.json) combine two H100 vLLM prefi
 | Single-turn 8K | +9.2% | +44.3% | +15.4% | +75.0% |
 | Single-turn 32K | +11.4% | +54.8% | +17.1% | +83.6% |
 
-A 30-turn Agent projection including decoding gives +61.3% GPU time at 1% coverage and +304.7% at 5%. In a separate 32-turn chat, sharing prefixes cut warm FlashProve 2 proving from 166.4 to 59.7 seconds. HiddenZK alone took another 282.6 seconds in the service trace. Reuse across separate audits is still open.
+A 30-turn Agent projection including decoding gives +61.3% GPU time at 1% coverage and +304.7% at 5%.
+
+In [two separate sampled 8B chats](EVIDENCE.md#sampled-8b-chats) at temperature 179/256, both proof layers verified across 16 and 32 turns. For the longer chat, prefix sharing cut warm FlashProve 2 proving from 166.4 to 59.7 seconds. HiddenZK alone took 282.6 seconds in the service trace. Measuring LinearSplit’s GPU savings requires a separate comparison.
 
 The proof bounds deviation from a commitment. Customers need independent evidence linking it to the advertised weights. Neither the backend’s historical identity nor answer correctness follows from that bound.
 
