@@ -137,4 +137,4 @@ node demo/verify.mjs
 python3 demo/replay.py
 ```
 
-I’m interested in research engineering roles and collaborations on verifiable serving. [Contact me](mailto:sl12160010@gmail.com).
+I’m looking for LLM research or research engineering roles across pre-training, post-training, agents, safety and verifiable inference. I’m also open to collaborations on verifiable serving. [Contact me](mailto:sl12160010@gmail.com).
