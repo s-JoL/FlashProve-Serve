@@ -58,3 +58,9 @@ that score with the visible tokens, so a long hidden part can cover for a short 
 
 **Tests.** `python -m pytest tests` runs against a tiny provider with stand-ins for both verifiers. `tests/test_real_tools.py` runs the real
 ones if `FL2SERVE_VERIFIER`, `FL2SERVE_FL2`, `FL2SERVE_FL2HZ` and `FL2SERVE_REAL_AUDIT` are set. The last line counts both kinds.
+
+### Reading invoice results
+
+Use `match_status` on the invoice and each finding. `RECEIPT_MATCHED` means the counts match the signed receipt. `PROOF_VERIFIED` also requires a recorded successful audit. `MIXED` means the invoice contains both kinds of matches. A rejection or unresolved row takes precedence over successful matches. The existing `verdict` and exit code describe reconciliation only.
+
+The CLI reads local audit reports. The Python caller supplies the verified request IDs in `proved`. Neither path reruns a proof when comparing invoices. Cache hits remain signed claims even for proved rows. Retain challenge history to track outstanding audits.

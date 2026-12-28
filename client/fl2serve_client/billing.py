@@ -7,6 +7,7 @@ import io
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,12 @@ from .verdict import Verdict
 from .wire import parse_json
 
 NUMBER = re.compile(r"0|[1-9][0-9]{0,15}")
+
+
+class MatchStatus(StrEnum):
+    RECEIPT_MATCHED = "RECEIPT_MATCHED"
+    PROOF_VERIFIED = "PROOF_VERIFIED"
+    MIXED = "MIXED"
 
 
 @dataclass(frozen=True)
@@ -32,8 +39,15 @@ class Finding:
     differences: dict[str, Any] = field(default_factory=dict)
     evidence: str = "receipt"  # or "proof", if an audit of this request was verified
 
+    @property
+    def match_status(self) -> str:
+        if self.verdict != Verdict.VERIFIED:
+            return str(self.verdict)
+        return str(MatchStatus.PROOF_VERIFIED if self.evidence == "proof" else MatchStatus.RECEIPT_MATCHED)
+
     def as_dict(self) -> dict[str, Any]:
         result: dict[str, Any] = {"req_id": self.req_id, "verdict": str(self.verdict), "evidence": self.evidence}
+        result["match_status"] = self.match_status
         if self.reason:
             result["reason"] = self.reason
         if self.differences:
@@ -95,9 +109,13 @@ def reconcile(rows: Sequence[Row], receipts: Mapping[str, Mapping[str, int]], pr
     overall = next((x for x in (Verdict.REJECTED, Verdict.FAULT_OR_UNSETTLED) if x in verdicts), Verdict.VERIFIED)
     if not findings:
         overall = Verdict.FAULT_OR_UNSETTLED
+    status = str(overall)
+    if overall == Verdict.VERIFIED:
+        matches = {finding.match_status for finding in findings}
+        status = matches.pop() if len(matches) == 1 else str(MatchStatus.MIXED)
     total = lambda source: {name: sum(counts[name] for counts in source) for name in USAGE}
     return {
-        "verdict": str(overall), "requests": len(receipts), "rows": len(rows),
+        "verdict": str(overall), "match_status": status, "requests": len(receipts), "rows": len(rows),
         "billed": total([row.counts for row in rows]), "signed": total(receipts.values()),
         "claimed_only": ["cached"], "findings": [finding.as_dict() for finding in findings],
     }

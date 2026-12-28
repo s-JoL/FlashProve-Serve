@@ -28,6 +28,17 @@ def test_bill_that_agrees():
     result = reconcile(invoice(("a" * 32, A), ("chatcmpl-" + "b" * 32, B)), RECEIPTS, proved=["a" * 32])
     assert result["verdict"] == "VERIFIED" and result["billed"] == result["signed"] and result["claimed_only"] == ["cached"]
     assert [x["evidence"] for x in result["findings"]] == ["proof", "receipt"]
+    assert result["match_status"] == "MIXED"
+    assert [x["match_status"] for x in result["findings"]] == ["PROOF_VERIFIED", "RECEIPT_MATCHED"]
+
+
+def test_match_status_requires_proof_for_every_row():
+    rows = invoice(*RECEIPTS.items())
+    assert reconcile(rows, RECEIPTS)["match_status"] == "RECEIPT_MATCHED"
+    result = reconcile(rows, RECEIPTS, proved=list(RECEIPTS))
+    assert result["match_status"] == "PROOF_VERIFIED" and result["claimed_only"] == ["cached"]
+    assert reconcile([], {})["match_status"] == "FAULT_OR_UNSETTLED"
+    assert reconcile(rows[:1], RECEIPTS, proved=list(RECEIPTS))["match_status"] == "FAULT_OR_UNSETTLED"
 
 
 @pytest.mark.parametrize("change, reason", [
@@ -39,6 +50,7 @@ def test_bill_that_agrees():
 def test_one_field_that_differs(change, reason):
     result = reconcile(invoice(("a" * 32, A | change), ("b" * 32, B)), RECEIPTS)
     assert result["verdict"] == "REJECTED"
+    assert result["match_status"] == result["findings"][0]["match_status"] == "REJECTED"
     assert verdicts(result) == [("a", "REJECTED", reason), ("b", "VERIFIED", None)]
     assert result["findings"][0]["differences"] == {name: {"billed": value, "signed": A[name]} for name, value in change.items()}
 

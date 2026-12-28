@@ -193,6 +193,7 @@ def bill(args: argparse.Namespace) -> tuple[dict[str, Any], Verdict]:
     if others:  # A row for one of these stands above as row_without_record.
         result["records_without_a_good_receipt"] = others
         result["verdict"] = str(worst([result["verdict"], Verdict.FAULT_OR_UNSETTLED]))
+        result["match_status"] = result["verdict"]
     return result, Verdict(result["verdict"])
 
 

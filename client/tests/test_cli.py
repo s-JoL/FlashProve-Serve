@@ -56,6 +56,7 @@ def test_the_whole_way(shell):
     assert code == 0 and said["requests"][audited]["verdict"] == "VERIFIED"
 
     code, said = run("bill", *w.common, invoice(w.root / "bill.csv", usages))
+    assert said["match_status"] == "MIXED"
     assert code == 0 and {x["req_id"]: x["evidence"] for x in said["findings"]} == {audited: "proof", other: "receipt"}
     code, said = run("bill", *w.common, invoice(w.root / "short.csv", usages, lambda rows: rows[1:]))
     assert code == 2 and said["verdict"] == "FAULT_OR_UNSETTLED"
