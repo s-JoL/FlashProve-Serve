@@ -49,17 +49,19 @@
 \maketitle
 
 \begin{abstract}
-FlashProve-Serve lets a customer audit a streamed LLM reply after the provider changes its deployment. The customer pins a model profile, keeps a signed delivery from a vLLM gateway and later chooses which requests the provider must prove. The same client protocol works across models with different tokenizers, computations and keys.
+FlashProve-Serve lets a customer select a past reply signed by a vLLM gateway and verify a bound on its deviation from an agreed model, including private reasoning.
 
-I split the final check in FlashProve~2 between a client that scans the vocabulary and a zero-knowledge proof covering private prompts and reasoning. I derive a correction for partially shared conversation prefixes and formalize both identities in Lean~4. I tested DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. Across 50 deliveries in five serving configurations evaluated against the same 8B reference, CPU verification averaged \factMacVerifyS{} seconds per reply. Proving ten took \factMeanRoundProveMin{} minutes on average, with a shared 964-byte private proof in addition to five batch proofs. Of 40 replies from altered configurations, 29 still met the single-reply rule. In a 32-turn chat, prefix sharing reduced warm FlashProve~2 proving time from 166.4 to 59.7 seconds.
+I split FlashProve~2's final check between the client and a zero-knowledge proof. For a vocabulary of 128,256 tokens, moving the public scan to the client reduces the sampling-noise work inside the zkVM from 8,016 BLAKE2b compressions to one per hidden sampled token. I formalize the split and a correction for partially shared chat prefixes in Lean~4.
+
+I tested DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. In a 50-reply greedy study against the 8B reference, offline CPU verification averaged \factMacVerifyS{} seconds per reply. Proving ten averaged \factMeanRoundProveMin{} minutes. Of 40 replies from altered configurations, 29 met the single-reply rule. All ten 4-bit replies received weaker grades than their BF16 counterparts, yet nine met the limit.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-In the version-sorting task (T06), the 4-bit deployment returned 636 tokens. The customer saw 64, including controls. The other 572 were private reasoning. The original BF16 and 4-bit deployments produced the same Python function and both passed the tests. Only the original reply met the audit limit. How can a customer verify that result without reading the hidden tokens?
+On the version-sorting task (T06), BF16 and 4-bit deployments returned the same Python function. Both passed its tests. Only the BF16 reply met the audit limit. How can a customer check that result when 572 of the 636 tokens in the 4-bit reply are private?
 
-The customer needs evidence tied to the original delivery. A rerun may reach a different checkpoint, quantizer or route. The vLLM~\citep{vllm} gateway signs each stream against a pinned profile. The customer can later request a proof of the whole score, including the private spans that also affect billing~\citep{coin,invisiblebills,palace,tokeninflation}.
+A rerun may reach a different checkpoint, quantizer or route. The vLLM~\citep{vllm} gateway signs each stream against a pinned profile. The customer can later request a proof of the whole score, including the private spans that also affect billing~\citep{coin,invisiblebills,palace,tokeninflation}.
 
 Anthropic's FlashProve~2~\citep{flashprove2,flashprove2post} already supplies GPU inference proving, interactive serving (\texttt{run/service.py}), commit-reveal seeds, and single-reply and group decision rules built on DiFR~\citep{difr}. However, while FlashProve~2 accepts commitments for other requests in a batch, its client-side final check still requires the complete plaintext token sequence of the request being audited. The core gap is auditing a past delivery chosen after the fact when parts of that very request remain private (Table~\ref{tab:gaps}).
 
@@ -463,7 +465,7 @@ I assume full slots, published multi-GPU H100 rates, equal HiddenZK GPU speed ac
 
 \subsection{Open research questions}
 \begin{enumerate}
-  \item \textbf{Calibrating short spans.} A prototype re-proved four intervals per synthetic call (whole, reasoning, suffix and body). One call had $G=1612$ overall and $G=0$ on the body. All eight native interval results matched across macOS and Linux (\texttt{retrospective.json}). A single proof with calibrated short-span decisions remains open.
+  \item \textbf{Calibrating short spans.} A prototype re-proved four intervals per synthetic call (whole, reasoning, suffix and body). One call had $G=1612$ overall and $G=0$ on the body. All eight native interval results matched across macOS and Linux (\texttt{retrospective.json}). Can one proof give a calibrated bound for a short visible answer even after thousands of private tokens?
   \item \textbf{Incremental / KV-Committed Prefix Proving.} The chat layout shares rows within one batch (\S\ref{sec:chat}). Reusing authenticated state across separate audit rounds remains open. The fleet projection does not measure savings from nesting.
 \end{enumerate}
 
@@ -487,7 +489,7 @@ Studies of hidden reasoning and opaque API metering~\citep{invisiblebills,palace
 
 \section{Conclusion}
 
-A customer can keep a signed reply, select it later and verify a whole-reply bound even when the provider withholds the reasoning. The 29 altered replies that met the rule illustrate its limits. An open deployment question is how quickly an independent provider can settle audits under concurrent serving load.
+Customers can verify a signed reply later while its reasoning stays private. The only over-limit 4-bit reply passed its programming tests. The only 4-bit program that failed received an in-limit bound. A short visible answer can carry most of the consequences and little of the score. Measuring audit latency under concurrent load also remains open.
 
 \begingroup
 \footnotesize
