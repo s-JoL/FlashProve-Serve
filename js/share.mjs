@@ -3,6 +3,7 @@ for (const button of document.querySelectorAll('[data-copy-page]')) {
   const label = button.textContent;
   let timer;
   button.onclick = async () => {
+    if (target.pathname === location.pathname) target.hash = location.hash;
     try {
       await navigator.clipboard.writeText(target.href);
       button.textContent = 'Link copied';

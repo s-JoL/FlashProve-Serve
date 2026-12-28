@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/service.png">
 <meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/service.png">
 </head><body class="essay">
-<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html" aria-current="page">中文</a></nav></header><article><p class="lang-note">本页为中文版。顶部的系统介绍、审计演示、技术说明和论文均为英文。 <a href="en.html" lang="en">Read in English</a></p><h1 id="_1">你付费购买的模型，真的按约定提供了服务吗？</h1>
+<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="research.html">Author</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html" aria-current="page">中文</a></nav></header><article><p class="lang-note">本页为中文版。顶部的系统介绍、审计演示、技术说明和论文均为英文。 <a href="en.html" lang="en">Read in English</a></p><h1 id="_1">你付费购买的模型，真的按约定提供了服务吗？</h1>
 <p>我让自己的 API 写了两次版本号排序函数。两次返回的 Python 代码一字不差，单测也都通过了。拿同一个 8B 模型做参照，核验整条回复，只有一条达标。另一道题恰好反过来，程序有 bug，回复却达标了。</p>
 <p>这两道题都可以<a href="compare.html#Q06">在浏览器里复验</a>。我做 <a href="index.html">FlashProve-Serve</a>，是想让客户拿着当时收到的回复，事后也能查。前提是服务商在请求发生时就接入协议，为交付签名。</p>
 <h2 id="_2">同一轮实验里的两道题</h2>
@@ -147,5 +147,5 @@ print(log)                 # 再看看原始记录
 node demo/verify.mjs
 python3 demo/replay.py
 </code></pre>
-<p>如果你也在研究推理服务和验证系统，欢迎<a href="mailto:sl12160010@gmail.com">联系我交流或合作</a>。</p></article><footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
+<p>如果你也在研究推理服务和验证系统，欢迎<a href="mailto:sl12160010@gmail.com">联系我交流或合作</a>。</p></article><footer class="fp-foot"><a href="research.html">Liang Song</a><a href="mailto:sl12160010@gmail.com">Email ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
 </body></html>

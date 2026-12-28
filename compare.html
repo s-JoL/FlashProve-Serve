@@ -149,13 +149,13 @@ footer{padding-top:24px}details{margin-top:14px}
 <meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/experiment.png">
 </head>
 <body>
-<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html" aria-current="page">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav><button data-copy-page="compare.html">Copy experiment link</button></header>
+<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html" aria-current="page">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="research.html">Author</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav><button data-copy-page="compare.html">Copy experiment link</button></header>
 <main>
 
 <header class="intro">
 <div class="kicker">Customer audit · 10 coding tasks · Greedy decoding</div>
 <h1>What changes when an API switches models?</h1>
-<p class="lead">I tried two ways to downgrade my own API. How often did the reply exceed the original model’s audit limit?</p>
+<p class="lead">Your API still names the same model. What can you check? In this controlled experiment, the provider changed the route or weight precision.</p>
 <div id="totals" aria-label="Recorded results across the same ten tasks"></div>
 <p><strong>The one 4-bit reply over the limit contained exactly the same Python as the original.</strong> Both passed the tests. Their explanations and hidden reasoning lengths differed.</p>
 <div id="swap">
@@ -200,7 +200,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <p>For a 128,256-token vocabulary, the sampling noise calculation inside the private proof drops from <strong>8,016 BLAKE2b compressions to one</strong> per hidden reasoning token compared with doing the full scan inside it. The CPU still performs the scan. This is an operation count, not a latency measurement. The example above uses no sampling noise.</p>
 <p>In this replay the provider’s extra PLONK proof is 964 bytes shared across ten requests. The FlashProve 2 batch proof and setup files are separate. <!-- split-links --></p>
 </details>
-<p class="jump"><a href="#Q06">Compare the signed replies ↓</a> &nbsp; <a href="#bug">Replay the bug</a> &nbsp; <a href="#study">See all 29 tasks</a></p>
+<p class="jump"><a href="#Q06">Compare the signed replies ↓</a> &nbsp; <a href="outage.html">Replay the bug</a> &nbsp; <a href="#study">See all 29 tasks</a></p>
 </section>
 <section id="proof">
 <div class="row"><label class="kicker" for="task">01 / Compare against the original</label>
@@ -277,5 +277,5 @@ footer{padding-top:24px}details{margin-top:14px}
 <script type="module" src="js/share.mjs"></script>
 <script type="module" src="js/incident.mjs"></script>
 <script type="module" src="js/replay.mjs"></script>
-<footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
+<footer class="fp-foot"><a href="research.html">Liang Song</a><a href="mailto:sl12160010@gmail.com">Email ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
 </body></html>

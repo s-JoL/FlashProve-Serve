@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liang Song · Inference systems and verifiable AI</title>
+<meta name="description" content="Independent research on auditing LLM APIs, private reasoning and numerical alignment. Selected results, source code and open questions.">
+<link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/research.html">
+<meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/research.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Liang Song · Inference systems and verifiable AI">
+<meta name="twitter:title" content="Liang Song · Inference systems and verifiable AI">
+<meta property="og:description" content="Independent research on auditing LLM APIs, private reasoning and numerical alignment. Selected results, source code and open questions.">
+<meta name="twitter:description" content="Independent research on auditing LLM APIs, private reasoning and numerical alignment. Selected results, source code and open questions.">
+<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/service.png">
+<meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/service.png">
+</head>
+<body class="home profile">
+<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="research.html">Author</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav></header>
+<main>
+<div class="bio">
+<p class="eyebrow">Independent researcher · Inference systems</p>
+<h1>Liang Song</h1>
+<p class="pitch">I study what a customer can verify about an LLM reply after the API has already delivered it.</p>
+<p>I’m looking for research engineering roles in inference systems and verifiable AI. I’d also like to work with serving teams willing to test customer-selected audits under real traffic.</p>
+<div class="actions"><a class="cta" href="mailto:sl12160010@gmail.com">sl12160010@gmail.com ↗</a><a href="https://github.com/s-JoL">GitHub ↗</a><a href="paper.pdf">Latest paper ↗</a></div>
+</div>
+<section>
+<p class="eyebrow">Selected work / FlashProve-Serve</p>
+<h2>From a signed reply to a local check</h2>
+<p class="explain">FlashProve 2 provides the inference prover and the scoring rule. I built a vLLM gateway, a customer client and a way to verify the score when the customer cannot read every token. You can <a href="outage.html">replay a model switch</a> or <a href="remove.html">remove a private proof</a> in your browser.</p>
+<div class="findings">
+<div><h3>Verification with private reasoning</h3><p>I split the final equation so a CPU can scan the vocabulary even at hidden positions. With 128,256 entries, the noise term inside the zkVM takes one BLAKE2b compression per hidden sampled token, down from 8,016 for an in-guest scan. The CPU still does the scan.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/hidden-zk/core/src/check.rs">Read the Rust check ↗</a></div>
+<div><h3>Numerical alignment on GPU</h3><p>On Qwen3-4B, correcting how the GPU grouped neurons by scale reduced top-token disagreement with float32 from 23.27% to 0.5661% across the same 24,552 positions. Two live requests verified in this separate study.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#model-adaptation">Inspect the measurements ↗</a></div>
+<div><h3>Reusing conversation history</h3><p>I derived a correction for partially shared prompt rows and formalized it in Lean. Warm FlashProve 2 proving fell from 166.4 to 59.7 seconds on a 32-turn trace. That excludes serving and HiddenZK. Startup costs reversed the gain on a 16-turn trace.</p><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/lean/FlashProveServe/NestedSplitEquivalence.lean">Read the Lean proof ↗</a></div>
+<div><h3>Where the audit falls short</h3><p>Across ten greedy coding tasks, all ten 4-bit replies received weaker grades. Nine met the single-reply rule, including a program that duplicated a user. I published 30 full records from the 50-delivery experiment for offline verification.</p><a href="compare.html#Q08">Reproduce the counterexample →</a></div>
+</div>
+</section>
+<section><h2>Two questions I’m working on</h2>
+<p class="pitch">Can a long private trace hide a bad final answer?</p>
+<p class="explain">I want to measure the guarantee on the short piece of code a customer actually runs, with thresholds calibrated for its length.</p>
+<p class="pitch">Can separate audits reuse verified history?</p>
+<p class="explain">Sharing prefixes inside a batch helps. Reusing authenticated state across audit rounds could make long-running agents cheaper to check.</p>
+<div class="actions"><a href="mailto:sl12160010@gmail.com">Discuss a research role or collaboration →</a></div></section>
+<section><h2>Papers and code</h2>
+<p><a href="paper.pdf">FlashProve-Serve · Bringing Verifiable Inference to Real-World LLM APIs</a><br>Signed delivery, private reasoning and whole-reply bounds. <a href="https://github.com/s-JoL/FlashProve-Serve">Code and data ↗</a></p>
+<p><a href="https://arxiv.org/abs/2611.33741v2">FlashProve-Next · Verifiable Inference for Production LLM APIs</a><br>Earlier work on sampling positions, layers and weight blocks in an execution trace.</p>
+<p><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v1.0.0/FlashProve-Serve.pdf">Where a Signed LLM Reply Differs</a><br>A separate study of token choices at a fixed prefix.</p>
+</section>
+</main>
+<footer class="fp-foot"><a href="research.html">Liang Song</a><a href="mailto:sl12160010@gmail.com">Email ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
+</body>
+</html>
