@@ -23,8 +23,8 @@ p{margin:12px 0}
 .metrics{margin-top:12px}
 .metrics>div{display:grid;gap:4px}
 .metrics b{font-weight:600;font-size:clamp(30px,5.8vw,56px);line-height:1.07;letter-spacing:-.04em}
-.metrics>div:first-child b{color:var(--mint)}
-.metrics>div:nth-child(2) b{color:var(--gold)}
+.metrics>div:first-child b{color:var(--gold)}
+.metrics>div:nth-child(2) b{color:var(--mint)}
 .track{display:grid;grid-template-columns:572fr 64fr;height:13px;gap:4px;margin:13px 0}
 .track i{background:var(--mint);border-radius:3px}
 .track i:first-child{background:repeating-linear-gradient(120deg,#69523c 0 4px,var(--gold) 4px 6px)}

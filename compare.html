@@ -9,8 +9,8 @@
 :root{--paper:#f9f8f4;--ink:#17272b;--dim:#47585c;--line:#cdd3d0;--good:#076854;--bad:#ac391c}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
 main{width:min(1040px,92%);margin:auto;padding-bottom:52px}
-.row,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-nav.old{padding:20px 0;border-bottom:1px solid var(--line);font-size:15px}
+nav,.row,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:20px 0;border-bottom:1px solid var(--line);font-size:15px}
 a{color:var(--good);text-underline-offset:4px}strong a{color:inherit}
 h1,h2{font:normal clamp(42px,6.4vw,76px)/1.04 Georgia,serif;letter-spacing:-.049em;margin:34px 0 16px}
 h2{font-size:clamp(29px,4vw,43px);margin:20px 0 12px}
@@ -40,7 +40,7 @@ pre{padding:14px;background:#f3f5f4;font-size:13px;border-radius:6px}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:9px 4px;overflow-wrap:anywhere}
 footer{padding-top:24px}details{margin-top:14px}
 @media(max-width:650px){
- body{font-size:16px}nav.old{font-size:13px;gap:6px;padding:14px 0}h1{margin-top:22px}
+ body{font-size:16px}nav{font-size:13px;gap:6px;padding:14px 0}h1{margin-top:22px}
  section{padding:19px 0}.cols{gap:12px}.box>div,.box>details{padding:13px}
  .run{font-size:14px}.out,.input code{font-size:16px}.input{gap:8px}code{font-size:13px}
  #sources .cols,#audit .cols{grid-template-columns:1fr}table{font-size:12px;table-layout:fixed}
@@ -136,6 +136,9 @@ footer{padding-top:24px}details{margin-top:14px}
 #totals strong{font-size:16px}
 @media(max-width:590px){#totals{gap:5px}#totals a{padding:9px 6px}#totals small{font-size:12px}#totals strong{font-size:13px}nav button{font-size:12px;padding:6px 8px}}
 </style>
+<link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/compare.html">
+<meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/compare.html">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="What changes when an API switches models? · FlashProve-Serve">
@@ -144,13 +147,10 @@ footer{padding-top:24px}details{margin-top:14px}
 <meta name="twitter:description" content="Ten coding tasks. Ten smaller-model replies exceeded the audit limit. Only one 4-bit reply did. Verify the signed replies yourself.">
 <meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/experiment.png">
 <meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/experiment.png">
-<meta property="og:image:alt" content="Ten greedy tasks. Replies above the limit numbered zero for the original, ten for a smaller model and one for 4-bit.">
-<meta name="twitter:image:alt" content="Ten greedy tasks. Replies above the limit numbered zero for the original, ten for a smaller model and one for 4-bit.">
-<meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/compare.html">
-<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/compare.html">
-<link rel="stylesheet" href="site.css"></head>
+</head>
 <body>
-<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html" aria-current="page">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav><button data-copy-page="compare.html">Copy experiment link</button></header><main>
+<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html" aria-current="page">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav><button data-copy-page="compare.html">Copy experiment link</button></header>
+<main>
 
 <header class="intro">
 <div class="kicker">Customer audit · 10 coding tasks · Greedy decoding</div>
@@ -167,7 +167,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <p>FlashProve-Serve lets you ask a participating API for proof about yesterday’s reply. It signs the stream at delivery. You pick a request later and verify how closely the <strong>whole reply</strong> followed the promised model’s token choices, even with reasoning kept private.</p>
 <details id="meaning"><summary>Does a high score prove which model ran?</summary>
 <p>No. The labels come from my controlled experiment. A different model can make similar choices. A valid proof certifies an upper bound on deviation. If that bound exceeds the limit, you lose the guarantee of closeness. You still don’t know what caused it.</p>
-<p>At each step we compare the delivered token with the one the reference preferred, given the same prefix. <a href="https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs#L40-L53">FlashProve 2’s rule</a> allows more total deviation for longer replies. Here the ceiling on the sum of capped gaps is <code>64 × (reply tokens + 128)</code>. No provider integration and signed record? An old chat alone won’t work.</p></details>
+<p>Each gap compares the delivered token with the reference model’s preferred token at the same prefix. <a href="https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/client/src/road/rule.rs#L40-L53">FlashProve 2’s rule</a> allows more total deviation for longer replies. Here the single-reply policy limit is <code>64 × (reply tokens + 128)</code>. No provider integration and signed record? An old chat alone won’t work.</p></details>
 </header>
 <section id="coverage" aria-labelledby="coverage-title">
 <p class="explain">Anthropic’s FlashProve 2 normally needs every token on your device. <strong>I split the check so the provider can prove the part you can’t see.</strong> <a href="remove.html">Try taking that proof away.</a></p>
@@ -198,7 +198,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <div><strong>Provider · private proof</strong><p>The secret part needs the noise for just the selected token. The provider also proves the private token counts, boundaries and membership in the FlashProve 2 batch.</p></div>
 </div>
 <p>For a 128,256-token vocabulary, the sampling noise calculation inside the private proof drops from <strong>8,016 BLAKE2b compressions to one</strong> per hidden reasoning token compared with doing the full scan inside it. The CPU still performs the scan. This is an operation count, not a latency measurement. The example above uses no sampling noise.</p>
-<p>In this replay the provider’s extra PLONK proof is 964 bytes shared across ten requests. The FlashProve 2 batch proof and setup files are separate. <a href="engineering.html">Read the code and Lean theorem →</a></p>
+<p>In this replay the provider’s extra PLONK proof is 964 bytes shared across ten requests. The FlashProve 2 batch proof and setup files are separate. <!-- split-links --></p>
 </details>
 <p class="jump"><a href="#Q06">Compare the signed replies ↓</a> &nbsp; <a href="#bug">Replay the bug</a> &nbsp; <a href="#study">See all 29 tasks</a></p>
 </section>
@@ -216,15 +216,15 @@ footer{padding-top:24px}details{margin-top:14px}
 <div class="cols" id="verified" hidden></div>
 <details><summary>What does the limit mean?</summary>
 <p>At each step, the committed 8B model sees the original prefix. How much did it prefer its top token to the token actually delivered? FlashProve 2 adds up those gaps, with a cap, across the reply including hidden reasoning. The proof certifies an upper bound, G, on that total. A larger bound gives less assurance.</p>
-<p>For these greedy replies, FlashProve 2 assigns grade 6 when the bound exceeds 64 × (reply tokens + 128). Grades 1–5 fall within that limit. Even a correct program can cross it. Grade 6 gives no useful guarantee. It does not show how large the actual gap was. A small one can miss changes. Only 1 of 10 four-bit replies crossed the line. We know what ran from our own experiment log.</p>
+<p>For these greedy replies, FlashProve 2 assigns grade 6 when the bound exceeds 64 × (reply tokens + 128). Grades 1–5 fall within that limit. Even a correct program can cross it. Grade 6 gives no useful guarantee. It does not show how large the actual gap was. A tight bound can still miss a local change. Only 1 of 10 four-bit replies crossed the line. The experiment log supplies the route labels.</p>
 </details>
 <details><summary>Inspect the prompt, complete answers and request IDs</summary><p id="question"></p><div class="cols" id="full"></div></details>
 </div>
-<p class="note" id="offline"><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-replay.zip" download>Download the replay archive (about 239 MB)</a> for both verifiers and 30 archived records. After extracting, run <code>node demo/verify.mjs</code> with Node 22.12+.</p>
+<p class="note" id="offline">Download the replay archive from the release for both verifiers and 30 archived records. After extracting, run <code>node demo/verify.mjs</code> with Node 22.12+.</p>
 <p><a href="#bug">See what broke after the switch ↓</a> &nbsp; <a href="#audit">Try editing a signed reply</a> &nbsp; <a href="blind.html">All five experiments</a></p>
 </section>
 <section id="ten">
-<div class="kicker">The same ten tasks · H800 · Greedy decoding</div>
+<div class="kicker">02 / The same ten tasks · H800 · Greedy decoding</div>
 <h2>All ten grades weakened. Only one crossed the limit.</h2>
 <p>All ten original replies earned grade 1. With 4-bit weights, one earned grade 4, eight earned grade 5 and one earned grade 6. Higher grades give weaker guarantees. Only <strong>6</strong> exceeds the single-reply limit. Pick any grade to verify the pair.</p>
 <div id="sweep"></div>
@@ -248,7 +248,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <section id="audit">
 <div class="kicker">03 / The original requests</div>
 <h2>Support reran it. How do I check my reply?</h2>
-<p>The provider committed to an 8B reference before either call. We kept each request, answer and signed receipt. <strong>Both receipts name the same 8B service.</strong></p>
+<p>The provider committed to an 8B reference before either call. I kept each request, answer and signed receipt. <strong>Both receipts name the same 8B service.</strong></p>
 <div class="box">
 <div class="row"><button class="primary" id="verify-receipts" disabled>1. Verify both receipts</button><button id="change" disabled>Try changing one answer</button></div>
 <div id="receipt-result" role="status">Check the provider’s signatures and match the saved requests and replies in this browser.</div>
@@ -256,7 +256,7 @@ footer{padding-top:24px}details{margin-top:14px}
 <p>It’s fine for the provider to bring back the 8B model for the audit. It must score the exact sequence on your receipt. A new answer won’t match. It sends a proof of that score. Your computer checks the proof against your saved record, without seeing the provider’s private instructions or reasoning.</p>
 <button id="scores" aria-expanded="false" aria-controls="report">Show scores for task 1</button></div>
 <div id="report" hidden><div class="cols" id="grades"></div><a href="#T01">Verify both outage replies on this device ↑</a>
-<p><strong>Both signatures were valid. Only the substitute exceeded the audit limit.</strong> The provider signed both deliveries. The proofs certify bounds on their deviation from the reference. We know the cause because we made the switch ourselves.</p></div>
+<p><strong>Both signatures were valid. Only the substitute exceeded the audit limit.</strong> The provider signed both deliveries. The proofs certify bounds on their deviation from the reference. I switched the service route in this experiment.</p></div>
 </div>
 <small>This panel checks signatures and reads saved scores. The first panel can independently verify both layers of proof with the replay data. No new API call or proof generation occurs here. If the provider withholds a proof, the request stays unresolved.</small>
 <p><a href="blind.html">Inspect five configurations and verify the hidden proofs →</a></p>
@@ -264,17 +264,18 @@ footer{padding-top:24px}details{margin-top:14px}
 <section id="study">
 <div class="kicker">04 / The wider experiment</div>
 <h2>12 tasks broke. One improved.</h2>
-<p>We compared the 8B service with a smaller-model route logged as 1.5B. Formatting and token handling also changed. Passes fell from 27 to 16 across the same 29 coding, SQL and structured-output tasks. Each column is one task.</p>
+<p>I compared the 8B service with a smaller-model route logged as 1.5B. Formatting and token handling also changed. Passes fell from 27 to 16 across the same 29 coding, SQL and structured-output tasks. Each column is one task.</p>
 <div class="box"><div id="bars"></div></div>
 <small>Solid green means pass. Stripes mean failure. The smaller model’s T11 request failed the receipt check, so both sides of T11 are excluded. This is a small, retrospective comparison of two specific models.</small>
 <details><summary>See all 29 paired outcomes</summary><table><thead><tr><th>Task</th><th>8B</th><th>Smaller route</th><th>Audited pair</th></tr></thead><tbody id="pairs"></tbody></table></details>
-<p><strong>Which replies had proofs?</strong> We audited the first ten tasks (T01–T10) in five configurations. All ten smaller-model replies exceeded the single-reply limit, including six programs that passed their tests. None of the ten reference replies did. Only one of ten 4-bit replies exceeded it.</p>
+<p><strong>Which replies had proofs?</strong> I audited the first ten tasks (T01–T10) in five configurations. All ten smaller-model replies exceeded the single-reply limit, including six programs that passed their tests. None of the ten reference replies did. Only one of ten 4-bit replies exceeded it.</p>
 <a href="data/paired.json">Paired outcomes</a> · <a href="bill.html">Try both verifiers on a toy batch</a>
 </section>
-<footer><strong>Built by <a href="mailto:sl12160010@gmail.com">Liang Song</a> · Independent research</strong>
-<p>FlashProve-Serve lets customers audit past API replies while the provider keeps its system prompt and hidden reasoning private. This independent project builds on Anthropic’s FlashProve 2. The H800 study used greedy decoding and a research key whose parameter schedule was not checked by Lean. The operator supplied the link between the weight commitment and the 8B model name. An unanswered proof request stays unresolved.</p></footer>
-</main><footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
+<aside class="note"><strong>Built by <a href="mailto:sl12160010@gmail.com">Liang Song</a> · Independent research</strong>
+<p>FlashProve-Serve lets customers audit past API replies while the provider keeps its system prompt and hidden reasoning private. This independent project builds on Anthropic’s FlashProve 2. The H800 study used greedy decoding and a research key whose parameter schedule was not checked by Lean. The operator supplied the link between the weight commitment and the 8B model name. An unanswered proof request stays unresolved.</p></aside>
+</main>
 <script type="module" src="js/share.mjs"></script>
 <script type="module" src="js/incident.mjs"></script>
 <script type="module" src="js/replay.mjs"></script>
+<footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
 </body></html>

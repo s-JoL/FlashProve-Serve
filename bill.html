@@ -4,13 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src data:">
-<title>Checking a bill for tokens you cannot see</title>
+<title>Checking a bill for tokens you cannot see · FlashProve-Serve</title>
+<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/bill.html">
+<meta name="description" content="Check token counts and run the public sampling scan on four example requests.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/bill.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Checking a bill for tokens you cannot see · FlashProve-Serve">
+<meta name="twitter:title" content="Checking a bill for tokens you cannot see · FlashProve-Serve">
+<meta property="og:description" content="Check token counts and run the public sampling scan on four example requests.">
+<meta name="twitter:description" content="Check token counts and run the public sampling scan on four example requests.">
+<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/linear_split.png">
+<meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/linear_split.png">
 <meta name="description" content="One API request, its bill, and two proofs of the hidden token counts, checked in the browser.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="js/page.mjs"></script>
-<link rel="stylesheet" href="site.css"></head>
-<body><header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav></header>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav></header>
 <main>
   <p id="draft" class="notice" hidden></p>
   <header>
@@ -98,8 +111,8 @@ cp -R demo/data audit
 fl2serve verify --profile audit/profile \
   --fl2-verifier VERIFIER --fl2hz FL2HZ \
   audit/record audit/bundle</pre>
-    <p>The first command runs this page's own modules without a browser. The last is our Python client with both verifiers compiled for your machine. It also needs <code>tokenizer.json</code> and <code>tokenizer_config.json</code> of DeepSeek-R1-Distill-Llama-8B in <code>audit/profile</code>, and checks them against the hashes there.</p>
-    <p><a href="fl2/verifier.wasm">verifier.wasm</a> is FlashProve 2's verifier with two small patches of ours, one that lets it run in a browser and one that lets it write down the public numbers of the equation. It is not among the builds that Anthropic published, so trust ours or build it from the patches. It and <a href="fl2/run.mjs">run.mjs</a>, which is unchanged, are under the <a href="fl2/LICENSE">Apache License 2.0</a> (<a href="fl2/NOTICE">notices</a>).</p>
+    <p>The first command runs this page's own modules without a browser. The last is the Python client with both verifiers compiled for your machine. It also needs <code>tokenizer.json</code> and <code>tokenizer_config.json</code> of DeepSeek-R1-Distill-Llama-8B in <code>audit/profile</code>, and checks them against the hashes there.</p>
+    <p><a href="fl2/verifier.wasm">verifier.wasm</a> is FlashProve 2's verifier with two small patches I applied, one that lets it run in a browser and one that lets it write down the public numbers of the equation. It is not among the builds that Anthropic published, so you can inspect the patches and rebuild it. It and <a href="fl2/run.mjs">run.mjs</a>, which is unchanged, are under the <a href="fl2/LICENSE">Apache License 2.0</a> (<a href="fl2/NOTICE">notices</a>).</p>
     <details><summary>All files that the checks read</summary><ul id="files" class="files"></ul></details>
   </section>
 </main>
@@ -111,5 +124,7 @@ fl2serve verify --profile audit/profile \
   <symbol id="skipped" viewBox="0 0 16 16"><path d="M4 8h8"/></symbol>
   <symbol id="waiting" viewBox="0 0 16 16"><circle cx="8" cy="8" r="1.2"/></symbol>
 </svg>
+
+<footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
 </body>
 </html>

@@ -6,6 +6,9 @@
 <title>Can you verify tokens you can’t see? · FlashProve-Serve</title>
 <meta name="description" content="My API reported 636 reply tokens. I could see 64. Can I check the other 572 without reading its private reasoning?">
 <link rel="stylesheet" href="replay.css">
+<link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/hidden.html">
+<meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/hidden.html">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Can you verify tokens you can’t see? · FlashProve-Serve">
@@ -14,20 +17,17 @@
 <meta name="twitter:description" content="My API reported 636 reply tokens. I could see 64. Can I check the other 572 without reading its private reasoning?">
 <meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/hero_x_card.png">
 <meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/hero_x_card.png">
-<meta property="og:image:alt" content="Of 636 reply tokens, 64 were visible and 572 were private. Verify the count in your browser.">
-<meta name="twitter:image:alt" content="Of 636 reply tokens, 64 were visible and 572 were private. Verify the count in your browser.">
-<meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/hidden.html">
-<link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/hidden.html">
-<link rel="stylesheet" href="site.css"></head>
+</head>
 <body data-demo="hidden">
-<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav><button data-copy-page="hidden.html">Copy demo link</button></header><main>
+<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav><button data-copy-page="hidden.html">Copy demo link</button></header>
+<main>
 
 <div class="kicker">Independent research · Proof replay · Liang Song</div>
 <h1>Can you verify tokens you can’t see?</h1>
 <p class="lead">My API reported 636 reply tokens. I could see 64. Can I check the other 572 without reading its private reasoning?</p>
 <section id="panel" aria-label="Local proof check">
 <div class="panelTitle">Signed receipt · Version sorting · 4-bit</div>
-<div class="metrics"><div><b>64</b>visible</div><div><b>572</b>hidden</div><div><b>636</b>total</div></div>
+<div class="metrics"><div><b>572</b>hidden</div><div><b>64</b>visible</div><div><b>636</b>total</div></div>
 <div class="track" aria-hidden="true"><i></i><i></i></div>
 <div class="checks">
 <div>Signed reply<strong id="signed">Unchecked</strong></div>
@@ -46,7 +46,8 @@
 <p>The proof verifies even though this bound exceeds the limit. Across ten 4-bit examples, nine met the limit. <a href="compare.html#ten">All ten results</a></p>
 </details>
 
-</main><footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
+</main>
 <script type="module" src="js/share.mjs"></script>
 <script type="module" src="js/private-replay.mjs"></script>
+<footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
 </body></html>
