@@ -40,6 +40,7 @@ def build(target):
         text = text.replace('<a href="mailto:sl12160010@gmail.com">Liang Song ↗</a>',
                             '<a href="research.html">Liang Song</a><a href="mailto:sl12160010@gmail.com">Email ↗</a>')
         if item.name == "compare.html":
+            text = text.replace("Support reran it. How do I check my reply?", "Did the service change? Check the signed replies.")
             text = text.replace('href="#bug">Replay the bug', 'href="outage.html">Replay the bug')
             text = text.replace('I tried two ways to downgrade my own API. How often did the reply exceed the original model’s audit limit?',
                                 'Your API still names the same model. What can you check? In this controlled experiment, the provider changed the route or weight precision.')

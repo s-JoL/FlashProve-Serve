@@ -10,23 +10,26 @@ async function read(path) {
   return new Uint8Array(await response.arrayBuffer());
 }
 async function init() {
-  setupLog();
+  const labels = ['Reply A', 'Reply B'];
+  setupLog(labels);
   const task = (await cases(read)).T01;
   $('prompt').textContent = task.prompt;
-  for (const [title, , arm] of spec) {
+  for (const [index, [route, , arm]] of spec.entries()) {
+    const title = labels[index];
     const source = add($('code'), 'div');
     add(source, 'strong', title);
     add(source, 'pre', task[arm].text.split('```python')[1].split('```')[0].trim());
     const card = add($('pair'), 'div', '', 'run');
-    add(card, 'strong', title);
+    const heading = add(card, 'strong', title);
     add(card, 'code', task[arm].id, 'rid');
-    panels.push({arm, title, proof:add(card,'small','Unchecked'), bound:add(card,'strong')});
+    panels.push({arm, title, heading, route, proof:add(card,'small','Unchecked'), bound:add(card,'strong')});
   }
   let verify;
   button.onclick = async () => {
     button.disabled = true;
     message.textContent = 'Loading proofs and starting the local verifiers…';
     for (const panel of panels) {
+      panel.heading.textContent = panel.title;
       panel.proof.textContent = 'Waiting';
       panel.bound.textContent = '';
     }
@@ -40,7 +43,8 @@ async function init() {
         bound.textContent = (result.over ? 'Over limit' : 'Within limit') + ' · Grade ' + result.grade;
         bound.className = result.over ? 'bad' : 'good';
       }
-      message.textContent = 'Both records verified locally. Only the original met the audit limit.';
+      for (const panel of panels) panel.heading.textContent = panel.title + ' · ' + panel.route;
+      message.textContent = 'Both records verified locally. Only A met the limit. The experiment log reveals the switch to a smaller model for B. The proofs alone cannot identify the route.';
       button.textContent = 'Verify again';
     } catch (error) {
       for (const panel of panels) if (!panel.bound.textContent) panel.proof.textContent = 'Incomplete';

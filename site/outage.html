@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Both functions returned the right answer. One changed my input. · FlashProve-Serve</title>
-<meta name="description" content="Check the original outage log, then verify both signed API replies locally. A controlled model switch with real proofs.">
+<title>Did they nerf your LLM? · FlashProve-Serve</title>
+<meta name="description" content="Same API. Same model name. Both functions return the right result, but only one leaves your input intact. Try the controlled replay.">
 <link rel="stylesheet" href="site.css">
 </head>
 <body class="home incident">
@@ -12,9 +12,9 @@
 <main>
 <div id="bug">
 <div class="case-head"><span class="eyebrow">T01 / Controlled replay · Liang Song</span><button id="copy">Copy this case</button></div>
-<h1>Both functions returned the right answer. One changed my input.</h1>
-<p class="pitch">You asked a coding API to merge outage intervals and leave the original log untouched.</p>
-<p>Both receipts name the same 8B service. In this controlled experiment the provider sent one request to a smaller model. Check what happened to your data.</p>
+<h1>Did they nerf your LLM?</h1>
+<p class="pitch">Same API. Same model name. Your coding agent starts making mistakes it used to avoid.</p>
+<p>You asked it to merge outage intervals without changing the input. Both functions return the right result here. What happened to the original log?</p>
 <div class="logbook">
 <div class="case-head input"><div><small>Original log · minutes</small><code id="input"></code></div>
 <select id="scenario" aria-label="Outage log"><option value="touching">Touching intervals</option><option value="separate">Separate intervals</option><option value="test">Original test case</option></select></div>
@@ -27,20 +27,20 @@
 </div>
 <section id="audit">
 <p class="eyebrow">02 / Your delivery receipts</p>
-<h2>What if support reruns the prompt?</h2>
-<p>A new answer tells you what the service does now. The signatures bind these two earlier replies. Verify them against the same 8B reference, including the private reasoning that never appeared on screen.</p>
+<h2>Both receipts say 8B. What can you verify?</h2>
+<p>A bug alone can’t tell you whether the provider changed the model. Check both signed replies against the same 8B reference, including the private reasoning you never saw.</p>
 <div class="logbook">
 <div class="duo" id="pair"></div>
 <div class="controls"><button id="verify" disabled>Verify both replies locally</button><small>~40 MB · No GPU or API key</small></div>
-<p id="progress" role="status">The route names come from the experiment log. Verification runs on your device.</p>
+<p id="progress" role="status">Verify the original deliveries first. Then see which route the experiment log recorded.</p>
 </div>
 <p>The program test catches the mutation. Each proof certifies an upper bound on the whole reply’s deviation. A bound above the limit leaves the customer without the agreed guarantee. It cannot tell you which backend ran or why the code failed.</p>
 <a href="compare.html#T01">Inspect the complete records and scores →</a>
 </section>
 <section>
 <p class="eyebrow">03 / Ten programming tasks · Greedy decoding</p>
-<h2>Six programs passed despite an over-limit reply.</h2>
-<p>All ten replies on the smaller route exceeded the limit, including six programs that passed their tests. None of the original ten exceeded it. A separate 4-bit deployment exceeded it once, on a program that passed.</p>
+<h2>How often did a change show up?</h2>
+<p>The original 8B service stayed within the limit on all ten tasks. Switching to a smaller model put all ten replies over the limit, even though six programs passed their tests. With 4-bit weights, all ten grades weakened but only one reply crossed the limit. The one program that failed was a different reply.</p>
 <p>The route switch also changed formatting and token handling. These results describe a controlled 8B study. No commercial provider was tested. Auditing requires a participating service and a signed record from delivery time.</p>
 <div class="actions"><a href="compare.html#ten">See all ten cases →</a><a href="remove.html">Remove a private proof →</a><a href="research.html">About the research →</a></div>
 </section>
