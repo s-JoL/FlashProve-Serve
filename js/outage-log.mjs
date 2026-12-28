@@ -21,7 +21,7 @@ export function add(parent,tag,text='',cls=''){
   return node;
 }
 const fmt = x => JSON.stringify(x).replaceAll(',',', ');
-function render() {
+function render(labels) {
   const input=logs[byId('scenario').value];
   byId('input').textContent=fmt(input);
   byId('status').textContent='';
@@ -30,7 +30,7 @@ function render() {
   byId('diagnosis').hidden=true;
   byId('inspect').textContent='Check the original log →';
   byId('inspect').setAttribute('aria-expanded','false');
-  spec.forEach(([title],index)=>{
+  labels.forEach((title,index)=>{
     const log=input.map(row=>[...row]);
     const output=merge(log,index===0);
     const panel=add(byId('outputs'),'div','','run');
@@ -49,22 +49,22 @@ function render() {
     });
     code.append(']');
     if(index===1) byId('why').textContent=diff
-      ? 'The smaller model sorted a copy of the list but reused the original rows. Extending the merged interval also changed the source log.'
+      ? 'The second function sorted a copy of the list but reused the original rows. Extending the merged interval also changed the source log.'
       : 'Nothing overlaps, so the risky assignment never runs. Try touching intervals to expose the bug.';
   });
 }
-export function setupLog(){
+export function setupLog(labels = spec.map(([title]) => title)){
   const scenario=byId('scenario');
   const key=location.hash.slice(1);
   const jump=()=>byId('bug').scrollIntoView();
   if(Object.hasOwn(logs,key)) scenario.value=key;
   window.onhashchange=()=>{
     const next=location.hash.slice(1);
-    if(Object.hasOwn(logs,next)){ scenario.value=next; render(); jump(); }
+    if(Object.hasOwn(logs,next)){ scenario.value=next; render(labels); jump(); }
   };
   scenario.onchange=()=>{
     history.replaceState(null, '', '#'+scenario.value);
-    render();
+    render(labels);
   };
   byId('inspect').onclick=()=>{
     const panel=byId('diagnosis');
@@ -79,6 +79,6 @@ export function setupLog(){
     try{await navigator.clipboard.writeText(url.href);byId('status').textContent='Link copied';}
     catch{byId('status').textContent=url.href;}
   };
-  render();
+  render(labels);
   if (Object.hasOwn(logs,key)) jump();
 }
