@@ -6,7 +6,7 @@ The same customer workflow applies across model profiles. These examples replay 
 
 ## Verify the 30 recorded replies offline
 
-Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
+Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.3/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.3/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
 
 ```sh
 node demo/verify.mjs T06 T08   # two tasks, three configurations each

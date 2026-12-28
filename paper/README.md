@@ -12,12 +12,12 @@ The manuscript, bibliography, tables and figures are included. To rebuild the PD
 
 ## Cite this paper
 
-Liang Song. [FlashProve-Serve: Bringing Verifiable Inference to Real-World LLM APIs](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve.pdf). December 2026. For a reproduction, include the [software release](https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0.2) or the exact commit.
+Liang Song. [FlashProve-Serve: Bringing Verifiable Inference to Real-World LLM APIs](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.3/FlashProve-Serve.pdf). December 2026. For a reproduction, include the [software release](https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0.3) or the exact commit.
 
 The [arXiv version history](https://arxiv.org/abs/2611.33741) starts with FlashProve-Next. Versions 1 and 2 describe the earlier method. Use the 13-page Serve PDF above for the signed-delivery study.
 
-The paper links to the [original v2.0 replication package](https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0). The [v2.0.2 package](https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0.2) updates the guides and interface. Both contain the same signed records and proofs.
+The paper links to the [original v2.0 replication package](https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0). The [v2.0.3 package](https://github.com/s-JoL/FlashProve-Serve/releases/tag/v2.0.3) includes the revised paper and the same implementation as v2.0.2. Both contain the same signed records and proofs.
 
 ## Citing the earlier work
 
-[Where a Signed LLM Reply Differs](https://github.com/s-JoL/FlashProve-Serve/releases/download/v1.0.0/FlashProve-Serve.pdf) is a separate seven-page technical report. It asks which token the model would choose at a specific prefix. Cite that PDF for the local comparison. The seven-page report has its own release and should be cited separately from the arXiv record linked in the archive. To run the archived commands, start in [answer-audit](https://github.com/s-JoL/FlashProve-Serve/tree/v2.0.2/answer-audit) so paths such as `online/` resolve there.
+[Where a Signed LLM Reply Differs](https://github.com/s-JoL/FlashProve-Serve/releases/download/v1.0.0/FlashProve-Serve.pdf) is a separate seven-page technical report. It asks which token the model would choose at a specific prefix. Cite that PDF for the local comparison. The seven-page report has its own release and should be cited separately from the arXiv record linked in the archive. To run the archived commands, start in [answer-audit](https://github.com/s-JoL/FlashProve-Serve/tree/v2.0.3/answer-audit) so paths such as `online/` resolve there.

@@ -4,7 +4,7 @@ type: software
 abstract: >-
   Verifiable inference infrastructure for LLM APIs. FlashProve-Serve separates the customer audit protocol from model-specific profiles. A vLLM gateway signs streamed replies for later selection and local verification.
 title: FlashProve-Serve
-version: "2.0.2"
+version: "2.0.3"
 authors:
   - family-names: Song
     given-names: Liang

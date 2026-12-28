@@ -52,14 +52,14 @@ All 50 records verified in the study. CPU verification averaged **0.71 seconds p
 
 ## Quick start
 
-Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-replay.zip) (239 MB), check its [SHA-256 digest](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/SHA256SUMS), and open the extracted `FlashProve-Serve/` directory. Node.js 22.12 or later runs the checks offline without package installation.
+Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.3/FlashProve-Serve-replay.zip) (239 MB), check its [SHA-256 digest](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.3/SHA256SUMS), and open the extracted `FlashProve-Serve/` directory. Node.js 22.12 or later runs the checks offline without package installation.
 
 ```sh
 node demo/verify.mjs T06 T08   # version sorting and role lookup, three configurations each
 node demo/verify.mjs           # all 30 public records
 ```
 
-Expect 30 verified records, with 0, 1 and 10 replies over the limit in the first three rows above. A Git checkout and the [smaller source ZIP](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-source.zip) omit the large batch proofs. Both support these examples.
+Expect 30 verified records, with 0, 1 and 10 replies over the limit in the first three rows above. A Git checkout and the [smaller source ZIP](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.3/FlashProve-Serve-source.zip) omit the large batch proofs. Both support these examples.
 
 ```sh
 node demo/test.mjs       # small teaching model, including changed and missing evidence

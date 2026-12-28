@@ -30,24 +30,24 @@
 \author{Liang Song\\\texttt{sl12160010@gmail.com}}
 \date{\small December 2026 \quad
 \href{https://github.com/s-JoL/FlashProve-Serve}{Source and data} \quad
-\href{https://s-jol.github.io/FlashProve-Serve/hidden.html}{Verify a reply} \quad
-\href{https://s-jol.github.io/FlashProve-Serve/remove.html}{Remove a proof}}
+\href{https://s-jol.github.io/FlashProve-Serve/}{Project site} \quad
+\href{https://s-jol.github.io/FlashProve-Serve/compare.html\#Q06}{Compare replies}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-How can a customer check an API reply when the provider keeps the system prompt and reasoning private? FlashProve-Serve binds the streamed delivery to a model profile before the customer decides whether to challenge it. The provider can then prove just the selected records. We split the final check in Anthropic's FlashProve~2 into public and private terms (\emph{LinearSplit}). A zero-knowledge proof of the private contribution (\emph{HiddenZK}) lets the customer verify the score for the entire reply. We extend the split to shared conversation prefixes.
+How can customers audit yesterday's API reply after a provider changes models? FlashProve-Serve provides verifiable inference infrastructure for LLM APIs. It separates a common audit protocol from model-specific computations and keys. Customers pin a model profile, save signed replies from a vLLM gateway and later select requests for proof and local verification.
 
-We verified replies against DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. In the 8B study, a CPU client checked 50 deliveries across five configurations in \factMacVerifyS{} seconds each on average. Each group of ten requests shared a 964-byte proof of the private terms in addition to the FlashProve~2 proofs. Proving ten took \factMeanRoundProveMin{} minutes on average. For a 32-turn chat, reusing shared prefixes reduced proving time after warm-up from 166.4 to 59.7 seconds. In a separate study, 11 of 13 edited replies passed the whole-reply rule. At a fixed prefix in each of those 11, an additional proof certified a different token choice.
+We split the final check in FlashProve~2 to verify whole replies with private reasoning, derive a correction for partially shared prefixes and formalize both identities in Lean. We verified replies for DeepSeek-R1-Distill-Llama-8B and Qwen3-4B. Across 50 deliveries in five 8B configurations, CPU verification averaged \factMacVerifyS{} seconds per reply. Ten requests shared a 964-byte zero-knowledge proof of private terms alongside the FlashProve~2 proofs. Proving ten took \factMeanRoundProveMin{} minutes on average. In a 32-turn chat, prefix sharing reduced warm FlashProve~2 proving time from 166.4 to 59.7 seconds.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-A reasoning API reported 636 reply tokens. The public stream contained 64, including control tokens. How could the customer check the other 572 without reading them? A signature authenticates the provider's claim. Repeating the request produces a new observation. Neither settles whether the original delivery agrees with a particular model.
+A provider can change a checkpoint, quantize its weights or route a request to a different server. If a customer questions yesterday's reply, repeating the prompt tests the service available today. What evidence would let the customer check the original delivery against the model agreed on before the call?
 
-We study how to make verification part of the service across models and workloads. The provider should keep its inference stack. Customers should be able to choose an old request, check the recorded delivery independently and learn which claims remain unresolved. This matters when providers charge for tokens that customers never see~\citep{coin,invisiblebills,palace,tokeninflation}.
+We separate the customer protocol from the model profile. The same steps bind a streamed delivery, select it for audit and verify the result. Each model still requires compatible tokenization, reference arithmetic and keys. Private reasoning adds a further constraint. For example, one API reported 636 reply tokens but exposed only 64. The remaining 572 can affect both billing and the model score~\citep{coin,invisiblebills,palace,tokeninflation}.
 
 Anthropic's FlashProve~2~\citep{flashprove2,flashprove2post} already provides GPU inference proving, interactive serving (\texttt{run/service.py}), commit-reveal seeds, and single-reply/group rules built on DiFR~\citep{difr}.
 For the customer's own final check, stock FlashProve~2 needs the complete token sequence of that request. It can accept commitments for other requests in the batch. The challenge is to verify a reply chosen after delivery when parts of that very reply remain private (Table~\ref{tab:gaps}).
