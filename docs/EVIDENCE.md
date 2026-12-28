@@ -61,7 +61,7 @@ The [matched study](https://github.com/s-JoL/FlashProve-Serve/blob/8c988464c2ad5
 
 The retrospective K > 0 screen flagged the same twelve edits but did not identify the reference token.
 
-The [single-token checker](https://github.com/s-JoL/FlashProve-Serve/tree/main/answer-audit/online) compares a delivered token and an alternative at the same fixed prefix. Its extra proof can identify a conditional disagreement. It cannot identify the backend. A separate 40-pair routing study measured 34 local mismatches and 31 alerts on the 3B route, versus one mismatch and zero alerts for the 8B controls. [Inspect both studies](https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched). These samples do not enter the 50-request H800 results.
+The [single-token checker](https://github.com/s-JoL/FlashProve-Serve/tree/v2.0.4/answer-audit/online) compares a delivered token and an alternative at the same fixed prefix. Its extra proof can identify a conditional disagreement. It cannot identify the backend. A separate 40-pair routing study measured 34 local mismatches and 31 alerts on the 3B route, versus one mismatch and zero alerts for the 8B controls. [Inspect both studies](https://s-jol.github.io/FlashProve-Serve/demo/comparison/index.html#matched). These samples do not enter the 50-request H800 results.
 
 ## From evaluation to service
 
