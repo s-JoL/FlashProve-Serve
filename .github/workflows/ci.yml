@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    name: WASM demo and recorded results
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - run: node demo/test.mjs
+      - run: python3 demo/replay.py
+      - run: python3 eval/paired.py
+      - name: Rebuild paper tables from the recorded measurements
+        run: |
+          python3 -B paper/scripts/facts.py
+          git diff --exit-code -- paper/generated
+
+  python:
+    name: Client, gateway and cost model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e 'client[prompt,fast,test]' -e 'gateway[test]' openai
+      - run: python -m pytest tests
+        working-directory: client
+      - run: python -m pytest tests
+        working-directory: gateway
+      - run: python -m unittest test_fleet_cost_model
+        working-directory: benchmarks
+
+  rust:
+    name: HiddenZK statements and verifier
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_TARGET_DIR: hidden-zk/verifier/target
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: cargo test --release --locked --manifest-path hidden-zk/tests/Cargo.toml
+      - run: cargo test --release --locked --manifest-path hidden-zk/nested/Cargo.toml
+      - run: cargo test --release --locked --manifest-path hidden-zk/verifier/Cargo.toml
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: Compare native and bundled WASM verifiers
+        run: |
+          cargo build --release --locked --manifest-path hidden-zk/verifier/Cargo.toml
+          node --test hidden-zk/tests/wasm.mjs
+
+  lean:
+    name: Lean specifications and axioms
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Install the toolchain pinned in lean/lean-toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean/lean-toolchain)"
+      - run: python3 -B lean/audit.py
