@@ -25,7 +25,7 @@
 <p>调用前，客户固定模型配置的摘要，锁定分词方式、解码规则、模型承诺和验证密钥。vLLM 网关为请求和流式交付签名，留下精确的 token 边界和私有片段的承诺。客户保存原始流和回执，事后再用请求 ID 发起审计请求。服务商可以另外排队出证。</p>
 <p>本次实验每十笔请求共享一份 964 字节的 PLONK 私有证明，另有 <strong>5 份 FlashProve 2 批证明，每份约 14.7 MB</strong>。试着<a href="remove.html">拿掉私有证明</a>，签名和批证明仍能通过，但单条分数暂时无法确认。把证明放回去，才能核验这条回复确实超限。</p>
 <h2 id="_4">走小模型服务路径会怎样</h2>
-<p>换模组的日志写的是 R1-Distill-Qwen-1.5B，没留下具体的权重版本。代理先把输出解码，再用 8B 分词器重新编码，过滤特殊 token。原版没走过同一套转换流程，因此这里只能比较整条服务路径。</p>
+<p>换模组还经过了分词转换，结果反映的是整条服务路径的差异。<a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#what-the-recorded-results-can-establish">实验记录与对照条件</a>列出了具体步骤。</p>
 <h3 id="t07">T07 把数值限制在区间内</h3>
 <pre><code class="language-python"># 小模型服务路径生成的 T07 代码
 def clamp_values(nums, lo, hi):
@@ -49,8 +49,9 @@ print(log)                 # 再看看原始记录
 <p>单看这个等式，每次新取的均匀随机掩码能隐藏私有项的和。协议仍会公开长度、分数和承诺。多次使用同一份系统提示词承诺，会让这些请求可以互相关联。权重公开时，如果客户知道种子和完整提示词，也可能在本地重现隐藏推理。</p>
 <p><img alt="系统架构与 LinearSplit" src="fig_arch_split.png" /></p>
 <h2 id="_5">接入网关以后，我查了哪些地方</h2>
-<p>把一个隐藏 token 改记为可见，整条序列没变，账单却变了。证明程序检查私有片段内的禁用 token，客户端再查推理结束标记、停止符和长度预算。五项计数可以从序列核验，KV 缓存命中量仍由服务商签名声明。我用小模型跑了 60 个对抗用例，测试方持有服务商签名私钥。客户端拒绝了 54 个，另外 6 个未能判定。</p>
-<p>我检查 SP1 v6.10.0 的 PLONK 封装时，发现它没传 <code>WithStatisticalZeroKnowledge()</code>。实测的 gnark 分支默认已经对 L、R、O、Z 做了盲化。<a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/hidden-zk/prover/patches/gnark_stat_zk.patch">补丁</a>为商多项式 H 增加统计盲化。两个版本都能通过验证，每次生成的字节也都有变化。单凭这两点无法判断选项是否生效。我没有构造出具体攻击，目前也没有可引用的上游公开 issue 或 PR。</p>
+<p>把一个隐藏 token 改记为可见，整条序列没变，账单却变了。证明程序检查私有片段内的禁用 token，客户端再查推理结束标记、停止符和长度预算。五项计数可以从序列核验，KV 缓存命中量仍由服务商签名声明。</p>
+<p>我让测试方拿着服务商的签名私钥，在小模型上跑了 <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#adversarial-and-fault-tests">60 个对抗和故障用例</a>。<strong>全部符合预期，零误接受。</strong> 各层检查共拒绝了 54 个篡改用例。其余 6 个故意让证明缺失、截断，或让配置和密钥不在信任范围内。客户端都返回了 <code>FAULT_OR_UNSETTLED</code>，既不放行，也不把证据不足当成欺诈。</p>
+<p>我检查 SP1 v6.10.0 的 PLONK 封装时，发现它没传 <code>WithStatisticalZeroKnowledge()</code>。实测的 gnark 分支默认已经对 L、R、O、Z 做了盲化。<a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/hidden-zk/prover/patches/gnark_stat_zk.patch">补丁</a>为商多项式 H 增加统计盲化。<a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/benchmarks/hidden_zk_zk_option.json">差分测试</a>固定随机输入后，两个版本的证明都通过了验证，H 的差异恰好对应新增的盲化项。</p>
 <p>不同 token 序列可能解码出相同的文字，所以网关在流里记录每个 token 的字节长度和控制符 ID。并发 64 时，网关每秒生成 3,563.3 个 token，原生 vLLM 为 3,582.7 个，保留了 99.5% 的吞吐。原生基线也加载了空闲采样器。这里统计了隐藏推理，1,024 笔网关请求中，只有 1 笔在达到 256 个 token 的上限前输出了首个可见 token。出证另行调度。</p>
 <p>适配 Qwen3-4B 时，我还修正了 GPU 对不同缩放系数的神经元的分组方式。在同一批 24,552 个位置上，首选 token 与 float32 参照结果的分歧率从 23.27% 降到 0.5661%。随后有两笔真实请求在这个模型自己的配置下通过核验。</p>
 <h2 id="50">五种配置、50 份回复的完整对照</h2>
@@ -139,7 +140,8 @@ print(log)                 # 再看看原始记录
 </tr>
 </tbody>
 </table>
-<p>把解码成本也算进去，30 轮 Agent 会话按 1% 覆盖率估算，GPU 用时增加 61.3%，覆盖率升到 5% 时增加 304.7%。另一段 32 轮会话里，复用前缀把预热后的 FlashProve 2 出证时间从 166.4 秒降到 59.7 秒。同一场景的服务记录里，HiddenZK 单独还用了 282.6 秒。跨批次审计时如何继续复用前缀，仍待解决。</p>
+<p>把解码成本也算进去，30 轮 Agent 会话按 1% 覆盖率估算，GPU 用时增加 61.3%，覆盖率升到 5% 时增加 304.7%。</p>
+<p>在另一组 <a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/docs/EVIDENCE.md#sampled-8b-chats">8B 采样实验</a>中，温度设为 179/256，16 轮和 32 轮对话都通过了双层核验。对 32 轮对话复用前缀后，预热的 FlashProve 2 出证时间从 166.4 秒降到 59.7 秒。服务记录里，HiddenZK 单独用了 282.6 秒。这组对照测的是前缀复用，LinearSplit 节省的 GPU 时间还需要单独测量。</p>
 <p>证明给出回复相对模型承诺的偏差上界。客户还需要独立证据确认承诺对应哪份权重。仅凭分数，无法断定当时后台加载了哪个模型，也无法保证答案正确。</p>
 <h2 id="_7">在本地复验</h2>
 <p>下载 <a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.4/FlashProve-Serve-replay.zip">v2.0.4 复验包</a>，解压进入 <code>FlashProve-Serve/</code>，使用 Node.js 22.12+ 和 Python 3。</p>
