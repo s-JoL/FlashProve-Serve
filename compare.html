@@ -150,10 +150,10 @@ footer{padding-top:24px}details{margin-top:14px}
 <link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/compare.html">
 <link rel="stylesheet" href="site.css"></head>
 <body>
-<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="hidden.html">Verify</a><a href="compare.html" aria-current="page">Compare</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav><button data-copy-page="compare.html">Copy experiment link</button></header><main>
+<header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html" aria-current="page">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html">中文</a></nav><button data-copy-page="compare.html">Copy experiment link</button></header><main>
 
 <header class="intro">
-<div class="kicker">A controlled API experiment · 10 coding tasks · Greedy decoding</div>
+<div class="kicker">Customer audit · 10 coding tasks · Greedy decoding</div>
 <h1>What changes when an API switches models?</h1>
 <p class="lead">I tried two ways to downgrade my own API. How often did the reply exceed the original model’s audit limit?</p>
 <div id="totals" aria-label="Recorded results across the same ten tasks"></div>
@@ -220,7 +220,7 @@ footer{padding-top:24px}details{margin-top:14px}
 </details>
 <details><summary>Inspect the prompt, complete answers and request IDs</summary><p id="question"></p><div class="cols" id="full"></div></details>
 </div>
-<p class="note" id="offline"><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/FlashProve-Serve-replay.zip" download>Download the replay archive (about 239 MB)</a> for both verifiers and 30 archived records. After extracting, run <code>node demo/verify.mjs</code> with Node 22.12+.</p>
+<p class="note" id="offline"><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-replay.zip" download>Download the replay archive (about 239 MB)</a> for both verifiers and 30 archived records. After extracting, run <code>node demo/verify.mjs</code> with Node 22.12+.</p>
 <p><a href="#bug">See what broke after the switch ↓</a> &nbsp; <a href="#audit">Try editing a signed reply</a> &nbsp; <a href="blind.html">All five experiments</a></p>
 </section>
 <section id="ten">
@@ -273,7 +273,7 @@ footer{padding-top:24px}details{margin-top:14px}
 </section>
 <footer><strong>Built by <a href="mailto:sl12160010@gmail.com">Liang Song</a> · Independent research</strong>
 <p>FlashProve-Serve lets customers audit past API replies while the provider keeps its system prompt and hidden reasoning private. This independent project builds on Anthropic’s FlashProve 2. The H800 study used greedy decoding and a research key whose parameter schedule was not checked by Lean. The operator supplied the link between the weight commitment and the 8B model name. An unanswered proof request stays unresolved.</p></footer>
-</main><footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
+</main><footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer>
 <script type="module" src="js/share.mjs"></script>
 <script type="module" src="js/incident.mjs"></script>
 <script type="module" src="js/replay.mjs"></script>

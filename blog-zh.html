@@ -21,7 +21,7 @@ footer{color:var(--sub)}:lang(zh-CN) h1{font-size:clamp(38px,5.7vw,64px);line-he
 :lang(zh-CN) p{font-family:system-ui,sans-serif;font-size:19px;line-height:1.95}
 :lang(zh-CN) h2{font-size:clamp(26px,3vw,35px);font-weight:600;line-height:1.36}
 @media(max-width:650px){main{margin-top:40px;padding:0 20px}.by{margin-bottom:40px}figure{margin:24px -18px}figcaption{padding:0 18px}}
-</style><link rel="icon" href="demo/mark.svg"></head><body><header><strong>FlashProve Serve</strong><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="blog.html">English</a></header><main><div class="label">研究  /  推理验证</div><h1>今天回答变差了，模型被偷偷换了吗？</h1><div class="by">Liang Song &nbsp; / &nbsp; December 2026</div>
+</style><link rel="icon" href="demo/mark.svg"></head><body><header><strong>FlashProve Serve</strong><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="blog.html">English</a></header><main><p style="font:600 16px/1.5 system-ui"><a href="index.html">当前研究 · 可验证推理基础设施 →</a></p><div class="label">研究  /  推理验证</div><h1>今天回答变差了，模型被偷偷换了吗？</h1><div class="by">Liang Song &nbsp; / &nbsp; December 2026</div>
 <p>昨天还能一次跑通的代码，今天用同一条提示词，改了三轮还在报错。账单上照样是最贵的模型。你想知道，服务商是不是偷偷把这次请求切给了更便宜的模型？</p>
 <p>一条糟糕的回答可以让人起疑。真要拿着这条回答去问服务商，手里有什么证据？</p>
 <p>我们做了 FlashProve Serve，让客户在一次正常 API 调用之后，能拿着签名收据核对模型在某个位置的选择。</p>

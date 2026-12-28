@@ -1,12 +1,12 @@
-# Verify a signed API reply
+# Audit a recorded API delivery
 
-[Verify the private token count](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [Remove a proof](https://s-jol.github.io/FlashProve-Serve/remove.html) · [Compare models](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06)
+[Compare two signed replies](https://s-jol.github.io/FlashProve-Serve/compare.html#Q06) · [Inspect ten tasks](https://s-jol.github.io/FlashProve-Serve/compare.html#ten) · [Check a private count](https://s-jol.github.io/FlashProve-Serve/hidden.html) · [Remove a proof](https://s-jol.github.io/FlashProve-Serve/remove.html)
 
-Each link opens a fresh check in your browser. The page first shows the counts the provider signed. Run the verifier to check them against the proofs.
+The same customer workflow applies across model profiles. These examples replay saved evidence from the 8B study. The [system guide](https://s-jol.github.io/FlashProve-Serve/engineering.html) explains the service, model-specific setup and checks. Run the browser verifier to distinguish what the provider signed from what the proofs establish.
 
 ## Verify the 30 recorded replies offline
 
-Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
+Download the [replay archive](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-replay.zip) and compare its SHA-256 digest with [the published checksums](https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/SHA256SUMS). Extract the ZIP and enter `FlashProve-Serve/`. Node.js 22.12 or later runs the verifier without additional packages, network access, a GPU or model weights.
 
 ```sh
 node demo/verify.mjs T06 T08   # two tasks, three configurations each
@@ -36,7 +36,7 @@ Without the private proof, the signature and batch proof still verify. The clien
 
 `proofs/profile/` contains the public profile and verification key files. `proofs/{reference,quantized,substitute}/Txx/` contains the request body, public prompt token IDs and handshake fields from the client, SSE and bundle manifest. `proofs/objects/` deduplicates bundle files by SHA-256, including 15 FlashProve 2 batches and 3 shared hidden-span proofs. The signed streams expose the original prompts and visible answers. No private instructions, hidden text or signing keys are needed. The included pins describe this experiment. A live customer must separately trust their profile and tokenizer.
 
-The 8B build uses [nested.wasm](fl2/nested.wasm), SHA-256 `2a88fedf7e9b5e2b1673f7743252d650efecc8ec21594dfc9ee4f28cce496d1c`. In a clean temporary copy of FlashProve 2 at `c0b901329435f3060a9b98720529ef1d5575ae69`, apply 0002 and 0003 from `patches/flashprove2/`, then [the nested export patch](https://github.com/s-JoL/FlashProve-Serve/blob/a6c3196067b57ce0926298fe2e59d6908087b0bc/patches/flashprove2-v2/nested/0001-export-depths.patch). Run [the WASM builder](https://github.com/s-JoL/FlashProve-Serve/blob/a6c3196067b57ce0926298fe2e59d6908087b0bc/patches/flashprove2/build_wasm.sh) on Linux with FlashProve 2's prefetched crates. The toy verifier keeps its original build. Both use the same client-side [hidden verifier](https://github.com/s-JoL/FlashProve-Serve/blob/a6c3196067b57ce0926298fe2e59d6908087b0bc/hidden-zk/verifier/src/lib.rs).
+The 8B build uses [nested.wasm](fl2/nested.wasm), SHA-256 `2a88fedf7e9b5e2b1673f7743252d650efecc8ec21594dfc9ee4f28cce496d1c`. In a clean temporary copy of FlashProve 2 at `c0b901329435f3060a9b98720529ef1d5575ae69`, apply 0002 and 0003 from `patches/flashprove2/`, then [the nested export patch](https://github.com/s-JoL/FlashProve-Serve/blob/53845d6dcd9ecebf517d900e2373ec21968c60c9/patches/flashprove2-v2/nested/0001-export-depths.patch). Run [the WASM builder](https://github.com/s-JoL/FlashProve-Serve/blob/53845d6dcd9ecebf517d900e2373ec21968c60c9/patches/flashprove2/build_wasm.sh) on Linux with FlashProve 2's prefetched crates. The toy verifier keeps its original build. Both use the same client-side [hidden verifier](https://github.com/s-JoL/FlashProve-Serve/blob/53845d6dcd9ecebf517d900e2373ec21968c60c9/hidden-zk/verifier/src/lib.rs).
 
 # Demo: a bill for tokens that nobody sees
 

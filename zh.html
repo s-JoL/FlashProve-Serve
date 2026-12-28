@@ -1,16 +1,21 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>两次写出的代码一模一样，为什么只有一条回复达标？ · FlashProve-Serve</title><meta name="description" content="同样的十道编程题，原模型、4 位量化和换小模型的结果有什么不同？逐条检查签名、推理计数和回复评分。"><meta property="og:type" content="website">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>你付费购买的模型，真的按约定提供了服务吗？ · FlashProve-Serve</title><meta name="description" content="面向大模型 API 的可验证推理基础设施。交付与审计协议和具体模型解耦，客户可以事后选择请求，在本地核验。"><meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:title" content="两次写出的代码一模一样，为什么只有一条回复达标？ · FlashProve-Serve">
-<meta name="twitter:title" content="两次写出的代码一模一样，为什么只有一条回复达标？ · FlashProve-Serve">
-<meta property="og:description" content="同样的十道编程题，原模型、4 位量化和换小模型的结果有什么不同？逐条检查签名、推理计数和回复评分。">
-<meta name="twitter:description" content="同样的十道编程题，原模型、4 位量化和换小模型的结果有什么不同？逐条检查签名、推理计数和回复评分。">
-<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/experiment.png">
-<meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/experiment.png">
-<meta property="og:image:alt" content="同样的十道编程题，原模型、4 位量化和换小模型的结果有什么不同？逐条检查签名、推理计数和回复评分。">
-<meta name="twitter:image:alt" content="同样的十道编程题，原模型、4 位量化和换小模型的结果有什么不同？逐条检查签名、推理计数和回复评分。">
+<meta property="og:title" content="你付费购买的模型，真的按约定提供了服务吗？ · FlashProve-Serve">
+<meta name="twitter:title" content="你付费购买的模型，真的按约定提供了服务吗？ · FlashProve-Serve">
+<meta property="og:description" content="面向大模型 API 的可验证推理基础设施。交付与审计协议和具体模型解耦，客户可以事后选择请求，在本地核验。">
+<meta name="twitter:description" content="面向大模型 API 的可验证推理基础设施。交付与审计协议和具体模型解耦，客户可以事后选择请求，在本地核验。">
+<meta property="og:image" content="https://s-jol.github.io/FlashProve-Serve/service.png">
+<meta name="twitter:image" content="https://s-jol.github.io/FlashProve-Serve/service.png">
+<meta property="og:image:alt" content="One customer audit protocol across model profiles. The gateway signs the stream, the customer selects a record and the provider proves it for local verification.">
+<meta name="twitter:image:alt" content="One customer audit protocol across model profiles. The gateway signs the stream, the customer selects a record and the provider proves it for local verification.">
 <meta property="og:url" content="https://s-jol.github.io/FlashProve-Serve/zh.html">
 <link rel="canonical" href="https://s-jol.github.io/FlashProve-Serve/zh.html">
-<link rel="stylesheet" href="site.css"></head><body class="essay"><header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="hidden.html">Verify</a><a href="compare.html">Compare</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html" aria-current="page">中文</a></nav></header><article><h1>两次写出的代码一模一样，为什么只有一条回复达标？</h1>
+<link rel="stylesheet" href="site.css"></head><body class="essay"><header class="fp-head"><a class="wordmark" href="index.html">FlashProve-Serve</a><nav class="fp-links" aria-label="Main"><a href="index.html#research">System</a><a href="compare.html">Audit</a><a href="engineering.html">How it works</a><a href="paper.pdf">Paper</a><a href="https://github.com/s-JoL/FlashProve-Serve">GitHub ↗</a><a href="zh.html" aria-current="page">中文</a></nav></header><article><h1>你付费购买的模型，真的按约定提供了服务吗？</h1>
+<p>昨天收到的回复，今天还能验吗？服务商可以在两次请求之间更新权重、调整精度，或把流量切到另一套部署。重跑一次，只能看到今天的服务给了什么。</p>
+<p>我做 <strong>FlashProve-Serve</strong>，想让验证成为大模型 API 的基础设施。服务商沿用 vLLM，在网关给每次流式交付签名。客户保存记录，事后自己选要审计的请求，拿到证明后在本地核验。出证可以安排在交付之后。</p>
+<p><strong>交付和审计协议与具体模型解耦。</strong> 我在 DeepSeek-R1-Distill-Llama-8B 和 Qwen3-4B 上验证了同一套客户流程。换模型时，服务商要重新适配分词、数值计算和验证密钥，客户也要在调用前确认对应的模型配置。前者做了五种配置、50 条交付的实验，后者跑通了两笔真实请求。</p>
+<p><a href="engineering.html">查看系统实现</a> · <a href="compare.html#Q06">在浏览器核验两条交付</a>。核验能给出整条回复相对于约定模型的偏差上界。单凭一条回复无法认定后台实际运行了哪个模型。</p>
+<h2>两次写出的代码一模一样，为什么只有一条回复达标？</h2>
 <p>我用同样十道编程题，试了两种给 API 降配的办法。换小模型，十条回复全部超过了原模型的审计限值。把原模型的权重量化到 4 位，十条回复的评级都变差，只有一条超限。原版十条都达标。</p>
 <p><a href="compare.html#ten">对照这三组回复</a>，或者<a href="hidden.html">验一下看不到的 572 个推理 token</a>。先说唯一超限的那道题。</p>
 <p>我让自己搭的编程 API 给版本号排序，然后把同一个模型的权重量化到 4-bit，又问了一次。</p>
@@ -176,4 +181,4 @@ print(log)                 # 再看看原始记录
 <p>在复验包里运行 <code>node demo/verify.mjs</code> 可以验完三组共 30 笔。轻量源码包省去了大体积证明文件。两个包都可以用 <code>python3 demo/replay.py</code> 核对 T06、T08、T07 和 T01 的代码并运行测试。</p>
 <pre><code class="language-bash">python3 -m http.server -d demo 8000     # 浏览器打开 http://localhost:8000/index.html
 python3 -B lean/audit.py                # 复核全部 120 条 Lean 4 定理（0 sorry）
-</code></pre></article><footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.1/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer></body></html>
+</code></pre></article><footer class="fp-foot"><a href="mailto:sl12160010@gmail.com">Liang Song ↗</a><a href="en.html">Research article</a><a href="zh.html">中文文章</a><a href="source.zip">Source ZIP</a><a href="https://github.com/s-JoL/FlashProve-Serve/releases/download/v2.0.2/FlashProve-Serve-replay.zip">Offline replay</a><a href="SHA256SUMS">Checksums</a><a href="https://github.com/s-JoL/FlashProve-Serve/blob/main/THIRD_PARTY.md">Licenses</a></footer></body></html>
