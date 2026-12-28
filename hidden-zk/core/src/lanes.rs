@@ -34,7 +34,10 @@ mod vector {
 
 #[cfg(not(any(target_feature = "avx2", target_feature = "neon", target_feature = "simd128")))]
 mod vector {
-    pub use {u64 as Vector, u64::wrapping_add as add};
+    pub type Vector = u64;
+    pub fn add(a: u64, b: u64) -> u64 {
+        a.wrapping_add(b)
+    }
     pub unsafe fn xor(a: u64, b: u64) -> u64 {
         a ^ b
     }
