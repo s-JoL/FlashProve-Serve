@@ -16,7 +16,7 @@ I built the vLLM gateway and client on [Anthropic’s FlashProve 2](https://www.
 
 [Paper](paper/main.pdf) · [Engineering walkthrough](docs/ENGINEERING.md) · [Quick start](#quick-start) · [中文](docs/BLOG_ZH.md)
 
-[Liang Song](https://s-jol.github.io/FlashProve-Serve/research.html) · Independent project. I’m looking for LLM research or research engineering roles across pre-training, post-training, agents, safety and verifiable inference. [Email](mailto:sl12160010@gmail.com) · [X (@LiangSong850509)](https://x.com/LiangSong850509)
+[Liang Song](https://s-jol.github.io/FlashProve-Serve/research.html) · Independent project. I’m looking for LLM research or research engineering roles across pre-training, post-training, agents, safety and verifiable inference. [Email](mailto:sl12160010@gmail.com) · [X (@liangsong_ai)](https://x.com/liangsong_ai)
 
 ## What I found
 
